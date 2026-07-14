@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getContrato, updateItemObservacao } from '../api';
 import type { Contrato, Item } from '../types';
 
@@ -23,27 +23,34 @@ export default function ContractDetail({ contrato, onBack }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pagina, setPagina] = useState(1);
-  const [savingId, setSavingId] = useState<number | null>(null);
-  const timersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editValue, setEditValue] = useState('');
 
-  const handleObservacaoChange = useCallback((itemId: number, value: string) => {
-    setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, observacoes: value } : i)));
-
-    const existing = timersRef.current.get(itemId);
-    if (existing) clearTimeout(existing);
-
-    const timer = setTimeout(async () => {
-      setSavingId(itemId);
+  const handleSave = useCallback(
+    async (itemId: number) => {
+      setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, observacoes: editValue } : i)));
+      setEditingId(null);
       try {
-        await updateItemObservacao(itemId, value);
+        await updateItemObservacao(itemId, editValue);
       } catch {
         // silent
-      } finally {
-        setSavingId((prev) => (prev === itemId ? null : prev));
       }
-    }, 600);
+    },
+    [editValue],
+  );
 
-    timersRef.current.set(itemId, timer);
+  const handleDelete = useCallback(async (itemId: number) => {
+    setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, observacoes: '' } : i)));
+    try {
+      await updateItemObservacao(itemId, '');
+    } catch {
+      // silent
+    }
+  }, []);
+
+  const startEditing = useCallback((item: Item) => {
+    setEditingId(item.id);
+    setEditValue(item.observacoes ?? '');
   }, []);
 
   useEffect(() => {
@@ -154,14 +161,53 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                     {item.razaoSocialFornecedorHomologado ?? '-'}
                   </td>
                   <td className="px-3 py-2">
-                    <textarea
-                      className="w-40 border border-gray-300 rounded px-2 py-1 text-xs resize-none"
-                      rows={2}
-                      value={item.observacoes ?? ''}
-                      onChange={(e) => handleObservacaoChange(item.id, e.target.value)}
-                      placeholder="Adicionar observação..."
-                    />
-                    {savingId === item.id && <span className="text-[10px] text-gray-400 ml-1">salvando...</span>}
+                    {editingId === item.id ? (
+                      <div className="flex flex-col gap-1">
+                        <textarea
+                          className="w-40 border border-gray-300 rounded px-2 py-1 text-xs resize-none"
+                          rows={2}
+                          value={editValue}
+                          onChange={(e) => setEditValue(e.target.value)}
+                          placeholder="Adicionar observação..."
+                        />
+                        <div className="flex gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleSave(item.id)}
+                            className="text-[10px] bg-blue-600 text-white px-2 py-0.5 rounded hover:bg-blue-700"
+                          >
+                            Salvar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingId(null)}
+                            className="text-[10px] bg-gray-300 text-gray-700 px-2 py-0.5 rounded hover:bg-gray-400"
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1">
+                        <span className="text-xs max-w-[120px] truncate" title={item.observacoes ?? ''}>
+                          {item.observacoes || '-'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => startEditing(item)}
+                          className="text-[10px] text-blue-600 hover:underline shrink-0"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(item.id)}
+                          className="text-[10px] text-red-600 hover:underline shrink-0"
+                        >
+                          Deletar
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}
