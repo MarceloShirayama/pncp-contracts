@@ -30,7 +30,7 @@ export class PrismaContratoRepository implements ContratoRepository {
         },
       },
       create: {
-        unidadeId: contrato.unidadeId,
+        unidade: { connect: { id: contrato.unidadeId } },
         anoCompra: contrato.anoCompra,
         sequencialCompra: contrato.sequencialCompra,
         numeroCompra: contrato.numeroCompra,
@@ -57,6 +57,9 @@ export class PrismaContratoRepository implements ContratoRepository {
     const where: Record<string, unknown> = {};
     if (filters.ano) where.anoCompra = filters.ano;
     if (filters.modalidadeNome) where.modalidadeNome = filters.modalidadeNome;
+    if (filters.orgaoCnpj) {
+      where['unidade'] = { orgao: { cnpj: filters.orgaoCnpj } };
+    }
 
     const pagina = filters.pagina ?? 1;
     const limite = filters.limite ?? 20;
@@ -110,7 +113,7 @@ export class PrismaContratoRepository implements ContratoRepository {
     id: number; unidadeId: number; anoCompra: number; sequencialCompra: number;
     numeroCompra: string | null; modalidadeNome: string; modoDisputaNome: string;
     registroDePreco: string; dataPublicacaoPncp: string | null;
-    dataAberturaProposta: string | null; dataEncerramentoProposta: string;
+    dataAberturaProposta: string | null; dataEncerramentoProposta: string | null;
   }): Contrato {
     return new Contrato(
       record.id, record.unidadeId, record.anoCompra, record.sequencialCompra,

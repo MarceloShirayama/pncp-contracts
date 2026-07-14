@@ -13,7 +13,8 @@ async function main() {
   await app.register(contratacoesRoutes);
 
   try {
-    await app.listen({ port: 3001, host: '0.0.0.0' });
+    const host = process.env.HOST || 'localhost';
+    await app.listen({ port: 3001, host });
   } catch (err) {
     app.log.error(err);
     process.exit(1);

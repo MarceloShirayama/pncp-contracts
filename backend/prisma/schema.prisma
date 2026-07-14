@@ -52,7 +52,7 @@ model Contrato {
   registroDePreco        String
   dataPublicacaoPncp     String?
   dataAberturaProposta   String?
-  dataEncerramentoProposta String
+  dataEncerramentoProposta String?
   createdAt              DateTime           @default(now())
   updatedAt              DateTime           @updatedAt
 

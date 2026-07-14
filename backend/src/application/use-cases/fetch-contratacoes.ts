@@ -8,6 +8,12 @@ import { ContratoRepository } from '../../domain/repositories/contrato-repositor
 import { ItemRepository } from '../../domain/repositories/item-repository';
 import { PncpApiClient, FetchParams, PncpContratacaoItem, PncpItemDto } from '../../infrastructure/http/pncp-api-client';
 
+export interface FetchProgress {
+  onTotal(totalRegistros: number): void;
+  onContractProgress(current: number): void;
+  onError(error: string): void;
+}
+
 interface FetchInput {
   dataInicial: string;
   dataFinal: string;
@@ -22,6 +28,7 @@ interface FetchInput {
 
 interface FetchResult {
   totalContratos: number;
+  totalIgnorados: number;
   paginasProcessadas: number;
   erros: string[];
 }
@@ -35,9 +42,10 @@ export class FetchContratacoesUseCase {
     private readonly apiClient: PncpApiClient,
   ) {}
 
-  async execute(input: FetchInput): Promise<FetchResult> {
+  async execute(input: FetchInput, progress?: FetchProgress): Promise<FetchResult> {
     const erros: string[] = [];
     let totalContratos = 0;
+    let totalIgnorados = 0;
     let paginaAtual = input.paginaInicial ?? 1;
     const tamanhoPagina = input.tamanhoPagina ?? 50;
     let totalPaginas = 1;
@@ -61,28 +69,47 @@ export class FetchContratacoesUseCase {
       } catch (err) {
         const msg = `Erro na pagina ${paginaAtual}: ${err instanceof Error ? err.message : String(err)}`;
         erros.push(msg);
+        progress?.onError(msg);
         break;
       }
 
       totalPaginas = pageResult.totalPaginas;
 
+      if (paginaAtual === 1) {
+        progress?.onTotal(pageResult.totalRegistros);
+      }
+
       for (const item of pageResult.data) {
         try {
-          await this.processItem(item);
-          totalContratos++;
+          const imported = await this.processItem(item);
+          if (imported) {
+            totalContratos++;
+          } else {
+            totalIgnorados++;
+          }
+          progress?.onContractProgress(totalContratos);
         } catch (err) {
           const ref = `${item.orgaoEntidade.cnpj}/${item.anoCompra}/${item.sequencialCompra}`;
-          erros.push(`Erro ao processar ${ref}: ${err instanceof Error ? err.message : String(err)}`);
+          const msg = `Erro ao processar ${ref}: ${err instanceof Error ? err.message : String(err)}`;
+          erros.push(msg);
+          progress?.onError(msg);
         }
       }
 
       paginaAtual++;
     }
 
-    return { totalContratos, paginasProcessadas: paginaAtual - 1, erros };
+    return { totalContratos, totalIgnorados, paginasProcessadas: paginaAtual - 1, erros };
   }
 
-  private async processItem(item: PncpContratacaoItem): Promise<void> {
+  private async processItem(item: PncpContratacaoItem): Promise<boolean> {
+    if (item.dataEncerramentoProposta === null || item.dataEncerramentoProposta === undefined) {
+      return false;
+    }
+    if (item.dataPublicacaoPncp !== null && item.dataEncerramentoProposta < item.dataPublicacaoPncp) {
+      return false;
+    }
+
     const orgao = await this.orgaoRepo.save(
       new Orgao(0, item.orgaoEntidade.cnpj, item.orgaoEntidade.razaoSocial,
         String(item.orgaoEntidade.poderId), String(item.orgaoEntidade.esferaId)),
@@ -127,5 +154,7 @@ export class FetchContratacoesUseCase {
           itemDto.numeroNfVenda ?? null, null, null, 0, 0, 'NAO_PARTICIPAMOS'),
       );
     }
+
+    return true;
   }
 }

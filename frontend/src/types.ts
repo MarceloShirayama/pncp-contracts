@@ -13,6 +13,7 @@ export interface FetchContratacoesParams {
 export interface FetchContratacoesResult {
   totalContratos: number
   paginasProcessadas: number
+  totalIgnorados: number
   erros: string[]
 }
 
@@ -35,7 +36,7 @@ export interface Contrato {
   registroDePreco: string
   dataPublicacaoPncp: string | null
   dataAberturaProposta: string | null
-  dataEncerramentoProposta: string
+  dataEncerramentoProposta: string | null
 }
 
 export interface ListContratosResult {

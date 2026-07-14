@@ -11,6 +11,8 @@ export default function ImportSection() {
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<FetchContratacoesResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [progressCurrent, setProgressCurrent] = useState(0)
+  const [progressTotal, setProgressTotal] = useState(0)
 
   const handleChange = (field: keyof FetchContratacoesParams, value: string) => {
     setForm((prev) => ({
@@ -24,8 +26,13 @@ export default function ImportSection() {
     setLoading(true)
     setError(null)
     setResult(null)
+    setProgressCurrent(0)
+    setProgressTotal(0)
     try {
-      const res = await fetchContratacoes(form)
+      const res = await fetchContratacoes(form, (current: number, total: number) => {
+        if (total > 0) setProgressTotal(total)
+        if (current > 0) setProgressCurrent(current)
+      })
       setResult(res)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro desconhecido')
@@ -33,6 +40,13 @@ export default function ImportSection() {
       setLoading(false)
     }
   }
+
+  const progressText =
+    progressTotal > 0
+      ? `Importando contratação ${progressCurrent} de ${progressTotal}`
+      : progressCurrent > 0
+        ? `Importando contratação ${progressCurrent}...`
+        : 'Iniciando importação...'
 
   return (
     <div>
@@ -76,15 +90,21 @@ export default function ImportSection() {
             onChange={(e) => handleChange('codigoModalidadeContratacao', e.target.value)}
             className="w-full border border-gray-300 rounded px-3 py-2 text-sm"
           >
-            <option value={1}>Dispensa de Licitação</option>
-            <option value={2}>Inexigibilidade</option>
-            <option value={3}>Pregão</option>
-            <option value={4}>Concorrência</option>
-            <option value={5}>Concurso</option>
-            <option value={6}>Leilão</option>
-            <option value={7}>Diálogo Competitivo</option>
-            <option value={8}>Manifestação de Interesse</option>
-            <option value={99}>Outros</option>
+            <option value={1}>Leilão - Eletrônico</option>
+            <option value={2}>Diálogo Competitivo</option>
+            <option value={3}>Concurso</option>
+            <option value={4}>Concorrência - Eletrônica</option>
+            <option value={5}>Concorrência - Presencial</option>
+            <option value={6}>Pregão - Eletrônico</option>
+            <option value={7}>Pregão - Presencial</option>
+            <option value={8}>Dispensa de Licitação</option>
+            <option value={9}>Inexigibilidade</option>
+            <option value={10}>Manifestação de Interesse</option>
+            <option value={11}>Pré-qualificação</option>
+            <option value={12}>Credenciamento</option>
+            <option value={13}>Leilão - Presencial</option>
+            <option value={14}>Inaplicabilidade da Licitação</option>
+            <option value={15}>Chamada Pública</option>
           </select>
         </div>
 
@@ -151,7 +171,7 @@ export default function ImportSection() {
       </form>
 
       {loading && (
-        <p className="mt-4 text-sm text-gray-500">Importando contratacoes...</p>
+        <p className="mt-4 text-sm text-blue-600 font-medium">{progressText}</p>
       )}
 
       {error && (
@@ -163,6 +183,7 @@ export default function ImportSection() {
       {result && (
         <div className="mt-4 bg-green-50 border border-green-200 text-green-800 rounded px-4 py-3 text-sm space-y-1">
           <p>Total de contratos: <strong>{result.totalContratos}</strong></p>
+          <p>Contratos ignorados: <strong>{result.totalIgnorados}</strong></p>
           <p>Páginas processadas: <strong>{result.paginasProcessadas}</strong></p>
           {result.erros.length > 0 && (
             <div>

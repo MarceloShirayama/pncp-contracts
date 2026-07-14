@@ -19,25 +19,29 @@ sequenceDiagram
     PNCP-->>API: Lista de contratações + totalPaginas
 
     loop Para cada contratação
-      API->>DB: upsert orgao (por cnpj)
-      DB-->>API: orgao salvo
-      API->>DB: upsert unidade_orgao (por orgao_id + codigo_unidade)
-      DB-->>API: unidade salva
-      API->>DB: upsert contrato (por unidade_id + ano + sequencial + modalidade)
-      DB-->>API: contrato salvo
-      API->>PNCP: GET /v1/orgaos/{cnpj}/compras/{ano}/{sequencial}/itens
-      PNCP-->>API: Lista de itens
+      alt dataEncerramentoProposta é null OU < dataPublicacaoPncp
+        API->>API: Ignora contrato, incrementa totalIgnorados
+      else
+        API->>DB: upsert orgao (por cnpj)
+        DB-->>API: orgao salvo
+        API->>DB: upsert unidade_orgao (por orgao_id + codigo_unidade)
+        DB-->>API: unidade salva
+        API->>DB: upsert contrato (por unidade_id + ano + sequencial + modalidade)
+        DB-->>API: contrato salvo
+        API->>PNCP: GET /v1/orgaos/{cnpj}/compras/{ano}/{sequencial}/itens
+        PNCP-->>API: Lista de itens
 
-      loop Para cada item
-        API->>DB: upsert item (por contrato_id + item)
-        DB-->>API: item salvo
+        loop Para cada item
+          API->>DB: upsert item (por contrato_id + item)
+          DB-->>API: item salvo
+        end
       end
     end
 
     API->>API: Avança para próxima página
   end
 
-  API-->>Front: { totalContratos, paginasProcessadas, erros }
+  API-->>Front: { totalContratos, paginasProcessadas, totalIgnorados, erros }
   Front-->>User: Exibe resumo da importação
 ```
 
@@ -87,11 +91,13 @@ sequenceDiagram
 2. Frontend envia `POST /api/contratacoes/fetch` com os parâmetros
 3. Backend faz requisições paginadas à API do PNCP
 4. Para cada contratação retornada, o backend:
-   - Faz **upsert** do órgão (identificado por CNPJ)
-   - Faz **upsert** da unidade (identificada por `orgao_id + codigo_unidade`)
-   - Faz **upsert** do contrato (identificado por `unidade_id + ano + sequencial + modalidade`)
-   - Busca os itens da contratação na API do PNCP
-   - Faz **upsert** de cada item (identificado por `contrato_id + item`)
+   - **Filtro**: ignora contratos onde `dataEncerramentoProposta` é null ou < `dataPublicacaoPncp` (licitação inválida ou já encerrada antes da publicação)
+   - Se válido:
+     - Faz **upsert** do órgão (identificado por CNPJ)
+     - Faz **upsert** da unidade (identificada por `orgao_id + codigo_unidade`)
+     - Faz **upsert** do contrato (identificado por `unidade_id + ano + sequencial + modalidade`)
+     - Busca os itens da contratação na API do PNCP
+     - Faz **upsert** de cada item (identificado por `contrato_id + item`)
 5. Após importar, o usuário pode navegar pelos contratos na aba **Contratos**
 6. Na aba **Verificar Resultados**, o usuário dispara `POST /api/contratacoes/check-resultados`
 7. Backend busca contratos com `dataEncerramentoProposta` no passado

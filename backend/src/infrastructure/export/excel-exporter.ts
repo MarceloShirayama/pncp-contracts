@@ -13,9 +13,9 @@ interface ContratoRow {
   modalidadeNome: string;
   modoDisputaNome: string;
   registroDePreco: string;
-  dataPublicacaoPncp: string;
-  dataAberturaProposta: string;
-  dataEncerramentoProposta: string;
+  dataPublicacaoPncp: string | null;
+  dataAberturaProposta: string | null;
+  dataEncerramentoProposta: string | null;
 }
 
 interface ItemRow {

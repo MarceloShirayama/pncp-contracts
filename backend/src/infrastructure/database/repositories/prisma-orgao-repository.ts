@@ -3,6 +3,11 @@ import { OrgaoRepository } from '../../../domain/repositories/orgao-repository';
 import prisma from '../prisma';
 
 export class PrismaOrgaoRepository implements OrgaoRepository {
+  async findById(id: number): Promise<Orgao | null> {
+    const record = await prisma.orgao.findUnique({ where: { id } });
+    return record ? this.toDomain(record) : null;
+  }
+
   async findByCnpj(cnpj: string): Promise<Orgao | null> {
     const record = await prisma.orgao.findUnique({ where: { cnpj } });
     return record ? this.toDomain(record) : null;

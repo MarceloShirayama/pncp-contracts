@@ -10,6 +10,6 @@ export class Contrato {
     public readonly registroDePreco: string,
     public readonly dataPublicacaoPncp: string | null,
     public readonly dataAberturaProposta: string | null,
-    public readonly dataEncerramentoProposta: string,
+    public readonly dataEncerramentoProposta: string | null,
   ) {}
 }

@@ -1,0 +1,35 @@
+import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi } from 'vitest'
+import ContractDetail from './ContractDetail'
+import type { Contrato } from '../types'
+
+vi.mock('../api', () => ({
+  getContrato: vi.fn().mockResolvedValue({ itens: [] }),
+}))
+
+const contratoBase: Contrato = {
+  id: 1,
+  unidadeId: 1,
+  anoCompra: 2024,
+  sequencialCompra: 1,
+  numeroCompra: '001',
+  modalidadeNome: 'Pregão',
+  modoDisputaNome: 'Eletrônico',
+  registroDePreco: 'Sim',
+  dataPublicacaoPncp: '2024-01-01',
+  dataAberturaProposta: '2024-02-01',
+  dataEncerramentoProposta: '2024-03-01',
+}
+
+describe('ContractDetail', () => {
+  it('renderiza "Sim" quando registroDePreco é "Sim"', () => {
+    render(<ContractDetail contrato={contratoBase} onBack={vi.fn()} />)
+    expect(screen.getByText('Sim')).toBeInTheDocument()
+  })
+
+  it('renderiza "Não" quando registroDePreco é "Nao"', () => {
+    const contrato = { ...contratoBase, registroDePreco: 'Nao' }
+    render(<ContractDetail contrato={contrato} onBack={vi.fn()} />)
+    expect(screen.getByText('Não')).toBeInTheDocument()
+  })
+})

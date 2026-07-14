@@ -1,31 +1,9 @@
 import { FastifyInstance } from 'fastify';
-import { FetchContratacoesUseCase } from '../../application/use-cases/fetch-contratacoes';
-import { ListContratosUseCase } from '../../application/use-cases/list-contratos';
-import { ExportToXlsxUseCase } from '../../application/use-cases/export-to-xlsx';
-import { CheckItemResultadosUseCase } from '../../application/use-cases/check-item-resultados';
-import { PrismaOrgaoRepository } from '../../infrastructure/database/repositories/prisma-orgao-repository';
-import { PrismaUnidadeOrgaoRepository } from '../../infrastructure/database/repositories/prisma-unidade-orgao-repository';
-import { PrismaContratoRepository } from '../../infrastructure/database/repositories/prisma-contrato-repository';
-import { PrismaItemRepository } from '../../infrastructure/database/repositories/prisma-item-repository';
-import { PncpApiClient } from '../../infrastructure/http/pncp-api-client';
-import { ExcelExporter } from '../../infrastructure/export/excel-exporter';
+import { FetchProgress } from '../../application/use-cases/fetch-contratacoes';
+import { createDependencies } from '../composition-root';
 
 export async function contratacoesRoutes(app: FastifyInstance) {
-  const orgaoRepo = new PrismaOrgaoRepository();
-  const unidadeRepo = new PrismaUnidadeOrgaoRepository();
-  const contratoRepo = new PrismaContratoRepository();
-  const itemRepo = new PrismaItemRepository();
-  const apiClient = new PncpApiClient();
-  const excelExporter = new ExcelExporter();
-
-  const fetchContratacoes = new FetchContratacoesUseCase(
-    orgaoRepo, unidadeRepo, contratoRepo, itemRepo, apiClient,
-  );
-  const checkResultados = new CheckItemResultadosUseCase(contratoRepo, itemRepo, apiClient);
-  const listContratos = new ListContratosUseCase(contratoRepo);
-  const exportToXlsx = new ExportToXlsxUseCase(
-    contratoRepo, itemRepo, orgaoRepo, unidadeRepo, excelExporter,
-  );
+  const { fetchContratacoes, checkResultados, listContratos, exportToXlsx, contratoRepo, itemRepo } = createDependencies();
 
   app.post('/api/contratacoes/fetch', async (request, reply) => {
     const body = request.body as {
@@ -44,8 +22,33 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       return reply.status(400).send({ error: 'dataInicial, dataFinal e codigoModalidadeContratacao sao obrigatorios' });
     }
 
-    const result = await fetchContratacoes.execute(body);
-    return result;
+    reply.hijack();
+    const raw = reply.raw;
+    raw.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      'Connection': 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+
+    const send = (event: string, data: unknown) => {
+      raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    };
+
+    try {
+      const progress: FetchProgress = {
+        onTotal: (total) => send('total', { total }),
+        onContractProgress: (current) => send('progress', { current }),
+        onError: (msg) => send('error', { message: msg }),
+      };
+
+      const result = await fetchContratacoes.execute(body, progress);
+      send('complete', result);
+    } catch (err) {
+      send('error', { message: err instanceof Error ? err.message : String(err) });
+    } finally {
+      raw.end();
+    }
   });
 
   app.get('/api/contratacoes', async (request) => {

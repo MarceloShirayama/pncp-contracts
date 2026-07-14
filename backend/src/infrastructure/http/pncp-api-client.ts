@@ -1,3 +1,5 @@
+import { fetchWithRetry } from './http-client';
+
 const CONSULTA_URL = process.env.PNCP_CONSULTA_URL || 'https://pncp.gov.br/api/consulta';
 const API_URL = process.env.PNCP_API_URL || 'https://pncp.gov.br/api/pncp';
 
@@ -25,9 +27,9 @@ export interface PncpContratacaoItem {
   modalidadeNome: string;
   modoDisputaNome: string;
   srp: boolean;
-  dataPublicacaoPncp: string;
-  dataAberturaProposta: string;
-  dataEncerramentoProposta: string;
+  dataPublicacaoPncp: string | null;
+  dataAberturaProposta: string | null;
+  dataEncerramentoProposta: string | null;
   objetoCompra: string;
   processo: string;
   valorTotalEstimado: number;
@@ -38,8 +40,11 @@ export interface PncpContratacaoItem {
 
 interface PncpPageResponse {
   data: PncpContratacaoItem[];
+  totalRegistros: number;
   totalPaginas: number;
-  pagina: number;
+  numeroPagina: number;
+  paginasRestantes: number;
+  empty: boolean;
 }
 
 export interface PncpItemDto {
@@ -100,7 +105,7 @@ export class PncpApiClient {
     if (params.tamanhoPagina) query.set('tamanhoPagina', String(params.tamanhoPagina));
 
     const url = `${CONSULTA_URL}/v1/contratacoes/publicacao?${query.toString()}`;
-    const response = await fetch(url);
+    const response = await fetchWithRetry(url);
     if (!response.ok) {
       throw new Error(`Falha ao buscar contratacoes: ${response.status}`);
     }
@@ -109,21 +114,25 @@ export class PncpApiClient {
 
   async fetchItensContratacao(cnpj: string, ano: number, sequencial: number): Promise<PncpItemDto[]> {
     const url = `${API_URL}/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens`;
-    const response = await fetch(url);
+    const response = await fetchWithRetry(url);
     if (!response.ok) {
       throw new Error(`Falha ao buscar itens: ${response.status} ${response.statusText}`);
     }
-    return response.json() as Promise<PncpItemDto[]>;
+    const text = await response.text();
+    if (!text) return [];
+    return JSON.parse(text) as PncpItemDto[];
   }
 
   async fetchResultadosItem(
     cnpj: string, ano: number, sequencial: number, numeroItem: number,
   ): Promise<PncpResultadoDto[]> {
     const url = `${API_URL}/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens/${numeroItem}/resultados`;
-    const response = await fetch(url);
+    const response = await fetchWithRetry(url);
     if (!response.ok) {
       throw new Error(`Falha ao buscar resultados: ${response.status} ${response.statusText}`);
     }
-    return response.json() as Promise<PncpResultadoDto[]>;
+    const text = await response.text();
+    if (!text) return [];
+    return JSON.parse(text) as PncpResultadoDto[];
   }
 }

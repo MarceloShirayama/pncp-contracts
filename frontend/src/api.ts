@@ -19,12 +19,69 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 export async function fetchContratacoes(
-  params: FetchContratacoesParams
+  params: FetchContratacoesParams,
+  onProgress?: (current: number, total: number) => void,
 ): Promise<FetchContratacoesResult> {
-  return request(BASE + '/fetch', {
+  const res = await fetch(BASE + '/fetch', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
+  })
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: res.statusText }))
+    throw new Error(body.error ?? `HTTP ${res.status}`)
+  }
+
+  if (!onProgress) {
+    return res.json()
+  }
+
+  const reader = res.body!.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let eventType = ''
+  let eventData = ''
+
+  return new Promise<FetchContratacoesResult>((resolve, reject) => {
+    ;(async () => {
+      try {
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          buffer += decoder.decode(value, { stream: true })
+
+          const lines = buffer.split('\n')
+          buffer = lines.pop() || ''
+
+          for (const line of lines) {
+            if (line.startsWith('event: ')) {
+              eventType = line.slice(7).trim()
+            } else if (line.startsWith('data: ')) {
+              eventData = line.slice(6)
+            } else if (line === '') {
+              if (eventType === 'total') {
+                const d = JSON.parse(eventData)
+                onProgress(0, d.total)
+              } else if (eventType === 'progress') {
+                const d = JSON.parse(eventData)
+                onProgress(d.current, 0)
+              } else if (eventType === 'complete') {
+                resolve(JSON.parse(eventData))
+                return
+              } else if (eventType === 'error') {
+                reject(new Error(JSON.parse(eventData).message))
+                return
+              }
+              eventType = ''
+              eventData = ''
+            }
+          }
+        }
+      } catch (err) {
+        reject(err)
+      }
+    })()
   })
 }
 

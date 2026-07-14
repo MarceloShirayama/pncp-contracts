@@ -41,7 +41,7 @@ export default function ContractDetail({ contrato, onBack }: Props) {
         <p><span className="font-medium text-gray-600">Ano:</span> {contrato.anoCompra}</p>
         <p><span className="font-medium text-gray-600">Modalidade:</span> {contrato.modalidadeNome}</p>
         <p><span className="font-medium text-gray-600">Modo Disputa:</span> {contrato.modoDisputaNome}</p>
-        <p><span className="font-medium text-gray-600">Registro de Preço:</span> {contrato.registroDePreco === 'SIM' ? 'Sim' : 'Não'}</p>
+        <p><span className="font-medium text-gray-600">Registro de Preço:</span> {contrato.registroDePreco === 'Sim' ? 'Sim' : 'Não'}</p>
         <p><span className="font-medium text-gray-600">Publicação PNCP:</span> {contrato.dataPublicacaoPncp ?? '-'}</p>
         <p><span className="font-medium text-gray-600">Abertura Proposta:</span> {contrato.dataAberturaProposta ?? '-'}</p>
         <p><span className="font-medium text-gray-600">Encerramento Proposta:</span> {contrato.dataEncerramentoProposta}</p>

@@ -1,15 +1,15 @@
+import { OrgaoRepository } from '../../domain/repositories/orgao-repository';
+import { UnidadeOrgaoRepository } from '../../domain/repositories/unidade-orgao-repository';
 import { ContratoRepository } from '../../domain/repositories/contrato-repository';
 import { ItemRepository } from '../../domain/repositories/item-repository';
-import { PrismaOrgaoRepository } from '../../infrastructure/database/repositories/prisma-orgao-repository';
-import { PrismaUnidadeOrgaoRepository } from '../../infrastructure/database/repositories/prisma-unidade-orgao-repository';
 import { ExcelExporter } from '../../infrastructure/export/excel-exporter';
 
 export class ExportToXlsxUseCase {
   constructor(
     private readonly contratoRepo: ContratoRepository,
     private readonly itemRepo: ItemRepository,
-    private readonly orgaoRepo: PrismaOrgaoRepository,
-    private readonly unidadeRepo: PrismaUnidadeOrgaoRepository,
+    private readonly orgaoRepo: OrgaoRepository,
+    private readonly unidadeRepo: UnidadeOrgaoRepository,
     private readonly exporter: ExcelExporter,
   ) {}
 
@@ -22,16 +22,16 @@ export class ExportToXlsxUseCase {
     const itemRows = [];
 
     for (const c of contratos) {
-      const unidade = await this.unidadeRepo.findByOrgaoAndCodigo(c.unidadeId, '');
-      const orgao = unidade ? await this.orgaoRepo.findByCnpj('') : null;
+      const unidade = await this.unidadeRepo.findById(c.unidadeId);
+      const orgao = unidade ? await this.orgaoRepo.findById(unidade.orgaoId) : null;
 
       contratoRows.push({
         id: c.id,
-        orgaoCnpj: '',
-        orgaoRazaoSocial: '',
-        unidadeNome: '',
-        uf: '',
-        municipio: '',
+        orgaoCnpj: orgao?.cnpj ?? '',
+        orgaoRazaoSocial: orgao?.razaoSocial ?? '',
+        unidadeNome: unidade?.nomeUnidade ?? '',
+        uf: unidade?.ufSigla ?? '',
+        municipio: unidade?.municipioNome ?? '',
         anoCompra: c.anoCompra,
         sequencialCompra: c.sequencialCompra,
         numeroCompra: c.numeroCompra ?? '',
@@ -40,7 +40,7 @@ export class ExportToXlsxUseCase {
         registroDePreco: c.registroDePreco,
         dataPublicacaoPncp: c.dataPublicacaoPncp ?? '',
         dataAberturaProposta: c.dataAberturaProposta ?? '',
-        dataEncerramentoProposta: c.dataEncerramentoProposta,
+        dataEncerramentoProposta: c.dataEncerramentoProposta ?? '',
       });
 
       const itens = await this.itemRepo.findByContrato(c.id);

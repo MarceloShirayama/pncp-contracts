@@ -14,7 +14,7 @@ export interface ContratoEncerrado {
   anoCompra: number;
   sequencialCompra: number;
   orgaoCnpj: string;
-  dataEncerramentoProposta: string;
+  dataEncerramentoProposta: string | null;
 }
 
 export interface ContratoRepository {
