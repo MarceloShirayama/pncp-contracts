@@ -42,8 +42,8 @@ export default function ExportSection() {
             className="border border-gray-300 rounded px-3 py-1.5 text-sm w-40"
           >
             <option value="">Todas</option>
-            <option value="Pregão - Eletrônico">Pregão - Eletrônico</option>
-            <option value="Dispensa de Licitação">Dispensa de Licitação</option>
+            <option value="Pregão">Pregão</option>
+            <option value="Dispensa">Dispensa</option>
           </select>
         </div>
         <div>
