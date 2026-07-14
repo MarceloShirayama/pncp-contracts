@@ -2,6 +2,8 @@ export class Contrato {
   constructor(
     public readonly id: number,
     public readonly unidadeId: number,
+    public readonly codigoUnidade: string,
+    public readonly nomeUnidade: string,
     public readonly anoCompra: number,
     public readonly sequencialCompra: number,
     public readonly numeroCompra: string | null,

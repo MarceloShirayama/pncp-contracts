@@ -4,6 +4,12 @@ export interface ContratoFilters {
   ano?: number;
   modalidadeNome?: string;
   orgaoCnpj?: string;
+  dataEncerramentoInicio?: string;
+  dataEncerramentoFim?: string;
+  dataPublicacaoInicio?: string;
+  dataPublicacaoFim?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
   pagina?: number;
   limite?: number;
 }

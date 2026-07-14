@@ -1,8 +1,17 @@
-import type { ContratoRepository } from '../../domain/repositories/contrato-repository';
+import type { ContratoFilters, ContratoRepository } from '../../domain/repositories/contrato-repository';
 import type { ItemRepository } from '../../domain/repositories/item-repository';
 import type { OrgaoRepository } from '../../domain/repositories/orgao-repository';
 import type { UnidadeOrgaoRepository } from '../../domain/repositories/unidade-orgao-repository';
 import type { ExcelExporter } from '../../infrastructure/export/excel-exporter';
+
+export interface ExportFilters {
+  ano?: number;
+  modalidadeNome?: string;
+  dataEncerramentoInicio?: string;
+  dataEncerramentoFim?: string;
+  dataPublicacaoInicio?: string;
+  dataPublicacaoFim?: string;
+}
 
 export class ExportToXlsxUseCase {
   constructor(
@@ -13,8 +22,19 @@ export class ExportToXlsxUseCase {
     private readonly exporter: ExcelExporter,
   ) {}
 
-  async execute(ano?: number): Promise<Buffer> {
-    const contratos = ano ? (await this.contratoRepo.findWithFilters({ ano })).data : await this.contratoRepo.findAll();
+  async execute(exportFilters: ExportFilters = {}): Promise<Buffer> {
+    const filters: ContratoFilters = {};
+    if (exportFilters.ano) filters.ano = exportFilters.ano;
+    if (exportFilters.modalidadeNome) filters.modalidadeNome = exportFilters.modalidadeNome;
+    if (exportFilters.dataEncerramentoInicio) filters.dataEncerramentoInicio = exportFilters.dataEncerramentoInicio;
+    if (exportFilters.dataEncerramentoFim) filters.dataEncerramentoFim = exportFilters.dataEncerramentoFim;
+    if (exportFilters.dataPublicacaoInicio) filters.dataPublicacaoInicio = exportFilters.dataPublicacaoInicio;
+    if (exportFilters.dataPublicacaoFim) filters.dataPublicacaoFim = exportFilters.dataPublicacaoFim;
+
+    const contratos =
+      Object.keys(filters).length > 0
+        ? (await this.contratoRepo.findWithFilters({ ...filters, limite: 99999 })).data
+        : await this.contratoRepo.findAll();
 
     const contratoRows = [];
     const itemRows = [];

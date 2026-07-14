@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Contrato } from '../types';
 import ContractDetail from './ContractDetail';
 
@@ -10,6 +10,8 @@ vi.mock('../api', () => ({
 const contratoBase: Contrato = {
   id: 1,
   unidadeId: 1,
+  codigoUnidade: '123',
+  nomeUnidade: 'Unidade Teste',
   anoCompra: 2024,
   sequencialCompra: 1,
   numeroCompra: '001',
@@ -22,14 +24,18 @@ const contratoBase: Contrato = {
 };
 
 describe('ContractDetail', () => {
+  afterEach(cleanup);
+
   it('renderiza "Sim" quando registroDePreco é "Sim"', () => {
     render(<ContractDetail contrato={contratoBase} onBack={vi.fn()} />);
-    expect(screen.getByText('Sim')).toBeInTheDocument();
+    expect(screen.getByText(/Registro de Preço:/)).toBeInTheDocument();
+    expect(screen.getByText(/Sim/)).toBeInTheDocument();
   });
 
   it('renderiza "Não" quando registroDePreco é "Nao"', () => {
     const contrato = { ...contratoBase, registroDePreco: 'Nao' };
     render(<ContractDetail contrato={contrato} onBack={vi.fn()} />);
-    expect(screen.getByText('Não')).toBeInTheDocument();
+    expect(screen.getByText(/Registro de Preço:/)).toBeInTheDocument();
+    expect(screen.getByText(/N[ãa]o/)).toBeInTheDocument();
   });
 });

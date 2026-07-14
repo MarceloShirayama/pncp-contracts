@@ -1,6 +1,7 @@
 import type {
   CheckResultadosResult,
   ContratoDetail,
+  ExportParams,
   FetchContratacoesParams,
   FetchContratacoesResult,
   ListContratosParams,
@@ -100,9 +101,11 @@ export async function checkResultados(): Promise<CheckResultadosResult> {
   return request(`${BASE}/check-resultados`, { method: 'POST' });
 }
 
-export async function exportXlsx(ano?: string): Promise<void> {
-  const qs = ano ? `?ano=${encodeURIComponent(ano)}` : '';
-  const res = await fetch(`${BASE}/export${qs}`);
+export async function exportXlsx(params: ExportParams = {}): Promise<void> {
+  const qs = new URLSearchParams(
+    Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== '')),
+  ).toString();
+  const res = await fetch(`${BASE}/export${qs ? `?${qs}` : ''}`);
   if (!res.ok) throw new Error('Erro ao exportar');
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);

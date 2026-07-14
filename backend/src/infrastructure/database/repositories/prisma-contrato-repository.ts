@@ -67,21 +67,46 @@ export class PrismaContratoRepository implements ContratoRepository {
     if (filters.orgaoCnpj) {
       where.unidade = { orgao: { cnpj: filters.orgaoCnpj } };
     }
+    if (filters.dataEncerramentoInicio || filters.dataEncerramentoFim) {
+      const dataEncerramento: Record<string, string> = {};
+      if (filters.dataEncerramentoInicio) dataEncerramento.gte = filters.dataEncerramentoInicio;
+      if (filters.dataEncerramentoFim) dataEncerramento.lte = filters.dataEncerramentoFim;
+      where.dataEncerramentoProposta = dataEncerramento;
+    }
+    if (filters.dataPublicacaoInicio || filters.dataPublicacaoFim) {
+      const dataPublicacao: Record<string, string> = {};
+      if (filters.dataPublicacaoInicio) dataPublicacao.gte = filters.dataPublicacaoInicio;
+      if (filters.dataPublicacaoFim) dataPublicacao.lte = filters.dataPublicacaoFim;
+      where.dataPublicacaoPncp = dataPublicacao;
+    }
 
     const pagina = filters.pagina ?? 1;
     const limite = filters.limite ?? 20;
 
+    const orderBy: Record<string, 'asc' | 'desc'> = {};
+    if (filters.sortBy && filters.sortOrder) {
+      orderBy[filters.sortBy] = filters.sortOrder;
+    } else {
+      orderBy.dataPublicacaoPncp = 'desc';
+    }
+
     const [records, total] = await Promise.all([
       prisma.contrato.findMany({
         where,
+        include: { unidade: true },
         skip: (pagina - 1) * limite,
         take: limite,
-        orderBy: { dataPublicacaoPncp: 'desc' },
+        orderBy,
       }),
       prisma.contrato.count({ where }),
     ]);
 
-    return { data: records.map((r) => this.toDomain(r)), total };
+    return {
+      data: records.map((r) =>
+        this.toDomain({ ...r, codigoUnidade: r.unidade.codigoUnidade, nomeUnidade: r.unidade.nomeUnidade }),
+      ),
+      total,
+    };
   }
 
   async findById(id: number): Promise<Contrato | null> {
@@ -119,6 +144,8 @@ export class PrismaContratoRepository implements ContratoRepository {
   private toDomain(record: {
     id: number;
     unidadeId: number;
+    codigoUnidade?: string;
+    nomeUnidade?: string;
     anoCompra: number;
     sequencialCompra: number;
     numeroCompra: string | null;
@@ -132,6 +159,8 @@ export class PrismaContratoRepository implements ContratoRepository {
     return new Contrato(
       record.id,
       record.unidadeId,
+      record.codigoUnidade ?? '',
+      record.nomeUnidade ?? '',
       record.anoCompra,
       record.sequencialCompra,
       record.numeroCompra,

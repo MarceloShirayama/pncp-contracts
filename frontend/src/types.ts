@@ -21,13 +21,28 @@ export interface ListContratosParams {
   ano?: string;
   modalidade?: string;
   orgaoCnpj?: string;
+  dataEncerramentoInicio?: string;
+  dataEncerramentoFim?: string;
+  sortBy?: string;
+  sortOrder?: string;
   pagina?: string;
   limite?: string;
+}
+
+export interface ExportParams {
+  ano?: string;
+  modalidade?: string;
+  dataEncerramentoInicio?: string;
+  dataEncerramentoFim?: string;
+  dataPublicacaoInicio?: string;
+  dataPublicacaoFim?: string;
 }
 
 export interface Contrato {
   id: number;
   unidadeId: number;
+  codigoUnidade: string;
+  nomeUnidade: string;
   anoCompra: number;
   sequencialCompra: number;
   numeroCompra: string | null;

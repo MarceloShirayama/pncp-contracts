@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getContrato } from '../api';
 import type { Contrato, Item } from '../types';
 
@@ -7,61 +7,75 @@ interface Props {
   onBack: () => void;
 }
 
+const ITENS_POR_PAGINA = 10;
+
 function formatMoney(value: number): string {
   return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function formatDate(date: string | null): string {
+  if (!date) return '-';
+  return new Date(date).toLocaleDateString('pt-BR');
 }
 
 export default function ContractDetail({ contrato, onBack }: Props) {
   const [itens, setItens] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [pagina, setPagina] = useState(1);
 
   useEffect(() => {
     setLoading(true);
     setError(null);
+    setPagina(1);
     getContrato(contrato.id)
       .then((res) => setItens(res.itens))
       .catch((err) => setError(err instanceof Error ? err.message : 'Erro ao carregar detalhes'))
       .finally(() => setLoading(false));
   }, [contrato.id]);
 
+  const totalPaginas = Math.max(1, Math.ceil(itens.length / ITENS_POR_PAGINA));
+  const itensPagina = useMemo(
+    () => itens.slice((pagina - 1) * ITENS_POR_PAGINA, pagina * ITENS_POR_PAGINA),
+    [itens, pagina],
+  );
+
   return (
     <div>
-      <button type="button" onClick={onBack} className="text-sm text-blue-600 hover:underline mb-4 inline-block">
+      <button type="button" onClick={onBack} className="text-sm text-blue-600 hover:underline mb-3 inline-block">
         &larr; Voltar para lista
       </button>
 
-      <h2 className="text-lg font-semibold mb-4">Detalhe do Contrato</h2>
+      <h2 className="text-lg font-semibold mb-3">Detalhe do Contrato</h2>
 
-      <div className="bg-white border border-gray-200 rounded p-4 mb-6 text-sm space-y-2">
+      <div className="bg-white border border-gray-200 rounded p-3 mb-4 text-xs space-y-1">
         <p>
           <span className="font-medium text-gray-600">Nº Compra:</span> {contrato.numeroCompra ?? '-'}
-        </p>
-        <p>
+          {' | '}
           <span className="font-medium text-gray-600">Ano:</span> {contrato.anoCompra}
-        </p>
-        <p>
+          {' | '}
           <span className="font-medium text-gray-600">Modalidade:</span> {contrato.modalidadeNome}
         </p>
         <p>
+          <span className="font-medium text-gray-600">Unidade:</span> {contrato.codigoUnidade} - {contrato.nomeUnidade}
+          {' | '}
           <span className="font-medium text-gray-600">Modo Disputa:</span> {contrato.modoDisputaNome}
-        </p>
-        <p>
+          {' | '}
           <span className="font-medium text-gray-600">Registro de Preço:</span>{' '}
           {contrato.registroDePreco === 'Sim' ? 'Sim' : 'Não'}
         </p>
         <p>
-          <span className="font-medium text-gray-600">Publicação PNCP:</span> {contrato.dataPublicacaoPncp ?? '-'}
-        </p>
-        <p>
-          <span className="font-medium text-gray-600">Abertura Proposta:</span> {contrato.dataAberturaProposta ?? '-'}
-        </p>
-        <p>
-          <span className="font-medium text-gray-600">Encerramento Proposta:</span> {contrato.dataEncerramentoProposta}
+          <span className="font-medium text-gray-600">Publicação PNCP:</span> {formatDate(contrato.dataPublicacaoPncp)}
+          {' | '}
+          <span className="font-medium text-gray-600">Abertura Proposta:</span>{' '}
+          {formatDate(contrato.dataAberturaProposta)}
+          {' | '}
+          <span className="font-medium text-gray-600">Encerramento Proposta:</span>{' '}
+          {formatDate(contrato.dataEncerramentoProposta)}
         </p>
       </div>
 
-      <h3 className="text-md font-semibold mb-3">Itens</h3>
+      <h3 className="text-md font-semibold mb-3">Itens ({itens.length})</h3>
 
       {loading && <p className="text-sm text-gray-500">Carregando itens...</p>}
 
@@ -69,7 +83,7 @@ export default function ContractDetail({ contrato, onBack }: Props) {
 
       {!loading && !error && itens.length === 0 && <p className="text-sm text-gray-500">Nenhum item encontrado.</p>}
 
-      {itens.length > 0 && (
+      {itensPagina.length > 0 && (
         <div className="overflow-x-auto border border-gray-200 rounded">
           <table className="w-full text-sm">
             <thead className="bg-gray-100 text-left">
@@ -87,10 +101,13 @@ export default function ContractDetail({ contrato, onBack }: Props) {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {itens.map((item) => (
+              {itensPagina.map((item) => (
                 <tr key={item.id} className="hover:bg-gray-50">
                   <td className="px-3 py-2">{item.item}</td>
-                  <td className="px-3 py-2 max-w-xs truncate" title={item.descricao}>
+                  <td
+                    className="px-3 py-2 max-w-xs truncate text-ellipsis overflow-hidden whitespace-nowrap"
+                    title={item.descricao}
+                  >
                     {item.descricao}
                   </td>
                   <td className="px-3 py-2">{item.quantidade}</td>
@@ -115,6 +132,32 @@ export default function ContractDetail({ contrato, onBack }: Props) {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {itens.length > ITENS_POR_PAGINA && (
+        <div className="flex items-center justify-between mt-3 text-sm text-gray-600">
+          <span>
+            {itens.length} itens — Página {pagina} de {totalPaginas}
+          </span>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={pagina <= 1}
+              onClick={() => setPagina((p) => p - 1)}
+              className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50"
+            >
+              Anterior
+            </button>
+            <button
+              type="button"
+              disabled={pagina >= totalPaginas}
+              onClick={() => setPagina((p) => p + 1)}
+              className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50"
+            >
+              Próxima
+            </button>
+          </div>
         </div>
       )}
     </div>

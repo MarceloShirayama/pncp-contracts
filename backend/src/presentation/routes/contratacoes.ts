@@ -57,24 +57,26 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       ano?: string;
       modalidade?: string;
       orgaoCnpj?: string;
+      dataEncerramentoInicio?: string;
+      dataEncerramentoFim?: string;
+      sortBy?: string;
+      sortOrder?: string;
       pagina?: string;
       limite?: string;
     };
 
-    const filters: {
-      ano?: number;
-      modalidadeNome?: string;
-      orgaoCnpj?: string;
-      pagina?: number;
-      limite?: number;
-    } = {};
+    const filters: Record<string, unknown> = {};
     if (query.ano) filters.ano = Number.parseInt(query.ano, 10);
     if (query.modalidade) filters.modalidadeNome = query.modalidade;
     if (query.orgaoCnpj) filters.orgaoCnpj = query.orgaoCnpj;
+    if (query.dataEncerramentoInicio) filters.dataEncerramentoInicio = query.dataEncerramentoInicio;
+    if (query.dataEncerramentoFim) filters.dataEncerramentoFim = query.dataEncerramentoFim;
+    if (query.sortBy) filters.sortBy = query.sortBy;
+    if (query.sortOrder) filters.sortOrder = query.sortOrder;
     if (query.pagina) filters.pagina = Number.parseInt(query.pagina, 10);
     if (query.limite) filters.limite = Number.parseInt(query.limite, 10);
 
-    return listContratos.execute(filters);
+    return listContratos.execute(filters as never);
   });
 
   app.post('/api/contratacoes/check-resultados', async () => {
@@ -83,10 +85,24 @@ export async function contratacoesRoutes(app: FastifyInstance) {
   });
 
   app.get('/api/contratacoes/export', async (request, reply) => {
-    const query = request.query as { ano?: string; formato?: string };
+    const query = request.query as {
+      ano?: string;
+      modalidade?: string;
+      dataEncerramentoInicio?: string;
+      dataEncerramentoFim?: string;
+      dataPublicacaoInicio?: string;
+      dataPublicacaoFim?: string;
+    };
     const ano = query.ano ? Number.parseInt(query.ano, 10) : undefined;
 
-    const buffer = await exportToXlsx.execute(ano);
+    const buffer = await exportToXlsx.execute({
+      ano,
+      modalidadeNome: query.modalidade,
+      dataEncerramentoInicio: query.dataEncerramentoInicio,
+      dataEncerramentoFim: query.dataEncerramentoFim,
+      dataPublicacaoInicio: query.dataPublicacaoInicio,
+      dataPublicacaoFim: query.dataPublicacaoFim,
+    });
 
     await reply
       .header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')

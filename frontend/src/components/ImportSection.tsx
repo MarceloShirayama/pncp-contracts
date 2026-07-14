@@ -6,7 +6,7 @@ export default function ImportSection() {
   const [form, setForm] = useState<FetchContratacoesParams>({
     dataInicial: '',
     dataFinal: '',
-    codigoModalidadeContratacao: 1,
+    codigoModalidadeContratacao: 6,
   });
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<FetchContratacoesResult | null>(null);
@@ -93,21 +93,8 @@ export default function ImportSection() {
             onChange={(e) => handleChange('codigoModalidadeContratacao', e.target.value)}
             className="w-full border border-gray-300 rounded px-3 py-2 text-sm"
           >
-            <option value={1}>Leilão - Eletrônico</option>
-            <option value={2}>Diálogo Competitivo</option>
-            <option value={3}>Concurso</option>
-            <option value={4}>Concorrência - Eletrônica</option>
-            <option value={5}>Concorrência - Presencial</option>
             <option value={6}>Pregão - Eletrônico</option>
-            <option value={7}>Pregão - Presencial</option>
             <option value={8}>Dispensa de Licitação</option>
-            <option value={9}>Inexigibilidade</option>
-            <option value={10}>Manifestação de Interesse</option>
-            <option value={11}>Pré-qualificação</option>
-            <option value={12}>Credenciamento</option>
-            <option value={13}>Leilão - Presencial</option>
-            <option value={14}>Inaplicabilidade da Licitação</option>
-            <option value={15}>Chamada Pública</option>
           </select>
         </div>
 
