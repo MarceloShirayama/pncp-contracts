@@ -104,9 +104,10 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       dataPublicacaoFim: query.dataPublicacaoFim,
     });
 
+    const filename = ano ? `contratacoes-${ano}.xlsx` : 'contratacoes.xlsx';
     await reply
       .header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-      .header('Content-Disposition', `attachment; filename="contratacoes${ano ? `-${ano}` : ''}.xlsx"`)
+      .header('Content-Disposition', `attachment; filename="${filename}"`)
       .send(buffer);
   });
 
