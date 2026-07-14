@@ -1,9 +1,10 @@
-import { FastifyInstance } from 'fastify';
-import { FetchProgress } from '../../application/use-cases/fetch-contratacoes';
+import type { FastifyInstance } from 'fastify';
+import type { FetchProgress } from '../../application/use-cases/fetch-contratacoes';
 import { createDependencies } from '../composition-root';
 
 export async function contratacoesRoutes(app: FastifyInstance) {
-  const { fetchContratacoes, checkResultados, listContratos, exportToXlsx, contratoRepo, itemRepo } = createDependencies();
+  const { fetchContratacoes, checkResultados, listContratos, exportToXlsx, contratoRepo, itemRepo } =
+    createDependencies();
 
   app.post('/api/contratacoes/fetch', async (request, reply) => {
     const body = request.body as {
@@ -27,7 +28,7 @@ export async function contratacoesRoutes(app: FastifyInstance) {
     raw.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
-      'Connection': 'keep-alive',
+      Connection: 'keep-alive',
       'X-Accel-Buffering': 'no',
     });
 
@@ -67,11 +68,11 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       pagina?: number;
       limite?: number;
     } = {};
-    if (query.ano) filters.ano = parseInt(query.ano, 10);
+    if (query.ano) filters.ano = Number.parseInt(query.ano, 10);
     if (query.modalidade) filters.modalidadeNome = query.modalidade;
     if (query.orgaoCnpj) filters.orgaoCnpj = query.orgaoCnpj;
-    if (query.pagina) filters.pagina = parseInt(query.pagina, 10);
-    if (query.limite) filters.limite = parseInt(query.limite, 10);
+    if (query.pagina) filters.pagina = Number.parseInt(query.pagina, 10);
+    if (query.limite) filters.limite = Number.parseInt(query.limite, 10);
 
     return listContratos.execute(filters);
   });
@@ -83,19 +84,19 @@ export async function contratacoesRoutes(app: FastifyInstance) {
 
   app.get('/api/contratacoes/export', async (request, reply) => {
     const query = request.query as { ano?: string; formato?: string };
-    const ano = query.ano ? parseInt(query.ano, 10) : undefined;
+    const ano = query.ano ? Number.parseInt(query.ano, 10) : undefined;
 
     const buffer = await exportToXlsx.execute(ano);
 
     await reply
       .header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-      .header('Content-Disposition', `attachment; filename="contratacoes${ano ? '-' + ano : ''}.xlsx"`)
+      .header('Content-Disposition', `attachment; filename="contratacoes${ano ? `-${ano}` : ''}.xlsx"`)
       .send(buffer);
   });
 
   app.get('/api/contratacoes/:id', async (request) => {
     const { id } = request.params as { id: string };
-    const contrato = await contratoRepo.findById(parseInt(id, 10));
+    const contrato = await contratoRepo.findById(Number.parseInt(id, 10));
     if (!contrato) {
       return { error: 'Contrato nao encontrado' };
     }

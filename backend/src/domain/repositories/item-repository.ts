@@ -1,4 +1,4 @@
-import { Item } from '../entities/item';
+import type { Item } from '../entities/item';
 
 export interface ItemRepository {
   findByContrato(contratoId: number): Promise<Item[]>;

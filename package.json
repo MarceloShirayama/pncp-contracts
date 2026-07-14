@@ -1,0 +1,12 @@
+{
+  "name": "pncp-contracts-root",
+  "private": true,
+  "scripts": {
+    "lint": "biome check backend/src/ frontend/src/",
+    "lint:fix": "biome check --write backend/src/ frontend/src/",
+    "format": "biome format --write backend/src/ frontend/src/"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "1.9.4"
+  }
+}

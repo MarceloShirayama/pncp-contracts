@@ -1,8 +1,8 @@
-import { OrgaoRepository } from '../../domain/repositories/orgao-repository';
-import { UnidadeOrgaoRepository } from '../../domain/repositories/unidade-orgao-repository';
-import { ContratoRepository } from '../../domain/repositories/contrato-repository';
-import { ItemRepository } from '../../domain/repositories/item-repository';
-import { ExcelExporter } from '../../infrastructure/export/excel-exporter';
+import type { ContratoRepository } from '../../domain/repositories/contrato-repository';
+import type { ItemRepository } from '../../domain/repositories/item-repository';
+import type { OrgaoRepository } from '../../domain/repositories/orgao-repository';
+import type { UnidadeOrgaoRepository } from '../../domain/repositories/unidade-orgao-repository';
+import type { ExcelExporter } from '../../infrastructure/export/excel-exporter';
 
 export class ExportToXlsxUseCase {
   constructor(
@@ -14,9 +14,7 @@ export class ExportToXlsxUseCase {
   ) {}
 
   async execute(ano?: number): Promise<Buffer> {
-    const contratos = ano
-      ? (await this.contratoRepo.findWithFilters({ ano })).data
-      : await this.contratoRepo.findAll();
+    const contratos = ano ? (await this.contratoRepo.findWithFilters({ ano })).data : await this.contratoRepo.findAll();
 
     const contratoRows = [];
     const itemRows = [];

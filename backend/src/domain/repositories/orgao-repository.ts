@@ -1,4 +1,4 @@
-import { Orgao } from '../entities/orgao';
+import type { Orgao } from '../entities/orgao';
 
 export interface OrgaoRepository {
   findById(id: number): Promise<Orgao | null>;

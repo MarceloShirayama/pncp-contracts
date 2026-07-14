@@ -1,16 +1,16 @@
-import { PrismaOrgaoRepository } from '../infrastructure/database/repositories/prisma-orgao-repository';
-import { PrismaUnidadeOrgaoRepository } from '../infrastructure/database/repositories/prisma-unidade-orgao-repository';
-import { PrismaContratoRepository } from '../infrastructure/database/repositories/prisma-contrato-repository';
-import { PrismaItemRepository } from '../infrastructure/database/repositories/prisma-item-repository';
-import { PncpApiClient } from '../infrastructure/http/pncp-api-client';
-import { ExcelExporter } from '../infrastructure/export/excel-exporter';
+import { CheckItemResultadosUseCase } from '../application/use-cases/check-item-resultados';
+import { ExportToXlsxUseCase } from '../application/use-cases/export-to-xlsx';
 import { FetchContratacoesUseCase } from '../application/use-cases/fetch-contratacoes';
 import { ListContratosUseCase } from '../application/use-cases/list-contratos';
-import { ExportToXlsxUseCase } from '../application/use-cases/export-to-xlsx';
-import { CheckItemResultadosUseCase } from '../application/use-cases/check-item-resultados';
+import { PrismaContratoRepository } from '../infrastructure/database/repositories/prisma-contrato-repository';
+import { PrismaItemRepository } from '../infrastructure/database/repositories/prisma-item-repository';
+import { PrismaOrgaoRepository } from '../infrastructure/database/repositories/prisma-orgao-repository';
+import { PrismaUnidadeOrgaoRepository } from '../infrastructure/database/repositories/prisma-unidade-orgao-repository';
+import { ExcelExporter } from '../infrastructure/export/excel-exporter';
+import { PncpApiClient } from '../infrastructure/http/pncp-api-client';
 
-import { ContratoRepository } from '../domain/repositories/contrato-repository';
-import { ItemRepository } from '../domain/repositories/item-repository';
+import type { ContratoRepository } from '../domain/repositories/contrato-repository';
+import type { ItemRepository } from '../domain/repositories/item-repository';
 
 interface Dependencies {
   fetchContratacoes: FetchContratacoesUseCase;

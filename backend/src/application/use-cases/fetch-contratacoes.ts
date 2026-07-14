@@ -1,12 +1,18 @@
-import { Orgao } from '../../domain/entities/orgao';
-import { UnidadeOrgao } from '../../domain/entities/unidade-orgao';
 import { Contrato } from '../../domain/entities/contrato';
 import { Item } from '../../domain/entities/item';
-import { OrgaoRepository } from '../../domain/repositories/orgao-repository';
-import { UnidadeOrgaoRepository } from '../../domain/repositories/unidade-orgao-repository';
-import { ContratoRepository } from '../../domain/repositories/contrato-repository';
-import { ItemRepository } from '../../domain/repositories/item-repository';
-import { PncpApiClient, FetchParams, PncpContratacaoItem, PncpItemDto } from '../../infrastructure/http/pncp-api-client';
+import { Orgao } from '../../domain/entities/orgao';
+import { UnidadeOrgao } from '../../domain/entities/unidade-orgao';
+import type { ContratoRepository } from '../../domain/repositories/contrato-repository';
+import type { ItemRepository } from '../../domain/repositories/item-repository';
+import type { OrgaoRepository } from '../../domain/repositories/orgao-repository';
+import type { UnidadeOrgaoRepository } from '../../domain/repositories/unidade-orgao-repository';
+import type {
+  FetchParams,
+  PncpApiClient,
+  PncpContratacaoItem,
+  PncpItemDto,
+  PncpPageResponse,
+} from '../../infrastructure/http/pncp-api-client';
 
 export interface FetchProgress {
   onTotal(totalRegistros: number): void;
@@ -63,7 +69,7 @@ export class FetchContratacoesUseCase {
       if (input.uf) params.uf = input.uf;
       if (input.codigoModoDisputa) params.codigoModoDisputa = input.codigoModoDisputa;
 
-      let pageResult;
+      let pageResult: PncpPageResponse;
       try {
         pageResult = await this.apiClient.fetchContratacoes(params);
       } catch (err) {
@@ -111,28 +117,51 @@ export class FetchContratacoesUseCase {
     }
 
     const orgao = await this.orgaoRepo.save(
-      new Orgao(0, item.orgaoEntidade.cnpj, item.orgaoEntidade.razaoSocial,
-        String(item.orgaoEntidade.poderId), String(item.orgaoEntidade.esferaId)),
+      new Orgao(
+        0,
+        item.orgaoEntidade.cnpj,
+        item.orgaoEntidade.razaoSocial,
+        String(item.orgaoEntidade.poderId),
+        String(item.orgaoEntidade.esferaId),
+      ),
     );
 
     const unidade = await this.unidadeRepo.save(
-      new UnidadeOrgao(0, orgao.id, item.unidadeOrgao.codigoUnidade,
-        item.unidadeOrgao.nomeUnidade, item.unidadeOrgao.municipioNome,
-        item.unidadeOrgao.ufSigla, item.unidadeOrgao.ufNome, item.unidadeOrgao.codigoIbge),
+      new UnidadeOrgao(
+        0,
+        orgao.id,
+        item.unidadeOrgao.codigoUnidade,
+        item.unidadeOrgao.nomeUnidade,
+        item.unidadeOrgao.municipioNome,
+        item.unidadeOrgao.ufSigla,
+        item.unidadeOrgao.ufNome,
+        item.unidadeOrgao.codigoIbge,
+      ),
     );
 
     const srp = String(item.srp) === 'true' ? 'Sim' : 'Nao';
     const contrato = await this.contratoRepo.save(
-      new Contrato(0, unidade.id, item.anoCompra, item.sequencialCompra,
-        item.numeroCompra, item.modalidadeNome, item.modoDisputaNome,
-        srp, item.dataPublicacaoPncp, item.dataAberturaProposta,
-        item.dataEncerramentoProposta),
+      new Contrato(
+        0,
+        unidade.id,
+        item.anoCompra,
+        item.sequencialCompra,
+        item.numeroCompra,
+        item.modalidadeNome,
+        item.modoDisputaNome,
+        srp,
+        item.dataPublicacaoPncp,
+        item.dataAberturaProposta,
+        item.dataEncerramentoProposta,
+      ),
     );
 
     let itensApi: PncpItemDto[] = [];
     try {
       itensApi = await this.apiClient.fetchItensContratacao(
-        item.orgaoEntidade.cnpj, item.anoCompra, item.sequencialCompra,
+        item.orgaoEntidade.cnpj,
+        item.anoCompra,
+        item.sequencialCompra,
       );
     } catch (err) {
       // 404 significa que a contratacao nao possui itens no endpoint — prossegue sem itens
@@ -145,13 +174,29 @@ export class FetchContratacoesUseCase {
 
     for (const itemDto of itensApi) {
       await this.itemRepo.save(
-        new Item(0, contrato.id, itemDto.numeroItem, itemDto.descricao,
-          itemDto.quantidade, itemDto.unidadeMedida, itemDto.valorUnitarioEstimado,
-          itemDto.valorTotal, itemDto.valorContratado ?? null,
-          itemDto.observacoes ?? null, itemDto.dataEmpenho ?? null,
-          itemDto.numeroEmpenho ?? null, itemDto.dataEntrega ?? null,
-          itemDto.dataPagamento ?? null, itemDto.dataPrevisaoPagamento ?? null,
-          itemDto.numeroNfVenda ?? null, null, null, 0, 0, 'NAO_PARTICIPAMOS'),
+        new Item(
+          0,
+          contrato.id,
+          itemDto.numeroItem,
+          itemDto.descricao,
+          itemDto.quantidade,
+          itemDto.unidadeMedida,
+          itemDto.valorUnitarioEstimado,
+          itemDto.valorTotal,
+          itemDto.valorContratado ?? null,
+          itemDto.observacoes ?? null,
+          itemDto.dataEmpenho ?? null,
+          itemDto.numeroEmpenho ?? null,
+          itemDto.dataEntrega ?? null,
+          itemDto.dataPagamento ?? null,
+          itemDto.dataPrevisaoPagamento ?? null,
+          itemDto.numeroNfVenda ?? null,
+          null,
+          null,
+          0,
+          0,
+          'NAO_PARTICIPAMOS',
+        ),
       );
     }
 

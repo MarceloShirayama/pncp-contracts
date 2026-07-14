@@ -1,4 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ContratoRepository } from '../../domain/repositories/contrato-repository';
+import type { ItemRepository } from '../../domain/repositories/item-repository';
+import type { OrgaoRepository } from '../../domain/repositories/orgao-repository';
+import type { UnidadeOrgaoRepository } from '../../domain/repositories/unidade-orgao-repository';
+import type { PncpApiClient } from '../../infrastructure/http/pncp-api-client';
 import { FetchContratacoesUseCase } from './fetch-contratacoes';
 
 const validItem = {
@@ -17,22 +22,52 @@ const validItem = {
   valorTotalEstimado: 10000,
   valorTotalHomologado: 9500,
   orgaoEntidade: { cnpj: '12345678000199', razaoSocial: 'Orgao Teste', poderId: 1, esferaId: 1 },
-  unidadeOrgao: { codigoUnidade: '001', nomeUnidade: 'Unidade Teste', municipioNome: 'Cidade', ufSigla: 'SP', ufNome: 'São Paulo', codigoIbge: '3550308' },
+  unidadeOrgao: {
+    codigoUnidade: '001',
+    nomeUnidade: 'Unidade Teste',
+    municipioNome: 'Cidade',
+    ufSigla: 'SP',
+    ufNome: 'São Paulo',
+    codigoIbge: '3550308',
+  },
 };
 
 const mockOrgaoRepo = {
   findByCnpj: vi.fn(),
-  save: vi.fn().mockResolvedValue({ id: 1, cnpj: '12345678000199', razaoSocial: 'Orgao Teste', poderId: '1', esferaId: '1' }),
+  save: vi
+    .fn()
+    .mockResolvedValue({ id: 1, cnpj: '12345678000199', razaoSocial: 'Orgao Teste', poderId: '1', esferaId: '1' }),
 };
 
 const mockUnidadeRepo = {
   findByOrgaoAndCodigo: vi.fn(),
-  save: vi.fn().mockResolvedValue({ id: 1, orgaoId: 1, codigoUnidade: '001', nomeUnidade: 'Unidade Teste', municipioNome: 'Cidade', ufSigla: 'SP', ufNome: 'São Paulo', codigoIbge: '3550308' }),
+  save: vi.fn().mockResolvedValue({
+    id: 1,
+    orgaoId: 1,
+    codigoUnidade: '001',
+    nomeUnidade: 'Unidade Teste',
+    municipioNome: 'Cidade',
+    ufSigla: 'SP',
+    ufNome: 'São Paulo',
+    codigoIbge: '3550308',
+  }),
 };
 
 const mockContratoRepo = {
   findByUnidadeAndSequencial: vi.fn(),
-  save: vi.fn().mockResolvedValue({ id: 1, unidadeId: 1, anoCompra: 2024, sequencialCompra: 1, numeroCompra: '001', modalidadeNome: 'Pregão', modoDisputaNome: 'Eletrônico', registroDePreco: 'Nao', dataPublicacaoPncp: '2024-01-15', dataAberturaProposta: '2024-02-01', dataEncerramentoProposta: '2024-02-15' }),
+  save: vi.fn().mockResolvedValue({
+    id: 1,
+    unidadeId: 1,
+    anoCompra: 2024,
+    sequencialCompra: 1,
+    numeroCompra: '001',
+    modalidadeNome: 'Pregão',
+    modoDisputaNome: 'Eletrônico',
+    registroDePreco: 'Nao',
+    dataPublicacaoPncp: '2024-01-15',
+    dataAberturaProposta: '2024-02-01',
+    dataEncerramentoProposta: '2024-02-15',
+  }),
 };
 
 const mockItemRepo = {
@@ -47,11 +82,11 @@ const mockApiClient = {
 
 function makeUseCase(): FetchContratacoesUseCase {
   return new FetchContratacoesUseCase(
-    mockOrgaoRepo as any,
-    mockUnidadeRepo as any,
-    mockContratoRepo as any,
-    mockItemRepo as any,
-    mockApiClient as any,
+    mockOrgaoRepo as unknown as OrgaoRepository,
+    mockUnidadeRepo as unknown as UnidadeOrgaoRepository,
+    mockContratoRepo as unknown as ContratoRepository,
+    mockItemRepo as unknown as ItemRepository,
+    mockApiClient as unknown as PncpApiClient,
   );
 }
 
@@ -62,10 +97,7 @@ beforeEach(() => {
 describe('FetchContratacoesUseCase', () => {
   it('should skip items with null dataEncerramentoProposta', async () => {
     mockApiClient.fetchContratacoes.mockResolvedValue({
-      data: [
-        { ...validItem, dataEncerramentoProposta: null },
-        validItem,
-      ],
+      data: [{ ...validItem, dataEncerramentoProposta: null }, validItem],
       totalRegistros: 2,
       totalPaginas: 1,
       numeroPagina: 1,
@@ -85,10 +117,7 @@ describe('FetchContratacoesUseCase', () => {
 
   it('should skip items where dataEncerramentoProposta < dataPublicacaoPncp', async () => {
     mockApiClient.fetchContratacoes.mockResolvedValue({
-      data: [
-        { ...validItem, dataEncerramentoProposta: '2024-01-01', dataPublicacaoPncp: '2024-01-15' },
-        validItem,
-      ],
+      data: [{ ...validItem, dataEncerramentoProposta: '2024-01-01', dataPublicacaoPncp: '2024-01-15' }, validItem],
       totalRegistros: 2,
       totalPaginas: 1,
       numeroPagina: 1,

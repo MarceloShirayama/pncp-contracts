@@ -1,5 +1,9 @@
 import { Contrato } from '../../../domain/entities/contrato';
-import { ContratoRepository, ContratoFilters, ContratoEncerrado } from '../../../domain/repositories/contrato-repository';
+import type {
+  ContratoEncerrado,
+  ContratoFilters,
+  ContratoRepository,
+} from '../../../domain/repositories/contrato-repository';
 import prisma from '../prisma';
 
 export class PrismaContratoRepository implements ContratoRepository {
@@ -12,7 +16,10 @@ export class PrismaContratoRepository implements ContratoRepository {
     const record = await prisma.contrato.findUnique({
       where: {
         unidadeId_anoCompra_sequencialCompra_modalidadeNome: {
-          unidadeId, anoCompra, sequencialCompra, modalidadeNome,
+          unidadeId,
+          anoCompra,
+          sequencialCompra,
+          modalidadeNome,
         },
       },
     });
@@ -58,7 +65,7 @@ export class PrismaContratoRepository implements ContratoRepository {
     if (filters.ano) where.anoCompra = filters.ano;
     if (filters.modalidadeNome) where.modalidadeNome = filters.modalidadeNome;
     if (filters.orgaoCnpj) {
-      where['unidade'] = { orgao: { cnpj: filters.orgaoCnpj } };
+      where.unidade = { orgao: { cnpj: filters.orgaoCnpj } };
     }
 
     const pagina = filters.pagina ?? 1;
@@ -110,15 +117,29 @@ export class PrismaContratoRepository implements ContratoRepository {
   }
 
   private toDomain(record: {
-    id: number; unidadeId: number; anoCompra: number; sequencialCompra: number;
-    numeroCompra: string | null; modalidadeNome: string; modoDisputaNome: string;
-    registroDePreco: string; dataPublicacaoPncp: string | null;
-    dataAberturaProposta: string | null; dataEncerramentoProposta: string | null;
+    id: number;
+    unidadeId: number;
+    anoCompra: number;
+    sequencialCompra: number;
+    numeroCompra: string | null;
+    modalidadeNome: string;
+    modoDisputaNome: string;
+    registroDePreco: string;
+    dataPublicacaoPncp: string | null;
+    dataAberturaProposta: string | null;
+    dataEncerramentoProposta: string | null;
   }): Contrato {
     return new Contrato(
-      record.id, record.unidadeId, record.anoCompra, record.sequencialCompra,
-      record.numeroCompra, record.modalidadeNome, record.modoDisputaNome,
-      record.registroDePreco, record.dataPublicacaoPncp, record.dataAberturaProposta,
+      record.id,
+      record.unidadeId,
+      record.anoCompra,
+      record.sequencialCompra,
+      record.numeroCompra,
+      record.modalidadeNome,
+      record.modoDisputaNome,
+      record.registroDePreco,
+      record.dataPublicacaoPncp,
+      record.dataAberturaProposta,
       record.dataEncerramentoProposta,
     );
   }

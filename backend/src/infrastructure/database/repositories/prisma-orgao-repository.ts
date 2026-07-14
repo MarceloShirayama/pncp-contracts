@@ -1,5 +1,5 @@
 import { Orgao } from '../../../domain/entities/orgao';
-import { OrgaoRepository } from '../../../domain/repositories/orgao-repository';
+import type { OrgaoRepository } from '../../../domain/repositories/orgao-repository';
 import prisma from '../prisma';
 
 export class PrismaOrgaoRepository implements OrgaoRepository {
@@ -31,7 +31,13 @@ export class PrismaOrgaoRepository implements OrgaoRepository {
     return this.toDomain(record);
   }
 
-  private toDomain(record: { id: number; cnpj: string; razaoSocial: string; poderId: string | null; esferaId: string | null }): Orgao {
+  private toDomain(record: {
+    id: number;
+    cnpj: string;
+    razaoSocial: string;
+    poderId: string | null;
+    esferaId: string | null;
+  }): Orgao {
     return new Orgao(record.id, record.cnpj, record.razaoSocial, record.poderId, record.esferaId);
   }
 }

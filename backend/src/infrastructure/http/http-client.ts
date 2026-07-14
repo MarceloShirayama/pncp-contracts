@@ -1,7 +1,7 @@
 function computeDelay(attempt: number): number {
   const baseDelay = 1000;
   const maxDelay = 30000;
-  const exponentialDelay = Math.min(baseDelay * Math.pow(2, attempt - 1), maxDelay);
+  const exponentialDelay = Math.min(baseDelay * 2 ** (attempt - 1), maxDelay);
   const jitter = Math.floor(Math.random() * 1001) - 500;
   return Math.max(1, exponentialDelay + jitter);
 }
@@ -10,11 +10,7 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export async function fetchWithRetry(
-  url: string,
-  options?: RequestInit,
-  retries = 5,
-): Promise<Response> {
+export async function fetchWithRetry(url: string, options?: RequestInit, retries = 5): Promise<Response> {
   let lastError: Error | null = null;
 
   for (let attempt = 1; attempt <= retries; attempt++) {
@@ -31,13 +27,9 @@ export async function fetchWithRetry(
       }
 
       const retryAfter = response.headers.get('Retry-After');
-      const delayMs = retryAfter
-        ? parseInt(retryAfter, 10) * 1000
-        : computeDelay(attempt);
+      const delayMs = retryAfter ? Number.parseInt(retryAfter, 10) * 1000 : computeDelay(attempt);
 
-      console.warn(
-        `[fetchWithRetry] attempt=${attempt}/${retries} status=${response.status} delay=${delayMs}ms`,
-      );
+      console.warn(`[fetchWithRetry] attempt=${attempt}/${retries} status=${response.status} delay=${delayMs}ms`);
 
       await delay(delayMs);
       lastError = null;
@@ -49,9 +41,7 @@ export async function fetchWithRetry(
       }
 
       const delayMs = computeDelay(attempt);
-      console.warn(
-        `[fetchWithRetry] attempt=${attempt}/${retries} error=${lastError.message} delay=${delayMs}ms`,
-      );
+      console.warn(`[fetchWithRetry] attempt=${attempt}/${retries} error=${lastError.message} delay=${delayMs}ms`);
 
       await delay(delayMs);
     }

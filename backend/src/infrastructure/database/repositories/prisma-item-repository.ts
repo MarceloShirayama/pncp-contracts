@@ -1,5 +1,5 @@
-import { Item, StatusCompra } from '../../../domain/entities/item';
-import { ItemRepository } from '../../../domain/repositories/item-repository';
+import { Item, type StatusCompra } from '../../../domain/entities/item';
+import type { ItemRepository } from '../../../domain/repositories/item-repository';
 import prisma from '../prisma';
 
 export class PrismaItemRepository implements ItemRepository {
@@ -67,23 +67,49 @@ export class PrismaItemRepository implements ItemRepository {
   }
 
   private toDomain(record: {
-    id: number; contratoId: number; item: number; descricao: string;
-    quantidade: number; unidadeMedida: string; valorUnitarioEstimado: number;
-    valorTotal: number; valorContratado: number | null; observacoes: string | null;
-    dataEmpenho: string | null; numeroEmpenho: string | null; dataEntrega: string | null;
-    dataPagamento: string | null; dataPrevisaoPagamento: string | null;
-    numeroNfVenda: string | null; razaoSocialFornecedorHomologado: string | null;
-    niFornecedorHomologado: string | null; valorUnitarioHomologado: number;
-    valorTotalHomologado: number; statusCompra: string;
+    id: number;
+    contratoId: number;
+    item: number;
+    descricao: string;
+    quantidade: number;
+    unidadeMedida: string;
+    valorUnitarioEstimado: number;
+    valorTotal: number;
+    valorContratado: number | null;
+    observacoes: string | null;
+    dataEmpenho: string | null;
+    numeroEmpenho: string | null;
+    dataEntrega: string | null;
+    dataPagamento: string | null;
+    dataPrevisaoPagamento: string | null;
+    numeroNfVenda: string | null;
+    razaoSocialFornecedorHomologado: string | null;
+    niFornecedorHomologado: string | null;
+    valorUnitarioHomologado: number;
+    valorTotalHomologado: number;
+    statusCompra: string;
   }): Item {
     return new Item(
-      record.id, record.contratoId, record.item, record.descricao,
-      record.quantidade, record.unidadeMedida, record.valorUnitarioEstimado,
-      record.valorTotal, record.valorContratado, record.observacoes,
-      record.dataEmpenho, record.numeroEmpenho, record.dataEntrega,
-      record.dataPagamento, record.dataPrevisaoPagamento, record.numeroNfVenda,
-      record.razaoSocialFornecedorHomologado, record.niFornecedorHomologado,
-      record.valorUnitarioHomologado, record.valorTotalHomologado,
+      record.id,
+      record.contratoId,
+      record.item,
+      record.descricao,
+      record.quantidade,
+      record.unidadeMedida,
+      record.valorUnitarioEstimado,
+      record.valorTotal,
+      record.valorContratado,
+      record.observacoes,
+      record.dataEmpenho,
+      record.numeroEmpenho,
+      record.dataEntrega,
+      record.dataPagamento,
+      record.dataPrevisaoPagamento,
+      record.numeroNfVenda,
+      record.razaoSocialFornecedorHomologado,
+      record.niFornecedorHomologado,
+      record.valorUnitarioHomologado,
+      record.valorTotalHomologado,
       record.statusCompra as StatusCompra,
     );
   }

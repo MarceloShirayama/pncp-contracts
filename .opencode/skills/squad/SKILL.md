@@ -56,7 +56,7 @@ idioma_docs: pt-BR       # comentários de domínio, ADRs, README
 
 Uma sessão pode morrer a qualquer momento — queda, limite de contexto, ou o usuário simplesmente fechar. A memória existe para que NENHUM trabalho se perca: qualquer sessão nova consegue retomar exatamente de onde parou lendo este arquivo.
 
-**Regra de atualização**: escreva o plano na memória ANTES de começar a executar, e marque cada bullet imediatamente após concluí-lo — não em lote no final (se a sessão cair, é a memória desatualizada que sobra). Decisão tomada com o usuário entra na hora em que foi tomada.
+**Regra de atualização**: escreva o plano na memória ANTES de começar a executar, e marque cada bullet imediatamente após concluí-lo — não em lote no final (se a sessão cair, é a memória desatualizada que sobra). Decisão tomada com o usuário entra na hora em que foi tomada. **A atualização é automática: o orquestrador não espera o usuário pedir.** Memory.md é atualizado a cada passo, sem solicitação.
 
 **Checkbox só com evidência**: marcar `[x]` exige ter executado e visto a saída (teste rodado e verde, requisição respondida, migration aplicada). Marcar "prova de vida" ou "code review" sem os ter executado de verdade é falsificar a memória — pior que não ter memória, porque a próxima sessão confia nela.
 

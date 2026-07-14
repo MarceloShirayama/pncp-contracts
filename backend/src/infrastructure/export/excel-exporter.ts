@@ -35,10 +35,7 @@ interface ItemRow {
 }
 
 export class ExcelExporter {
-  async export(
-    contratos: ContratoRow[],
-    itens: ItemRow[],
-  ): Promise<Buffer> {
+  async export(contratos: ContratoRow[], itens: ItemRow[]): Promise<Buffer> {
     const workbook = new ExcelJS.Workbook();
 
     const sheetContratos = workbook.addWorksheet('Contratos');

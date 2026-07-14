@@ -1,45 +1,46 @@
-import { useEffect, useState } from 'react'
-import { listContratos } from '../api'
-import type { Contrato, ListContratosParams } from '../types'
+import { useEffect, useState } from 'react';
+import { listContratos } from '../api';
+import type { Contrato, ListContratosParams } from '../types';
 
 interface Props {
-  onSelect: (c: Contrato) => void
+  onSelect: (c: Contrato) => void;
 }
 
 export default function ContractsList({ onSelect }: Props) {
-  const [data, setData] = useState<Contrato[]>([])
-  const [total, setTotal] = useState(0)
-  const [pagina, setPagina] = useState(1)
-  const [limite] = useState(20)
-  const [filters, setFilters] = useState<ListContratosParams>({})
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [data, setData] = useState<Contrato[]>([]);
+  const [total, setTotal] = useState(0);
+  const [pagina, setPagina] = useState(1);
+  const [limite] = useState(20);
+  const [filters, setFilters] = useState<ListContratosParams>({});
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchData = async (p: number, f: ListContratosParams) => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
-      const res = await listContratos({ ...f, pagina: String(p), limite: String(limite) })
-      setData(res.data)
-      setTotal(res.total)
-      setPagina(res.pagina)
+      const res = await listContratos({ ...f, pagina: String(p), limite: String(limite) });
+      setData(res.data);
+      setTotal(res.total);
+      setPagina(res.pagina);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao carregar contratos')
+      setError(err instanceof Error ? err.message : 'Erro ao carregar contratos');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only fetch
   useEffect(() => {
-    fetchData(1, filters)
-  }, [])
+    fetchData(1, filters);
+  }, []);
 
   const handleFilter = () => {
-    setPagina(1)
-    fetchData(1, filters)
-  }
+    setPagina(1);
+    fetchData(1, filters);
+  };
 
-  const totalPaginas = Math.max(1, Math.ceil(total / limite))
+  const totalPaginas = Math.max(1, Math.ceil(total / limite));
 
   return (
     <div>
@@ -47,8 +48,11 @@ export default function ContractsList({ onSelect }: Props) {
 
       <div className="flex gap-3 mb-4 flex-wrap items-end">
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">Ano</label>
+          <label htmlFor="filter-ano" className="block text-xs font-medium text-gray-600 mb-1">
+            Ano
+          </label>
           <input
+            id="filter-ano"
             type="text"
             value={filters.ano ?? ''}
             onChange={(e) => setFilters((p) => ({ ...p, ano: e.target.value }))}
@@ -56,8 +60,11 @@ export default function ContractsList({ onSelect }: Props) {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">Modalidade</label>
+          <label htmlFor="filter-modalidade" className="block text-xs font-medium text-gray-600 mb-1">
+            Modalidade
+          </label>
           <input
+            id="filter-modalidade"
             type="text"
             value={filters.modalidade ?? ''}
             onChange={(e) => setFilters((p) => ({ ...p, modalidade: e.target.value }))}
@@ -65,8 +72,11 @@ export default function ContractsList({ onSelect }: Props) {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">CNPJ Órgão</label>
+          <label htmlFor="filter-cnpj" className="block text-xs font-medium text-gray-600 mb-1">
+            CNPJ Órgão
+          </label>
           <input
+            id="filter-cnpj"
             type="text"
             value={filters.orgaoCnpj ?? ''}
             onChange={(e) => setFilters((p) => ({ ...p, orgaoCnpj: e.target.value }))}
@@ -74,6 +84,7 @@ export default function ContractsList({ onSelect }: Props) {
           />
         </div>
         <button
+          type="button"
           onClick={handleFilter}
           className="bg-gray-700 text-white px-4 py-1.5 rounded text-sm hover:bg-gray-800"
         >
@@ -84,14 +95,10 @@ export default function ContractsList({ onSelect }: Props) {
       {loading && <p className="text-sm text-gray-500">Carregando...</p>}
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 rounded px-4 py-3 text-sm mb-4">
-          {error}
-        </div>
+        <div className="bg-red-50 border border-red-200 text-red-700 rounded px-4 py-3 text-sm mb-4">{error}</div>
       )}
 
-      {!loading && !error && data.length === 0 && (
-        <p className="text-sm text-gray-500">Nenhum contrato encontrado.</p>
-      )}
+      {!loading && !error && data.length === 0 && <p className="text-sm text-gray-500">Nenhum contrato encontrado.</p>}
 
       {data.length > 0 && (
         <>
@@ -113,13 +120,15 @@ export default function ContractsList({ onSelect }: Props) {
                   <tr
                     key={c.id}
                     onClick={() => onSelect(c)}
+                    onKeyDown={(e) => e.key === 'Enter' && onSelect(c)}
+                    tabIndex={0}
                     className="hover:bg-blue-50 cursor-pointer"
                   >
                     <td className="px-4 py-2">{c.numeroCompra ?? '-'}</td>
                     <td className="px-4 py-2">{c.anoCompra}</td>
                     <td className="px-4 py-2">{c.modalidadeNome}</td>
                     <td className="px-4 py-2">{c.modoDisputaNome}</td>
-                    <td className="px-4 py-2">{c.registroDePreco === 'SIM' ? 'Sim' : 'Não'}</td>
+                    <td className="px-4 py-2">{c.registroDePreco === 'Sim' ? 'Sim' : 'Não'}</td>
                     <td className="px-4 py-2">
                       {c.dataEncerramentoProposta
                         ? new Date(c.dataEncerramentoProposta).toLocaleDateString('pt-BR')
@@ -138,6 +147,7 @@ export default function ContractsList({ onSelect }: Props) {
             </span>
             <div className="flex gap-2">
               <button
+                type="button"
                 disabled={pagina <= 1}
                 onClick={() => fetchData(pagina - 1, filters)}
                 className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50"
@@ -145,6 +155,7 @@ export default function ContractsList({ onSelect }: Props) {
                 Anterior
               </button>
               <button
+                type="button"
                 disabled={pagina >= totalPaginas}
                 onClick={() => fetchData(pagina + 1, filters)}
                 className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50"
@@ -156,5 +167,5 @@ export default function ContractsList({ onSelect }: Props) {
         </>
       )}
     </div>
-  )
+  );
 }

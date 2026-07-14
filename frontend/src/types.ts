@@ -1,83 +1,83 @@
 export interface FetchContratacoesParams {
-  dataInicial: string
-  dataFinal: string
-  codigoModalidadeContratacao: number
-  cnpj?: string
-  codigoUnidade?: string
-  uf?: string
-  codigoModoDisputa?: number
-  paginaInicial?: number
-  tamanhoPagina?: number
+  dataInicial: string;
+  dataFinal: string;
+  codigoModalidadeContratacao: number;
+  cnpj?: string;
+  codigoUnidade?: string;
+  uf?: string;
+  codigoModoDisputa?: number;
+  paginaInicial?: number;
+  tamanhoPagina?: number;
 }
 
 export interface FetchContratacoesResult {
-  totalContratos: number
-  paginasProcessadas: number
-  totalIgnorados: number
-  erros: string[]
+  totalContratos: number;
+  paginasProcessadas: number;
+  totalIgnorados: number;
+  erros: string[];
 }
 
 export interface ListContratosParams {
-  ano?: string
-  modalidade?: string
-  orgaoCnpj?: string
-  pagina?: string
-  limite?: string
+  ano?: string;
+  modalidade?: string;
+  orgaoCnpj?: string;
+  pagina?: string;
+  limite?: string;
 }
 
 export interface Contrato {
-  id: number
-  unidadeId: number
-  anoCompra: number
-  sequencialCompra: number
-  numeroCompra: string | null
-  modalidadeNome: string
-  modoDisputaNome: string
-  registroDePreco: string
-  dataPublicacaoPncp: string | null
-  dataAberturaProposta: string | null
-  dataEncerramentoProposta: string | null
+  id: number;
+  unidadeId: number;
+  anoCompra: number;
+  sequencialCompra: number;
+  numeroCompra: string | null;
+  modalidadeNome: string;
+  modoDisputaNome: string;
+  registroDePreco: string;
+  dataPublicacaoPncp: string | null;
+  dataAberturaProposta: string | null;
+  dataEncerramentoProposta: string | null;
 }
 
 export interface ListContratosResult {
-  data: Contrato[]
-  total: number
-  pagina: number
-  limite: number
+  data: Contrato[];
+  total: number;
+  pagina: number;
+  limite: number;
 }
 
 export interface Item {
-  id: number
-  contratoId: number
-  item: number
-  descricao: string
-  quantidade: number
-  unidadeMedida: string
-  valorUnitarioEstimado: number
-  valorTotal: number
-  valorContratado: number | null
-  observacoes: string | null
-  dataEmpenho: string | null
-  numeroEmpenho: string | null
-  dataEntrega: string | null
-  dataPagamento: string | null
-  dataPrevisaoPagamento: string | null
-  numeroNfVenda: string | null
-  razaoSocialFornecedorHomologado: string | null
-  niFornecedorHomologado: string | null
-  valorUnitarioHomologado: number
-  valorTotalHomologado: number
-  statusCompra: string
+  id: number;
+  contratoId: number;
+  item: number;
+  descricao: string;
+  quantidade: number;
+  unidadeMedida: string;
+  valorUnitarioEstimado: number;
+  valorTotal: number;
+  valorContratado: number | null;
+  observacoes: string | null;
+  dataEmpenho: string | null;
+  numeroEmpenho: string | null;
+  dataEntrega: string | null;
+  dataPagamento: string | null;
+  dataPrevisaoPagamento: string | null;
+  numeroNfVenda: string | null;
+  razaoSocialFornecedorHomologado: string | null;
+  niFornecedorHomologado: string | null;
+  valorUnitarioHomologado: number;
+  valorTotalHomologado: number;
+  statusCompra: string;
 }
 
 export interface ContratoDetail {
-  contrato: Contrato
-  itens: Item[]
+  contrato: Contrato;
+  itens: Item[];
 }
 
 export interface CheckResultadosResult {
-  totalContratosVerificados: number
-  totalItensVerificados: number
-  totalItensAtualizados: number
-  erros: string[]
+  totalContratosVerificados: number;
+  totalItensVerificados: number;
+  totalItensAtualizados: number;
+  erros: string[];
 }

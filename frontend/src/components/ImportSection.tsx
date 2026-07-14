@@ -1,52 +1,52 @@
-import { useState } from 'react'
-import { fetchContratacoes } from '../api'
-import type { FetchContratacoesResult, FetchContratacoesParams } from '../types'
+import { useState } from 'react';
+import { fetchContratacoes } from '../api';
+import type { FetchContratacoesParams, FetchContratacoesResult } from '../types';
 
 export default function ImportSection() {
   const [form, setForm] = useState<FetchContratacoesParams>({
     dataInicial: '',
     dataFinal: '',
     codigoModalidadeContratacao: 1,
-  })
-  const [loading, setLoading] = useState(false)
-  const [result, setResult] = useState<FetchContratacoesResult | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [progressCurrent, setProgressCurrent] = useState(0)
-  const [progressTotal, setProgressTotal] = useState(0)
+  });
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<FetchContratacoesResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [progressCurrent, setProgressCurrent] = useState(0);
+  const [progressTotal, setProgressTotal] = useState(0);
 
   const handleChange = (field: keyof FetchContratacoesParams, value: string) => {
     setForm((prev) => ({
       ...prev,
       [field]: field === 'codigoModalidadeContratacao' ? Number(value) : value,
-    }))
-  }
+    }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
-    setResult(null)
-    setProgressCurrent(0)
-    setProgressTotal(0)
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setResult(null);
+    setProgressCurrent(0);
+    setProgressTotal(0);
     try {
       const res = await fetchContratacoes(form, (current: number, total: number) => {
-        if (total > 0) setProgressTotal(total)
-        if (current > 0) setProgressCurrent(current)
-      })
-      setResult(res)
+        if (total > 0) setProgressTotal(total);
+        if (current > 0) setProgressCurrent(current);
+      });
+      setResult(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro desconhecido')
+      setError(err instanceof Error ? err.message : 'Erro desconhecido');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const progressText =
     progressTotal > 0
       ? `Importando contratação ${progressCurrent} de ${progressTotal}`
       : progressCurrent > 0
         ? `Importando contratação ${progressCurrent}...`
-        : 'Iniciando importação...'
+        : 'Iniciando importação...';
 
   return (
     <div>
@@ -55,10 +55,11 @@ export default function ImportSection() {
       <form onSubmit={handleSubmit} className="space-y-4 max-w-lg">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="import-data-inicial" className="block text-sm font-medium text-gray-700 mb-1">
               Data Inicial
             </label>
             <input
+              id="import-data-inicial"
               type="date"
               required
               value={form.dataInicial}
@@ -67,10 +68,11 @@ export default function ImportSection() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="import-data-final" className="block text-sm font-medium text-gray-700 mb-1">
               Data Final
             </label>
             <input
+              id="import-data-final"
               type="date"
               required
               value={form.dataFinal}
@@ -81,10 +83,11 @@ export default function ImportSection() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="import-modalidade" className="block text-sm font-medium text-gray-700 mb-1">
             Modalidade de Contratação
           </label>
           <select
+            id="import-modalidade"
             required
             value={form.codigoModalidadeContratacao}
             onChange={(e) => handleChange('codigoModalidadeContratacao', e.target.value)}
@@ -110,10 +113,11 @@ export default function ImportSection() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="import-cnpj" className="block text-sm font-medium text-gray-700 mb-1">
               CNPJ do Órgão (opcional)
             </label>
             <input
+              id="import-cnpj"
               type="text"
               value={form.cnpj ?? ''}
               onChange={(e) => handleChange('cnpj', e.target.value)}
@@ -122,10 +126,11 @@ export default function ImportSection() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="import-unidade" className="block text-sm font-medium text-gray-700 mb-1">
               Código da Unidade (opcional)
             </label>
             <input
+              id="import-unidade"
               type="text"
               value={form.codigoUnidade ?? ''}
               onChange={(e) => handleChange('codigoUnidade', e.target.value)}
@@ -136,10 +141,11 @@ export default function ImportSection() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="import-uf" className="block text-sm font-medium text-gray-700 mb-1">
               UF (opcional)
             </label>
             <input
+              id="import-uf"
               type="text"
               value={form.uf ?? ''}
               onChange={(e) => handleChange('uf', e.target.value)}
@@ -149,10 +155,11 @@ export default function ImportSection() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="import-modo-disputa" className="block text-sm font-medium text-gray-700 mb-1">
               Modo de Disputa (opcional)
             </label>
             <input
+              id="import-modo-disputa"
               type="number"
               value={form.codigoModoDisputa ?? ''}
               onChange={(e) => handleChange('codigoModoDisputa', e.target.value)}
@@ -170,27 +177,29 @@ export default function ImportSection() {
         </button>
       </form>
 
-      {loading && (
-        <p className="mt-4 text-sm text-blue-600 font-medium">{progressText}</p>
-      )}
+      {loading && <p className="mt-4 text-sm text-blue-600 font-medium">{progressText}</p>}
 
       {error && (
-        <div className="mt-4 bg-red-50 border border-red-200 text-red-700 rounded px-4 py-3 text-sm">
-          {error}
-        </div>
+        <div className="mt-4 bg-red-50 border border-red-200 text-red-700 rounded px-4 py-3 text-sm">{error}</div>
       )}
 
       {result && (
         <div className="mt-4 bg-green-50 border border-green-200 text-green-800 rounded px-4 py-3 text-sm space-y-1">
-          <p>Total de contratos: <strong>{result.totalContratos}</strong></p>
-          <p>Contratos ignorados: <strong>{result.totalIgnorados}</strong></p>
-          <p>Páginas processadas: <strong>{result.paginasProcessadas}</strong></p>
+          <p>
+            Total de contratos: <strong>{result.totalContratos}</strong>
+          </p>
+          <p>
+            Contratos ignorados: <strong>{result.totalIgnorados}</strong>
+          </p>
+          <p>
+            Páginas processadas: <strong>{result.paginasProcessadas}</strong>
+          </p>
           {result.erros.length > 0 && (
             <div>
               <p className="font-medium">Erros:</p>
               <ul className="list-disc list-inside">
-                {result.erros.map((e, i) => (
-                  <li key={i}>{e}</li>
+                {result.erros.map((e) => (
+                  <li key={e}>{e}</li>
                 ))}
               </ul>
             </div>
@@ -198,5 +207,5 @@ export default function ImportSection() {
         </div>
       )}
     </div>
-  )
+  );
 }

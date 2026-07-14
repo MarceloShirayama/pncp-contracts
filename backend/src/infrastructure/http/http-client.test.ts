@@ -1,12 +1,12 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchWithRetry } from './http-client';
 
 beforeEach(() => {
   globalThis.fetch = vi.fn();
-  vi.spyOn(globalThis, 'setTimeout').mockImplementation(((fn: () => void) => {
+  vi.spyOn(globalThis, 'setTimeout').mockImplementation((fn: (...args: unknown[]) => void) => {
     fn();
-    return 0;
-  }) as any);
+    return 0 as unknown as NodeJS.Timeout;
+  });
 });
 
 afterEach(() => {
@@ -27,9 +27,7 @@ describe('fetchWithRetry', () => {
   it('should retry on 429', async () => {
     const response429 = new Response('too many', { status: 429 });
     const success = new Response('ok', { status: 200 });
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(response429)
-      .mockResolvedValueOnce(success);
+    vi.mocked(fetch).mockResolvedValueOnce(response429).mockResolvedValueOnce(success);
 
     const result = await fetchWithRetry('http://example.com');
 
@@ -40,9 +38,7 @@ describe('fetchWithRetry', () => {
   it('should retry on 500', async () => {
     const response500 = new Response('error', { status: 500 });
     const success = new Response('ok', { status: 200 });
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(response500)
-      .mockResolvedValueOnce(success);
+    vi.mocked(fetch).mockResolvedValueOnce(response500).mockResolvedValueOnce(success);
 
     const result = await fetchWithRetry('http://example.com');
 
@@ -56,9 +52,7 @@ describe('fetchWithRetry', () => {
       headers: { 'Retry-After': '3' },
     });
     const success = new Response('ok', { status: 200 });
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(response429)
-      .mockResolvedValueOnce(success);
+    vi.mocked(fetch).mockResolvedValueOnce(response429).mockResolvedValueOnce(success);
 
     const result = await fetchWithRetry('http://example.com');
 

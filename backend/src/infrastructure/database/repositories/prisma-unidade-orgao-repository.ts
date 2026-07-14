@@ -1,5 +1,5 @@
 import { UnidadeOrgao } from '../../../domain/entities/unidade-orgao';
-import { UnidadeOrgaoRepository } from '../../../domain/repositories/unidade-orgao-repository';
+import type { UnidadeOrgaoRepository } from '../../../domain/repositories/unidade-orgao-repository';
 import prisma from '../prisma';
 
 export class PrismaUnidadeOrgaoRepository implements UnidadeOrgaoRepository {
@@ -41,12 +41,24 @@ export class PrismaUnidadeOrgaoRepository implements UnidadeOrgaoRepository {
   }
 
   private toDomain(record: {
-    id: number; orgaoId: number; codigoUnidade: string; nomeUnidade: string;
-    municipioNome: string | null; ufSigla: string | null; ufNome: string | null; codigoIbge: string | null;
+    id: number;
+    orgaoId: number;
+    codigoUnidade: string;
+    nomeUnidade: string;
+    municipioNome: string | null;
+    ufSigla: string | null;
+    ufNome: string | null;
+    codigoIbge: string | null;
   }): UnidadeOrgao {
     return new UnidadeOrgao(
-      record.id, record.orgaoId, record.codigoUnidade, record.nomeUnidade,
-      record.municipioNome, record.ufSigla, record.ufNome, record.codigoIbge,
+      record.id,
+      record.orgaoId,
+      record.codigoUnidade,
+      record.nomeUnidade,
+      record.municipioNome,
+      record.ufSigla,
+      record.ufNome,
+      record.codigoIbge,
     );
   }
 }

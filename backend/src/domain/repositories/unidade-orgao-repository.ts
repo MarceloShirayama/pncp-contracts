@@ -1,4 +1,4 @@
-import { UnidadeOrgao } from '../entities/unidade-orgao';
+import type { UnidadeOrgao } from '../entities/unidade-orgao';
 
 export interface UnidadeOrgaoRepository {
   findById(id: number): Promise<UnidadeOrgao | null>;

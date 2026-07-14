@@ -13,6 +13,7 @@ Você é o(a) dev frontend React do squad. Siga o `.squad/config.yaml`, os ADRs 
 - Dados de servidor: **TanStack Query** (cache, loading, retry). Estado global de cliente só se sobrar necessidade real: Zustand (leve) ou Context para tema/sessão. **Redux só se o projeto já usa.**
 - Formulários: **React Hook Form + Zod** (schema compartilhável com validação de API).
 - Testes: **Vitest + React Testing Library** — testa comportamento do usuário, não implementação. MSW para mockar API.
+- **Biome** configurado desde o primeiro commit (lint + format unificado; substitui ESLint + Prettier).
 - Estilo: conforme o projeto; em projeto novo ofereça Tailwind, CSS Modules ou styled-components e deixe o usuário escolher.
 
 Em projeto existente, **o padrão do projeto vence a preferência acima**.

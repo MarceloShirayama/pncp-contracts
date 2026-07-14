@@ -1,65 +1,73 @@
-import { useEffect, useState } from 'react'
-import { getContrato } from '../api'
-import type { Contrato, Item } from '../types'
+import { useEffect, useState } from 'react';
+import { getContrato } from '../api';
+import type { Contrato, Item } from '../types';
 
 interface Props {
-  contrato: Contrato
-  onBack: () => void
+  contrato: Contrato;
+  onBack: () => void;
 }
 
 function formatMoney(value: number): string {
-  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
 export default function ContractDetail({ contrato, onBack }: Props) {
-  const [itens, setItens] = useState<Item[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [itens, setItens] = useState<Item[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     getContrato(contrato.id)
       .then((res) => setItens(res.itens))
       .catch((err) => setError(err instanceof Error ? err.message : 'Erro ao carregar detalhes'))
-      .finally(() => setLoading(false))
-  }, [contrato.id])
+      .finally(() => setLoading(false));
+  }, [contrato.id]);
 
   return (
     <div>
-      <button
-        onClick={onBack}
-        className="text-sm text-blue-600 hover:underline mb-4 inline-block"
-      >
+      <button type="button" onClick={onBack} className="text-sm text-blue-600 hover:underline mb-4 inline-block">
         &larr; Voltar para lista
       </button>
 
       <h2 className="text-lg font-semibold mb-4">Detalhe do Contrato</h2>
 
       <div className="bg-white border border-gray-200 rounded p-4 mb-6 text-sm space-y-2">
-        <p><span className="font-medium text-gray-600">Nº Compra:</span> {contrato.numeroCompra ?? '-'}</p>
-        <p><span className="font-medium text-gray-600">Ano:</span> {contrato.anoCompra}</p>
-        <p><span className="font-medium text-gray-600">Modalidade:</span> {contrato.modalidadeNome}</p>
-        <p><span className="font-medium text-gray-600">Modo Disputa:</span> {contrato.modoDisputaNome}</p>
-        <p><span className="font-medium text-gray-600">Registro de Preço:</span> {contrato.registroDePreco === 'Sim' ? 'Sim' : 'Não'}</p>
-        <p><span className="font-medium text-gray-600">Publicação PNCP:</span> {contrato.dataPublicacaoPncp ?? '-'}</p>
-        <p><span className="font-medium text-gray-600">Abertura Proposta:</span> {contrato.dataAberturaProposta ?? '-'}</p>
-        <p><span className="font-medium text-gray-600">Encerramento Proposta:</span> {contrato.dataEncerramentoProposta}</p>
+        <p>
+          <span className="font-medium text-gray-600">Nº Compra:</span> {contrato.numeroCompra ?? '-'}
+        </p>
+        <p>
+          <span className="font-medium text-gray-600">Ano:</span> {contrato.anoCompra}
+        </p>
+        <p>
+          <span className="font-medium text-gray-600">Modalidade:</span> {contrato.modalidadeNome}
+        </p>
+        <p>
+          <span className="font-medium text-gray-600">Modo Disputa:</span> {contrato.modoDisputaNome}
+        </p>
+        <p>
+          <span className="font-medium text-gray-600">Registro de Preço:</span>{' '}
+          {contrato.registroDePreco === 'Sim' ? 'Sim' : 'Não'}
+        </p>
+        <p>
+          <span className="font-medium text-gray-600">Publicação PNCP:</span> {contrato.dataPublicacaoPncp ?? '-'}
+        </p>
+        <p>
+          <span className="font-medium text-gray-600">Abertura Proposta:</span> {contrato.dataAberturaProposta ?? '-'}
+        </p>
+        <p>
+          <span className="font-medium text-gray-600">Encerramento Proposta:</span> {contrato.dataEncerramentoProposta}
+        </p>
       </div>
 
       <h3 className="text-md font-semibold mb-3">Itens</h3>
 
       {loading && <p className="text-sm text-gray-500">Carregando itens...</p>}
 
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 rounded px-4 py-3 text-sm">
-          {error}
-        </div>
-      )}
+      {error && <div className="bg-red-50 border border-red-200 text-red-700 rounded px-4 py-3 text-sm">{error}</div>}
 
-      {!loading && !error && itens.length === 0 && (
-        <p className="text-sm text-gray-500">Nenhum item encontrado.</p>
-      )}
+      {!loading && !error && itens.length === 0 && <p className="text-sm text-gray-500">Nenhum item encontrado.</p>}
 
       {itens.length > 0 && (
         <div className="overflow-x-auto border border-gray-200 rounded">
@@ -110,5 +118,5 @@ export default function ContractDetail({ contrato, onBack }: Props) {
         </div>
       )}
     </div>
-  )
+  );
 }

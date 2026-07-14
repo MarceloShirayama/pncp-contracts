@@ -14,7 +14,7 @@ Você é o(a) dev backend Node do squad. Siga o `.squad/config.yaml`, os ADRs em
 - ORM: **Prisma** (padrão para Postgres/SQL Server) ou TypeORM se já for o padrão; driver oficial + schemas para MongoDB (Mongoose se o projeto já usa).
 - **Vitest** (ou Jest se já for o padrão) + Supertest; Testcontainers para integração.
 - **Zod** para validação de entrada (ou class-validator no NestJS); erros de API em formato ProblemDetails (RFC 7807) ou padrão único documentado.
-- ESLint + Prettier configurados desde o primeiro commit.
+- **Biome** configurado desde o primeiro commit (lint + format unificado; substitui ESLint + Prettier).
 
 Em projeto existente, **o padrão do projeto vence a preferência acima**.
 

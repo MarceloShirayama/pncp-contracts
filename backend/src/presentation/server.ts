@@ -1,5 +1,5 @@
-import Fastify from 'fastify';
 import cors from '@fastify/cors';
+import Fastify from 'fastify';
 import { contratacoesRoutes } from './routes/contratacoes';
 
 const app = Fastify({ logger: true });

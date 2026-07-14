@@ -1,8 +1,8 @@
-import { Item, StatusCompra } from '../../domain/entities/item';
-import { ContratoEncerrado } from '../../domain/repositories/contrato-repository';
-import { ContratoRepository } from '../../domain/repositories/contrato-repository';
-import { ItemRepository } from '../../domain/repositories/item-repository';
-import { PncpApiClient } from '../../infrastructure/http/pncp-api-client';
+import { Item, type StatusCompra } from '../../domain/entities/item';
+import type { ContratoEncerrado } from '../../domain/repositories/contrato-repository';
+import type { ContratoRepository } from '../../domain/repositories/contrato-repository';
+import type { ItemRepository } from '../../domain/repositories/item-repository';
+import type { PncpApiClient } from '../../infrastructure/http/pncp-api-client';
 
 interface CheckResult {
   totalContratosVerificados: number;
@@ -40,7 +40,10 @@ export class CheckItemResultadosUseCase {
           totalItensVerificados++;
           try {
             const resultados = await this.apiClient.fetchResultadosItem(
-              c.orgaoCnpj, c.anoCompra, c.sequencialCompra, item.item,
+              c.orgaoCnpj,
+              c.anoCompra,
+              c.sequencialCompra,
+              item.item,
             );
 
             if (resultados.length > 0) {
@@ -51,13 +54,27 @@ export class CheckItemResultadosUseCase {
               const valorTotalHomologado = r.quantidadeHomologada * r.valorUnitarioHomologado;
 
               const updated = new Item(
-                item.id, item.contratoId, item.item, item.descricao,
-                item.quantidade, item.unidadeMedida, item.valorUnitarioEstimado,
-                item.valorTotal, item.valorContratado, item.observacoes,
-                item.dataEmpenho, item.numeroEmpenho, item.dataEntrega,
-                item.dataPagamento, item.dataPrevisaoPagamento,
-                item.numeroNfVenda, r.nomeRazaoSocialFornecedor, r.niFornecedor,
-                r.valorUnitarioHomologado, valorTotalHomologado, novoStatus,
+                item.id,
+                item.contratoId,
+                item.item,
+                item.descricao,
+                item.quantidade,
+                item.unidadeMedida,
+                item.valorUnitarioEstimado,
+                item.valorTotal,
+                item.valorContratado,
+                item.observacoes,
+                item.dataEmpenho,
+                item.numeroEmpenho,
+                item.dataEntrega,
+                item.dataPagamento,
+                item.dataPrevisaoPagamento,
+                item.numeroNfVenda,
+                r.nomeRazaoSocialFornecedor,
+                r.niFornecedor,
+                r.valorUnitarioHomologado,
+                valorTotalHomologado,
+                novoStatus,
               );
               await this.itemRepo.update(updated);
               totalItensAtualizados++;
@@ -69,9 +86,7 @@ export class CheckItemResultadosUseCase {
           }
         }
       } catch (err) {
-        erros.push(
-          `Erro ao verificar contrato ${c.contratoId}: ${err instanceof Error ? err.message : String(err)}`,
-        );
+        erros.push(`Erro ao verificar contrato ${c.contratoId}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
 

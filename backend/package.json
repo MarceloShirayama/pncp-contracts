@@ -10,6 +10,7 @@
     "migrate": "prisma migrate dev",
     "generate": "prisma generate",
     "studio": "prisma studio",
+    "lint": "biome check src/",
     "test": "vitest run"
   },
   "dependencies": {

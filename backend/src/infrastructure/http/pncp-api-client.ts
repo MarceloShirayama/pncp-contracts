@@ -38,7 +38,7 @@ export interface PncpContratacaoItem {
   unidadeOrgao: PncpUnidadeOrgao;
 }
 
-interface PncpPageResponse {
+export interface PncpPageResponse {
   data: PncpContratacaoItem[];
   totalRegistros: number;
   totalPaginas: number;
@@ -101,7 +101,8 @@ export class PncpApiClient {
     if (params.uf) query.set('uf', params.uf);
     if (params.codigoMunicipioIbge) query.set('codigoMunicipioIbge', params.codigoMunicipioIbge);
     if (params.cnpj) query.set('cnpj', params.cnpj);
-    if (params.codigoUnidadeAdministrativa) query.set('codigoUnidadeAdministrativa', params.codigoUnidadeAdministrativa);
+    if (params.codigoUnidadeAdministrativa)
+      query.set('codigoUnidadeAdministrativa', params.codigoUnidadeAdministrativa);
     if (params.tamanhoPagina) query.set('tamanhoPagina', String(params.tamanhoPagina));
 
     const url = `${CONSULTA_URL}/v1/contratacoes/publicacao?${query.toString()}`;
@@ -124,7 +125,10 @@ export class PncpApiClient {
   }
 
   async fetchResultadosItem(
-    cnpj: string, ano: number, sequencial: number, numeroItem: number,
+    cnpj: string,
+    ano: number,
+    sequencial: number,
+    numeroItem: number,
   ): Promise<PncpResultadoDto[]> {
     const url = `${API_URL}/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens/${numeroItem}/resultados`;
     const response = await fetchWithRetry(url);

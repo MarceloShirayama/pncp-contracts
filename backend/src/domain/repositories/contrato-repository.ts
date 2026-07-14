@@ -1,4 +1,4 @@
-import { Contrato } from '../entities/contrato';
+import type { Contrato } from '../entities/contrato';
 
 export interface ContratoFilters {
   ano?: number;

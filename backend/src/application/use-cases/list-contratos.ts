@@ -1,5 +1,5 @@
-import { Contrato } from '../../domain/entities/contrato';
-import { ContratoRepository, ContratoFilters } from '../../domain/repositories/contrato-repository';
+import type { Contrato } from '../../domain/entities/contrato';
+import type { ContratoFilters, ContratoRepository } from '../../domain/repositories/contrato-repository';
 
 export interface ListContratosResult {
   data: Contrato[];
