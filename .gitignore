@@ -6,3 +6,4 @@ dist/
 
 # Squad memory (local state)
 .squad/memory.md
+*.tsbuildinfo
