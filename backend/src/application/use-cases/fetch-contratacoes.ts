@@ -39,7 +39,7 @@ export class FetchContratacoesUseCase {
     const erros: string[] = [];
     let totalContratos = 0;
     let paginaAtual = input.paginaInicial ?? 1;
-    const tamanhoPagina = input.tamanhoPagina ?? 500;
+    const tamanhoPagina = input.tamanhoPagina ?? 50;
     let totalPaginas = 1;
 
     while (paginaAtual <= totalPaginas) {
@@ -94,10 +94,11 @@ export class FetchContratacoesUseCase {
         item.unidadeOrgao.ufSigla, item.unidadeOrgao.ufNome, item.unidadeOrgao.codigoIbge),
     );
 
+    const srp = String(item.srp) === 'true' ? 'Sim' : 'Nao';
     const contrato = await this.contratoRepo.save(
       new Contrato(0, unidade.id, item.anoCompra, item.sequencialCompra,
         item.numeroCompra, item.modalidadeNome, item.modoDisputaNome,
-        item.srp, item.dataPublicacaoPncp, item.dataAberturaProposta,
+        srp, item.dataPublicacaoPncp, item.dataAberturaProposta,
         item.dataEncerramentoProposta),
     );
 
@@ -107,7 +108,12 @@ export class FetchContratacoesUseCase {
         item.orgaoEntidade.cnpj, item.anoCompra, item.sequencialCompra,
       );
     } catch (err) {
-      throw new Error(`Falha ao buscar itens: ${err instanceof Error ? err.message : String(err)}`);
+      // 404 significa que a contratacao nao possui itens no endpoint — prossegue sem itens
+      if (err instanceof Error && err.message.includes('404')) {
+        itensApi = [];
+      } else {
+        throw err;
+      }
     }
 
     for (const itemDto of itensApi) {

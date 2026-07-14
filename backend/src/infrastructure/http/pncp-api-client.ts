@@ -23,7 +23,7 @@ export interface PncpContratacaoItem {
   numeroCompra: string;
   modalidadeNome: string;
   modoDisputaNome: string;
-  srp: string;
+  srp: boolean;
   dataPublicacaoPncp: string;
   dataAberturaProposta: string;
   dataEncerramentoProposta: string;
@@ -79,11 +79,16 @@ export interface FetchParams {
   tamanhoPagina?: number;
 }
 
+/** Normaliza data YYYY-MM-DD → YYYYMMDD (formato que PNCP exige) */
+function normalizarData(data: string): string {
+  return data.replace(/-/g, '');
+}
+
 export class PncpApiClient {
   async fetchContratacoes(params: FetchParams): Promise<PncpPageResponse> {
     const query = new URLSearchParams();
-    query.set('dataInicial', params.dataInicial);
-    query.set('dataFinal', params.dataFinal);
+    query.set('dataInicial', normalizarData(params.dataInicial));
+    query.set('dataFinal', normalizarData(params.dataFinal));
     query.set('codigoModalidadeContratacao', String(params.codigoModalidadeContratacao));
     query.set('pagina', String(params.pagina));
     if (params.codigoModoDisputa) query.set('codigoModoDisputa', String(params.codigoModoDisputa));
@@ -96,7 +101,8 @@ export class PncpApiClient {
     const url = `${BASE_URL}/v1/contratacoes/publicacao?${query.toString()}`;
     const response = await fetch(url);
     if (!response.ok) {
-      throw new Error(`Falha ao buscar contratacoes: ${response.status} ${response.statusText}`);
+      const body = await response.text().catch(() => '');
+      throw new Error(`Falha ao buscar contratacoes: ${response.status} — URL: ${url} — Body: ${body.slice(0, 500)}`);
     }
     return response.json() as Promise<PncpPageResponse>;
   }
