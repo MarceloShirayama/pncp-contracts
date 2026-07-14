@@ -1,4 +1,5 @@
-const BASE_URL = process.env.PNCP_INTEGRATION_URL || 'https://pncp.gov.br/api/consulta';
+const CONSULTA_URL = process.env.PNCP_CONSULTA_URL || 'https://pncp.gov.br/api/consulta';
+const API_URL = process.env.PNCP_API_URL || 'https://pncp.gov.br/api/pncp';
 
 interface PncpOrgaoEntidade {
   cnpj: string;
@@ -98,17 +99,16 @@ export class PncpApiClient {
     if (params.codigoUnidadeAdministrativa) query.set('codigoUnidadeAdministrativa', params.codigoUnidadeAdministrativa);
     if (params.tamanhoPagina) query.set('tamanhoPagina', String(params.tamanhoPagina));
 
-    const url = `${BASE_URL}/v1/contratacoes/publicacao?${query.toString()}`;
+    const url = `${CONSULTA_URL}/v1/contratacoes/publicacao?${query.toString()}`;
     const response = await fetch(url);
     if (!response.ok) {
-      const body = await response.text().catch(() => '');
-      throw new Error(`Falha ao buscar contratacoes: ${response.status} — URL: ${url} — Body: ${body.slice(0, 500)}`);
+      throw new Error(`Falha ao buscar contratacoes: ${response.status}`);
     }
     return response.json() as Promise<PncpPageResponse>;
   }
 
   async fetchItensContratacao(cnpj: string, ano: number, sequencial: number): Promise<PncpItemDto[]> {
-    const url = `${BASE_URL}/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens`;
+    const url = `${API_URL}/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens`;
     const response = await fetch(url);
     if (!response.ok) {
       throw new Error(`Falha ao buscar itens: ${response.status} ${response.statusText}`);
@@ -119,7 +119,7 @@ export class PncpApiClient {
   async fetchResultadosItem(
     cnpj: string, ano: number, sequencial: number, numeroItem: number,
   ): Promise<PncpResultadoDto[]> {
-    const url = `${BASE_URL}/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens/${numeroItem}/resultados`;
+    const url = `${API_URL}/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens/${numeroItem}/resultados`;
     const response = await fetch(url);
     if (!response.ok) {
       throw new Error(`Falha ao buscar resultados: ${response.status} ${response.statusText}`);
