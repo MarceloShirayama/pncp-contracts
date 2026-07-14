@@ -3,10 +3,10 @@ import { fetchWithRetry } from './http-client';
 
 beforeEach(() => {
   globalThis.fetch = vi.fn();
-  vi.spyOn(globalThis, 'setTimeout').mockImplementation((fn: (...args: unknown[]) => void) => {
+  vi.spyOn(globalThis, 'setTimeout').mockImplementation(((fn: (...args: unknown[]) => void) => {
     fn();
-    return 0 as unknown as NodeJS.Timeout;
-  });
+    return 0;
+  }) as never);
 });
 
 afterEach(() => {
