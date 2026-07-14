@@ -1,0 +1,10 @@
+projeto: pncp-contracts
+arquitetura: clean-architecture
+backend: node
+frontend: react
+banco: sqlite
+git:
+  fluxo: trunk-based
+  commits: conventional-commits
+idioma_codigo: en
+idioma_docs: pt-BR

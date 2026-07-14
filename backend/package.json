@@ -1,0 +1,26 @@
+{
+  "name": "pncp-contracts",
+  "version": "1.0.0",
+  "description": "Backend para download de contratos do PNCP",
+  "main": "dist/presentation/server.js",
+  "scripts": {
+    "dev": "tsx watch src/presentation/server.ts",
+    "build": "tsc",
+    "start": "node dist/presentation/server.js",
+    "migrate": "prisma migrate dev",
+    "generate": "prisma generate",
+    "studio": "prisma studio"
+  },
+  "dependencies": {
+    "@fastify/cors": "^9.0.0",
+    "@prisma/client": "^5.22.0",
+    "exceljs": "^4.4.0",
+    "fastify": "^4.28.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

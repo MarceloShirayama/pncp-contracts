@@ -1,0 +1,23 @@
+import Fastify from 'fastify';
+import cors from '@fastify/cors';
+import { contratacoesRoutes } from './routes/contratacoes';
+
+const app = Fastify({ logger: true });
+
+async function main() {
+  await app.register(cors, {
+    origin: ['http://localhost:5173'],
+    methods: ['GET', 'POST'],
+  });
+
+  await app.register(contratacoesRoutes);
+
+  try {
+    await app.listen({ port: 3001, host: '0.0.0.0' });
+  } catch (err) {
+    app.log.error(err);
+    process.exit(1);
+  }
+}
+
+main();

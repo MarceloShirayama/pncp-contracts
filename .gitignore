@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+*.db
+*.db-journal
+
+# Squad memory (local state)
+.squad/memory.md

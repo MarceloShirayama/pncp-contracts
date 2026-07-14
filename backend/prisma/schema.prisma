@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Orgao {
+  id          Int               @id @default(autoincrement())
+  cnpj        String            @unique
+  razaoSocial String
+  poderId     String?
+  esferaId    String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  unidades UnidadeOrgao[]
+
+  @@map("orgaos")
+}
+
+model UnidadeOrgao {
+  id           Int        @id @default(autoincrement())
+  orgaoId      Int
+  orgao        Orgao      @relation(fields: [orgaoId], references: [id])
+  codigoUnidade String
+  nomeUnidade  String
+  municipioNome String?
+  ufSigla      String?
+  ufNome       String?
+  codigoIbge   String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  contratos Contrato[]
+
+  @@unique([orgaoId, codigoUnidade])
+  @@map("unidade_orgaos")
+}
+
+model Contrato {
+  id                     Int               @id @default(autoincrement())
+  unidadeId              Int
+  unidade                UnidadeOrgao       @relation(fields: [unidadeId], references: [id])
+  anoCompra              Int
+  sequencialCompra       Int
+  numeroCompra           String?
+  modalidadeNome         String
+  modoDisputaNome        String
+  registroDePreco        String
+  dataPublicacaoPncp     String?
+  dataAberturaProposta   String?
+  dataEncerramentoProposta String
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  itens Item[]
+
+  @@unique([unidadeId, anoCompra, sequencialCompra, modalidadeNome])
+  @@map("contratos")
+}
+
+model Item {
+  id                              Int      @id @default(autoincrement())
+  contratoId                      Int
+  contrato                        Contrato @relation(fields: [contratoId], references: [id])
+  item                            Int
+  descricao                       String
+  quantidade                      Float
+  unidadeMedida                   String
+  valorUnitarioEstimado           Float
+  valorTotal                      Float
+  valorContratado                 Float?
+  observacoes                     String?
+  dataEmpenho                     String?
+  numeroEmpenho                   String?
+  dataEntrega                     String?
+  dataPagamento                   String?
+  dataPrevisaoPagamento           String?
+  numeroNfVenda                   String?
+  razaoSocialFornecedorHomologado String?
+  niFornecedorHomologado          String?
+  valorUnitarioHomologado         Float   @default(0)
+  valorTotalHomologado            Float   @default(0)
+  statusCompra                    String  @default("NAO_PARTICIPAMOS")
+  createdAt                       DateTime @default(now())
+  updatedAt                       DateTime @updatedAt
+
+  @@unique([contratoId, item])
+  @@map("itens")
+}

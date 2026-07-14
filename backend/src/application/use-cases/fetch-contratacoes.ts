@@ -1,0 +1,125 @@
+import { Orgao } from '../../domain/entities/orgao';
+import { UnidadeOrgao } from '../../domain/entities/unidade-orgao';
+import { Contrato } from '../../domain/entities/contrato';
+import { Item } from '../../domain/entities/item';
+import { OrgaoRepository } from '../../domain/repositories/orgao-repository';
+import { UnidadeOrgaoRepository } from '../../domain/repositories/unidade-orgao-repository';
+import { ContratoRepository } from '../../domain/repositories/contrato-repository';
+import { ItemRepository } from '../../domain/repositories/item-repository';
+import { PncpApiClient, FetchParams, PncpContratacaoItem, PncpItemDto } from '../../infrastructure/http/pncp-api-client';
+
+interface FetchInput {
+  dataInicial: string;
+  dataFinal: string;
+  codigoModalidadeContratacao: number;
+  cnpj?: string;
+  codigoUnidade?: string;
+  uf?: string;
+  codigoModoDisputa?: number;
+  paginaInicial?: number;
+  tamanhoPagina?: number;
+}
+
+interface FetchResult {
+  totalContratos: number;
+  paginasProcessadas: number;
+  erros: string[];
+}
+
+export class FetchContratacoesUseCase {
+  constructor(
+    private readonly orgaoRepo: OrgaoRepository,
+    private readonly unidadeRepo: UnidadeOrgaoRepository,
+    private readonly contratoRepo: ContratoRepository,
+    private readonly itemRepo: ItemRepository,
+    private readonly apiClient: PncpApiClient,
+  ) {}
+
+  async execute(input: FetchInput): Promise<FetchResult> {
+    const erros: string[] = [];
+    let totalContratos = 0;
+    let paginaAtual = input.paginaInicial ?? 1;
+    const tamanhoPagina = input.tamanhoPagina ?? 500;
+    let totalPaginas = 1;
+
+    while (paginaAtual <= totalPaginas) {
+      const params: FetchParams = {
+        dataInicial: input.dataInicial,
+        dataFinal: input.dataFinal,
+        codigoModalidadeContratacao: input.codigoModalidadeContratacao,
+        pagina: paginaAtual,
+        tamanhoPagina,
+      };
+      if (input.cnpj) params.cnpj = input.cnpj;
+      if (input.codigoUnidade) params.codigoUnidadeAdministrativa = input.codigoUnidade;
+      if (input.uf) params.uf = input.uf;
+      if (input.codigoModoDisputa) params.codigoModoDisputa = input.codigoModoDisputa;
+
+      let pageResult;
+      try {
+        pageResult = await this.apiClient.fetchContratacoes(params);
+      } catch (err) {
+        const msg = `Erro na pagina ${paginaAtual}: ${err instanceof Error ? err.message : String(err)}`;
+        erros.push(msg);
+        break;
+      }
+
+      totalPaginas = pageResult.totalPaginas;
+
+      for (const item of pageResult.data) {
+        try {
+          await this.processItem(item);
+          totalContratos++;
+        } catch (err) {
+          const ref = `${item.orgaoEntidade.cnpj}/${item.anoCompra}/${item.sequencialCompra}`;
+          erros.push(`Erro ao processar ${ref}: ${err instanceof Error ? err.message : String(err)}`);
+        }
+      }
+
+      paginaAtual++;
+    }
+
+    return { totalContratos, paginasProcessadas: paginaAtual - 1, erros };
+  }
+
+  private async processItem(item: PncpContratacaoItem): Promise<void> {
+    const orgao = await this.orgaoRepo.save(
+      new Orgao(0, item.orgaoEntidade.cnpj, item.orgaoEntidade.razaoSocial,
+        String(item.orgaoEntidade.poderId), String(item.orgaoEntidade.esferaId)),
+    );
+
+    const unidade = await this.unidadeRepo.save(
+      new UnidadeOrgao(0, orgao.id, item.unidadeOrgao.codigoUnidade,
+        item.unidadeOrgao.nomeUnidade, item.unidadeOrgao.municipioNome,
+        item.unidadeOrgao.ufSigla, item.unidadeOrgao.ufNome, item.unidadeOrgao.codigoIbge),
+    );
+
+    const contrato = await this.contratoRepo.save(
+      new Contrato(0, unidade.id, item.anoCompra, item.sequencialCompra,
+        item.numeroCompra, item.modalidadeNome, item.modoDisputaNome,
+        item.srp, item.dataPublicacaoPncp, item.dataAberturaProposta,
+        item.dataEncerramentoProposta),
+    );
+
+    let itensApi: PncpItemDto[] = [];
+    try {
+      itensApi = await this.apiClient.fetchItensContratacao(
+        item.orgaoEntidade.cnpj, item.anoCompra, item.sequencialCompra,
+      );
+    } catch (err) {
+      throw new Error(`Falha ao buscar itens: ${err instanceof Error ? err.message : String(err)}`);
+    }
+
+    for (const itemDto of itensApi) {
+      await this.itemRepo.save(
+        new Item(0, contrato.id, itemDto.numeroItem, itemDto.descricao,
+          itemDto.quantidade, itemDto.unidadeMedida, itemDto.valorUnitarioEstimado,
+          itemDto.valorTotal, itemDto.valorContratado ?? null,
+          itemDto.observacoes ?? null, itemDto.dataEmpenho ?? null,
+          itemDto.numeroEmpenho ?? null, itemDto.dataEntrega ?? null,
+          itemDto.dataPagamento ?? null, itemDto.dataPrevisaoPagamento ?? null,
+          itemDto.numeroNfVenda ?? null, null, null, 0, 0, 'NAO_PARTICIPAMOS'),
+      );
+    }
+  }
+}
