@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { getContrato } from '../api';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getContrato, updateItemObservacao } from '../api';
 import type { Contrato, Item } from '../types';
 
 interface Props {
@@ -23,6 +23,28 @@ export default function ContractDetail({ contrato, onBack }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pagina, setPagina] = useState(1);
+  const [savingId, setSavingId] = useState<number | null>(null);
+  const timersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
+
+  const handleObservacaoChange = useCallback((itemId: number, value: string) => {
+    setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, observacoes: value } : i)));
+
+    const existing = timersRef.current.get(itemId);
+    if (existing) clearTimeout(existing);
+
+    const timer = setTimeout(async () => {
+      setSavingId(itemId);
+      try {
+        await updateItemObservacao(itemId, value);
+      } catch {
+        // silent
+      } finally {
+        setSavingId((prev) => (prev === itemId ? null : prev));
+      }
+    }, 600);
+
+    timersRef.current.set(itemId, timer);
+  }, []);
 
   useEffect(() => {
     setLoading(true);
@@ -100,6 +122,7 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                 <th className="px-3 py-2 font-medium text-gray-600">Val. Total Hom.</th>
                 <th className="px-3 py-2 font-medium text-gray-600">Status</th>
                 <th className="px-3 py-2 font-medium text-gray-600">Fornecedor</th>
+                <th className="px-3 py-2 font-medium text-gray-600">Observações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -129,6 +152,16 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                   </td>
                   <td className="px-3 py-2 max-w-xs truncate" title={item.razaoSocialFornecedorHomologado ?? ''}>
                     {item.razaoSocialFornecedorHomologado ?? '-'}
+                  </td>
+                  <td className="px-3 py-2">
+                    <textarea
+                      className="w-40 border border-gray-300 rounded px-2 py-1 text-xs resize-none"
+                      rows={2}
+                      value={item.observacoes ?? ''}
+                      onChange={(e) => handleObservacaoChange(item.id, e.target.value)}
+                      placeholder="Adicionar observação..."
+                    />
+                    {savingId === item.id && <span className="text-[10px] text-gray-400 ml-1">salvando...</span>}
                   </td>
                 </tr>
               ))}

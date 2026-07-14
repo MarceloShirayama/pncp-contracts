@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { FetchProgress } from '../../application/use-cases/fetch-contratacoes';
+import { Item } from '../../domain/entities/item';
 import { createDependencies } from '../composition-root';
 
 export async function contratacoesRoutes(app: FastifyInstance) {
@@ -119,5 +120,39 @@ export async function contratacoesRoutes(app: FastifyInstance) {
     }
     const itens = await itemRepo.findByContrato(contrato.id);
     return { contrato, itens };
+  });
+
+  app.patch('/api/itens/:id', async (request) => {
+    const { id } = request.params as { id: string };
+    const body = request.body as { observacoes: string | null };
+    const existing = await itemRepo.findById(Number.parseInt(id, 10));
+    if (!existing) {
+      return { error: 'Item nao encontrado' };
+    }
+    const updated = new Item(
+      existing.id,
+      existing.contratoId,
+      existing.item,
+      existing.descricao,
+      existing.quantidade,
+      existing.unidadeMedida,
+      existing.valorUnitarioEstimado,
+      existing.valorTotal,
+      existing.valorContratado,
+      body.observacoes ?? null,
+      existing.dataEmpenho,
+      existing.numeroEmpenho,
+      existing.dataEntrega,
+      existing.dataPagamento,
+      existing.dataPrevisaoPagamento,
+      existing.numeroNfVenda,
+      existing.razaoSocialFornecedorHomologado,
+      existing.niFornecedorHomologado,
+      existing.valorUnitarioHomologado,
+      existing.valorTotalHomologado,
+      existing.statusCompra,
+    );
+    const saved = await itemRepo.save(updated);
+    return saved;
   });
 }

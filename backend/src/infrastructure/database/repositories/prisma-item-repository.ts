@@ -3,6 +3,11 @@ import type { ItemRepository } from '../../../domain/repositories/item-repositor
 import prisma from '../prisma';
 
 export class PrismaItemRepository implements ItemRepository {
+  async findById(id: number): Promise<Item | null> {
+    const record = await prisma.item.findUnique({ where: { id } });
+    return record ? this.toDomain(record) : null;
+  }
+
   async findByContrato(contratoId: number): Promise<Item[]> {
     const records = await prisma.item.findMany({
       where: { contratoId },
