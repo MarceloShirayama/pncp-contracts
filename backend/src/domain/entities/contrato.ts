@@ -4,6 +4,8 @@ export class Contrato {
     public readonly unidadeId: number,
     public readonly codigoUnidade: string,
     public readonly nomeUnidade: string,
+    public readonly orgaoRazaoSocial: string,
+    public readonly orgaoCnpj: string,
     public readonly anoCompra: number,
     public readonly sequencialCompra: number,
     public readonly numeroCompra: string | null,

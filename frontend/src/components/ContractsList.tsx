@@ -197,6 +197,7 @@ export default function ContractsList({ onSelect }: Props) {
               <thead className="bg-gray-100 text-left">
                 <tr>
                   <th className="px-4 py-2 font-medium text-gray-600">Nº Compra</th>
+                  <th className="px-4 py-2 font-medium text-gray-600">Órgão</th>
                   {SORTABLE_COLUMNS.map((col) => (
                     <th key={col.key} className="px-4 py-2 font-medium text-gray-600 select-none">
                       <button
@@ -223,6 +224,7 @@ export default function ContractsList({ onSelect }: Props) {
                     className="hover:bg-blue-50 cursor-pointer"
                   >
                     <td className="px-4 py-2">{c.numeroCompra ?? '-'}</td>
+                    <td className="px-4 py-2">{c.orgaoRazaoSocial}</td>
                     <td className="px-4 py-2">{c.anoCompra}</td>
                     <td className="px-4 py-2">{c.modalidadeNome}</td>
                     <td className="px-4 py-2">{formatDate(c.dataPublicacaoPncp)}</td>

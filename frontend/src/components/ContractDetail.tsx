@@ -50,6 +50,8 @@ export default function ContractDetail({ contrato, onBack }: Props) {
 
       <div className="bg-white border border-gray-200 rounded p-3 mb-4 text-xs space-y-1">
         <p>
+          <span className="font-medium text-gray-600">Órgão:</span> {contrato.orgaoRazaoSocial}
+          {' | '}
           <span className="font-medium text-gray-600">Nº Compra:</span> {contrato.numeroCompra ?? '-'}
           {' | '}
           <span className="font-medium text-gray-600">Ano:</span> {contrato.anoCompra}

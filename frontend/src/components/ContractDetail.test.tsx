@@ -12,6 +12,8 @@ const contratoBase: Contrato = {
   unidadeId: 1,
   codigoUnidade: '123',
   nomeUnidade: 'Unidade Teste',
+  orgaoRazaoSocial: 'Órgão Teste',
+  orgaoCnpj: '12345678000199',
   anoCompra: 2024,
   sequencialCompra: 1,
   numeroCompra: '001',

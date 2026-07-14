@@ -146,6 +146,8 @@ export class FetchContratacoesUseCase {
         unidade.id,
         unidade.codigoUnidade,
         unidade.nomeUnidade,
+        '',
+        '',
         item.anoCompra,
         item.sequencialCompra,
         item.numeroCompra,

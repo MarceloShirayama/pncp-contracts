@@ -93,7 +93,7 @@ export class PrismaContratoRepository implements ContratoRepository {
     const [records, total] = await Promise.all([
       prisma.contrato.findMany({
         where,
-        include: { unidade: true },
+        include: { unidade: { include: { orgao: true } } },
         skip: (pagina - 1) * limite,
         take: limite,
         orderBy,
@@ -103,20 +103,46 @@ export class PrismaContratoRepository implements ContratoRepository {
 
     return {
       data: records.map((r) =>
-        this.toDomain({ ...r, codigoUnidade: r.unidade.codigoUnidade, nomeUnidade: r.unidade.nomeUnidade }),
+        this.toDomain({
+          ...r,
+          codigoUnidade: r.unidade.codigoUnidade,
+          nomeUnidade: r.unidade.nomeUnidade,
+          orgaoRazaoSocial: r.unidade.orgao.razaoSocial,
+          orgaoCnpj: r.unidade.orgao.cnpj,
+        }),
       ),
       total,
     };
   }
 
   async findById(id: number): Promise<Contrato | null> {
-    const record = await prisma.contrato.findUnique({ where: { id } });
-    return record ? this.toDomain(record) : null;
+    const record = await prisma.contrato.findUnique({
+      where: { id },
+      include: { unidade: { include: { orgao: true } } },
+    });
+    if (!record) return null;
+    return this.toDomain({
+      ...record,
+      codigoUnidade: record.unidade.codigoUnidade,
+      nomeUnidade: record.unidade.nomeUnidade,
+      orgaoRazaoSocial: record.unidade.orgao.razaoSocial,
+      orgaoCnpj: record.unidade.orgao.cnpj,
+    });
   }
 
   async findAll(): Promise<Contrato[]> {
-    const records = await prisma.contrato.findMany();
-    return records.map((r) => this.toDomain(r));
+    const records = await prisma.contrato.findMany({
+      include: { unidade: { include: { orgao: true } } },
+    });
+    return records.map((r) =>
+      this.toDomain({
+        ...r,
+        codigoUnidade: r.unidade.codigoUnidade,
+        nomeUnidade: r.unidade.nomeUnidade,
+        orgaoRazaoSocial: r.unidade.orgao.razaoSocial,
+        orgaoCnpj: r.unidade.orgao.cnpj,
+      }),
+    );
   }
 
   async findEncerrados(): Promise<ContratoEncerrado[]> {
@@ -146,6 +172,8 @@ export class PrismaContratoRepository implements ContratoRepository {
     unidadeId: number;
     codigoUnidade?: string;
     nomeUnidade?: string;
+    orgaoRazaoSocial?: string;
+    orgaoCnpj?: string;
     anoCompra: number;
     sequencialCompra: number;
     numeroCompra: string | null;
@@ -161,6 +189,8 @@ export class PrismaContratoRepository implements ContratoRepository {
       record.unidadeId,
       record.codigoUnidade ?? '',
       record.nomeUnidade ?? '',
+      record.orgaoRazaoSocial ?? '',
+      record.orgaoCnpj ?? '',
       record.anoCompra,
       record.sequencialCompra,
       record.numeroCompra,

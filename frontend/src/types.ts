@@ -43,6 +43,8 @@ export interface Contrato {
   unidadeId: number;
   codigoUnidade: string;
   nomeUnidade: string;
+  orgaoRazaoSocial: string;
+  orgaoCnpj: string;
   anoCompra: number;
   sequencialCompra: number;
   numeroCompra: string | null;
