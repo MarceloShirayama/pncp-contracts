@@ -40,6 +40,10 @@ rateLimit() no PncpApiClient: 150ms mínimo entre chamadas.
 ### ImportSection
 Só exibe modalidades código 6 (Pregão Eletrônico) e 8 (Dispensa de Licitação).
 
+## Notas
+
+`.squad/memory.md` foi deletado — duplicava info do `memory.md` da raiz e era gitignorado. Toda memória do projeto fica centralizada neste arquivo.
+
 ## CLI / Dev
 
 - Backend: `cd backend && npm run dev` (tsx watch, porta 3001)
