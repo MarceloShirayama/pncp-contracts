@@ -10,7 +10,7 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export async function fetchWithRetry(url: string, options?: RequestInit, retries = 5): Promise<Response> {
+export async function fetchWithRetry(url: string, options?: RequestInit, retries = 10): Promise<Response> {
   let lastError: Error | null = null;
 
   for (let attempt = 1; attempt <= retries; attempt++) {

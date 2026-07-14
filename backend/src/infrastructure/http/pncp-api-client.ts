@@ -90,8 +90,24 @@ function normalizarData(data: string): string {
   return data.replace(/-/g, '');
 }
 
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export class PncpApiClient {
+  private lastRequestTime = 0;
+
+  private async rateLimit(): Promise<void> {
+    const now = Date.now();
+    const elapsed = now - this.lastRequestTime;
+    if (elapsed < 150) {
+      await delay(150 - elapsed);
+    }
+    this.lastRequestTime = Date.now();
+  }
+
   async fetchContratacoes(params: FetchParams): Promise<PncpPageResponse> {
+    await this.rateLimit();
     const query = new URLSearchParams();
     query.set('dataInicial', normalizarData(params.dataInicial));
     query.set('dataFinal', normalizarData(params.dataFinal));
@@ -114,6 +130,7 @@ export class PncpApiClient {
   }
 
   async fetchItensContratacao(cnpj: string, ano: number, sequencial: number): Promise<PncpItemDto[]> {
+    await this.rateLimit();
     const url = `${API_URL}/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens`;
     const response = await fetchWithRetry(url);
     if (!response.ok) {
@@ -130,6 +147,7 @@ export class PncpApiClient {
     sequencial: number,
     numeroItem: number,
   ): Promise<PncpResultadoDto[]> {
+    await this.rateLimit();
     const url = `${API_URL}/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens/${numeroItem}/resultados`;
     const response = await fetchWithRetry(url);
     if (!response.ok) {
