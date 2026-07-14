@@ -2,7 +2,7 @@ import type { ContratoFilters, ContratoRepository } from '../../domain/repositor
 import type { ItemRepository } from '../../domain/repositories/item-repository';
 import type { OrgaoRepository } from '../../domain/repositories/orgao-repository';
 import type { UnidadeOrgaoRepository } from '../../domain/repositories/unidade-orgao-repository';
-import type { ExcelExporter } from '../../infrastructure/export/excel-exporter';
+import type { ExcelExporter, ItemExportRow } from '../../infrastructure/export/excel-exporter';
 
 export interface ExportFilters {
   ano?: number;
@@ -36,51 +36,37 @@ export class ExportToXlsxUseCase {
         ? (await this.contratoRepo.findWithFilters({ ...filters, limite: 99999 })).data
         : await this.contratoRepo.findAll();
 
-    const contratoRows = [];
-    const itemRows = [];
+    const rows: ItemExportRow[] = [];
 
     for (const c of contratos) {
       const unidade = await this.unidadeRepo.findById(c.unidadeId);
       const orgao = unidade ? await this.orgaoRepo.findById(unidade.orgaoId) : null;
 
-      contratoRows.push({
-        id: c.id,
-        orgaoCnpj: orgao?.cnpj ?? '',
-        orgaoRazaoSocial: orgao?.razaoSocial ?? '',
-        unidadeNome: unidade?.nomeUnidade ?? '',
-        uf: unidade?.ufSigla ?? '',
-        municipio: unidade?.municipioNome ?? '',
-        anoCompra: c.anoCompra,
-        sequencialCompra: c.sequencialCompra,
-        numeroCompra: c.numeroCompra ?? '',
-        modalidadeNome: c.modalidadeNome,
-        modoDisputaNome: c.modoDisputaNome,
-        registroDePreco: c.registroDePreco,
-        dataPublicacaoPncp: c.dataPublicacaoPncp ?? '',
-        dataAberturaProposta: c.dataAberturaProposta ?? '',
-        dataEncerramentoProposta: c.dataEncerramentoProposta ?? '',
-      });
-
       const itens = await this.itemRepo.findByContrato(c.id);
+
       for (const i of itens) {
-        itemRows.push({
-          contratoId: c.id,
+        rows.push({
+          orgao: orgao?.razaoSocial ?? '',
+          unidade: unidade?.nomeUnidade ?? '',
+          municipioUf: `${unidade?.municipioNome ?? ''}/${unidade?.ufSigla ?? ''}`,
+          dataPublicacao: c.dataPublicacaoPncp ?? '',
+          dataEncerramento: c.dataEncerramentoProposta ?? '',
+          modalidade: c.modalidadeNome,
+          srp: c.registroDePreco,
           item: i.item,
           descricao: i.descricao,
           quantidade: i.quantidade,
           unidadeMedida: i.unidadeMedida,
           valorUnitarioEstimado: i.valorUnitarioEstimado,
           valorTotal: i.valorTotal,
-          valorContratado: i.valorContratado?.toFixed(2) ?? '',
-          razaoSocialFornecedorHomologado: i.razaoSocialFornecedorHomologado ?? '',
-          niFornecedorHomologado: i.niFornecedorHomologado ?? '',
           valorUnitarioHomologado: i.valorUnitarioHomologado,
-          valorTotalHomologado: i.valorTotalHomologado,
-          statusCompra: i.statusCompra,
+          cnpjFornecedor: i.niFornecedorHomologado ?? '',
+          razaoSocialFornecedor: i.razaoSocialFornecedorHomologado ?? '',
+          observacao: i.observacoes ?? '',
         });
       }
     }
 
-    return this.exporter.export(contratoRows, itemRows);
+    return this.exporter.export(rows);
   }
 }
