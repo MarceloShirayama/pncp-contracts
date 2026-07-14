@@ -144,10 +144,6 @@ export class FetchContratacoesUseCase {
       new Contrato(
         0,
         unidade.id,
-        unidade.codigoUnidade,
-        unidade.nomeUnidade,
-        '',
-        '',
         item.anoCompra,
         item.sequencialCompra,
         item.numeroCompra,

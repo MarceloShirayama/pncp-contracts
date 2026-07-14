@@ -11,15 +11,16 @@ Clean Architecture (domínio puro, application orquestra, infrastructure impleme
 - **Contrato** — `id`, `unidadeId` (FK), `anoCompra`, `sequencialCompra`, `numeroCompra`, `modalidadeNome`, `modoDisputaNome`, `registroDePreco`, `dataPublicacaoPncp`, `dataAberturaProposta`, `dataEncerramentoProposta`
 - **Item** — `id`, `contratoId` (FK), `item`, `descricao`, `quantidade`, `unidadeMedida`, `valorUnitarioEstimado`, `valorTotal`, `valorContratado`, `observacoes`, `dataEmpenho`, `numeroEmpenho`, `dataEntrega`, `dataPagamento`, `dataPrevisaoPagamento`, `numeroNfVenda`, `razaoSocialFornecedorHomologado`, `niFornecedorHomologado`, `valorUnitarioHomologado`, `valorTotalHomologado`, `statusCompra`
 
-### Problema conhecido (a refatorar)
+### Domain purificado
 
-Contrato carrega campos desnormalizados de UnidadeOrgao e Orgao:
-`codigoUnidade`, `nomeUnidade`, `orgaoRazaoSocial`, `orgaoCnpj`
-— são dados de entidades relacionadas, não do contrato.
-Motivo: evitar N+1 queries ao listar. Solução: DTOs nos use-cases.
+Contrato entity contém só campos próprios (`id`, `unidadeId`, `anoCompra`,
+etc.). Dados de UnidadeOrgao e Orgao (`codigoUnidade`, `nomeUnidade`,
+`orgaoRazaoSocial`, `orgaoCnpj`) são adicionados via `Object.assign`
+no repository após `toDomain()` — a API retorna o mesmo JSON de antes,
+mas a entidade de domínio está limpa.
 
-Item carrega `razaoSocialFornecedorHomologado` e `niFornecedorHomologado` diretamente
-— idealmente seriam FK para entidade Fornecedor separada.
+Item carrega `razaoSocialFornecedorHomologado` e `niFornecedorHomologado`
+diretamente — idealmente seriam FK para entidade Fornecedor separada.
 
 ## Decisões recentes
 
@@ -51,5 +52,6 @@ Só exibe modalidades código 6 (Pregão Eletrônico) e 8 (Dispensa de Licitaç�
 
 ## Próximos passos
 
-1. Refatorar: remover campos desnormalizados de Contrato, criar DTOs nos use-cases
-2. Opcional: extrair Fornecedor como entidade separada
+1. Extrair Fornecedor como entidade separada (Item.razaoSocialFornecedorHomologado
+   e niFornecedorHomologado → FK para tabela fornecedores) — pendente de
+   observações do usuário

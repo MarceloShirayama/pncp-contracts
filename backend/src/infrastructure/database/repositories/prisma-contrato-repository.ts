@@ -6,6 +6,20 @@ import type {
 } from '../../../domain/repositories/contrato-repository';
 import prisma from '../prisma';
 
+type ContratoRecord = {
+  id: number;
+  unidadeId: number;
+  anoCompra: number;
+  sequencialCompra: number;
+  numeroCompra: string | null;
+  modalidadeNome: string;
+  modoDisputaNome: string;
+  registroDePreco: string;
+  dataPublicacaoPncp: string | null;
+  dataAberturaProposta: string | null;
+  dataEncerramentoProposta: string | null;
+};
+
 export class PrismaContratoRepository implements ContratoRepository {
   async findByUnidadeAndSequencial(
     unidadeId: number,
@@ -102,15 +116,15 @@ export class PrismaContratoRepository implements ContratoRepository {
     ]);
 
     return {
-      data: records.map((r) =>
-        this.toDomain({
-          ...r,
+      data: records.map((r) => {
+        const c = this.toDomain(r);
+        return Object.assign(c, {
           codigoUnidade: r.unidade.codigoUnidade,
           nomeUnidade: r.unidade.nomeUnidade,
           orgaoRazaoSocial: r.unidade.orgao.razaoSocial,
           orgaoCnpj: r.unidade.orgao.cnpj,
-        }),
-      ),
+        });
+      }),
       total,
     };
   }
@@ -121,8 +135,8 @@ export class PrismaContratoRepository implements ContratoRepository {
       include: { unidade: { include: { orgao: true } } },
     });
     if (!record) return null;
-    return this.toDomain({
-      ...record,
+    const c = this.toDomain(record);
+    return Object.assign(c, {
       codigoUnidade: record.unidade.codigoUnidade,
       nomeUnidade: record.unidade.nomeUnidade,
       orgaoRazaoSocial: record.unidade.orgao.razaoSocial,
@@ -134,15 +148,15 @@ export class PrismaContratoRepository implements ContratoRepository {
     const records = await prisma.contrato.findMany({
       include: { unidade: { include: { orgao: true } } },
     });
-    return records.map((r) =>
-      this.toDomain({
-        ...r,
+    return records.map((r) => {
+      const c = this.toDomain(r);
+      return Object.assign(c, {
         codigoUnidade: r.unidade.codigoUnidade,
         nomeUnidade: r.unidade.nomeUnidade,
         orgaoRazaoSocial: r.unidade.orgao.razaoSocial,
         orgaoCnpj: r.unidade.orgao.cnpj,
-      }),
-    );
+      });
+    });
   }
 
   async findEncerrados(): Promise<ContratoEncerrado[]> {
@@ -167,30 +181,10 @@ export class PrismaContratoRepository implements ContratoRepository {
     }));
   }
 
-  private toDomain(record: {
-    id: number;
-    unidadeId: number;
-    codigoUnidade?: string;
-    nomeUnidade?: string;
-    orgaoRazaoSocial?: string;
-    orgaoCnpj?: string;
-    anoCompra: number;
-    sequencialCompra: number;
-    numeroCompra: string | null;
-    modalidadeNome: string;
-    modoDisputaNome: string;
-    registroDePreco: string;
-    dataPublicacaoPncp: string | null;
-    dataAberturaProposta: string | null;
-    dataEncerramentoProposta: string | null;
-  }): Contrato {
+  private toDomain(record: ContratoRecord): Contrato {
     return new Contrato(
       record.id,
       record.unidadeId,
-      record.codigoUnidade ?? '',
-      record.nomeUnidade ?? '',
-      record.orgaoRazaoSocial ?? '',
-      record.orgaoCnpj ?? '',
       record.anoCompra,
       record.sequencialCompra,
       record.numeroCompra,
