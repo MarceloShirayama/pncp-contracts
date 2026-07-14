@@ -98,3 +98,18 @@ export interface CheckResultadosResult {
   totalItensAtualizados: number;
   erros: string[];
 }
+
+export const STATUS_COMPRA_OPTIONS = [
+  { value: 'HABILITADO', label: 'Habilitado' },
+  { value: 'HOMOLOGADO', label: 'Homologado' },
+  { value: 'EM_ANALISE', label: 'Em Análise' },
+  { value: 'PROPOSTA', label: 'Proposta' },
+  { value: 'PROPOSTA_ACEITA', label: 'Proposta Aceita' },
+  { value: 'DISPUTA', label: 'Disputa' },
+  { value: 'EM_ENTREGA', label: 'Em Entrega' },
+  { value: 'EM_PAGTO', label: 'Em Pagamento' },
+  { value: 'PAGO', label: 'Pago' },
+  { value: 'NAO_GANHAMOS', label: 'Não Ganhamos' },
+  { value: 'NAO_PARTICIPAMOS', label: 'Não Participamos' },
+  { value: 'EM_RECURSO', label: 'Em Recurso' },
+] as const;

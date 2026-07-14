@@ -22,29 +22,50 @@ export default function CheckResultadosSection() {
   };
 
   return (
-    <div>
-      <h2 className="text-lg font-semibold mb-4">Verificar Resultados</h2>
-      <p className="text-sm text-gray-600 mb-4">
-        Verifica atualizações de resultados para contratos com proposta encerrada.
-      </p>
+    <div className="max-w-2xl">
+      <h2 className="text-lg font-semibold text-gray-800 mb-4">Verificar Resultados</h2>
 
-      <button
-        type="button"
-        onClick={handleCheck}
-        disabled={loading}
-        className="bg-amber-600 text-white px-6 py-2 rounded text-sm font-medium hover:bg-amber-700 disabled:opacity-50"
-      >
-        {loading ? 'Verificando...' : 'Verificar Resultados'}
-      </button>
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
+        <p className="text-sm text-gray-500 mb-4">
+          Verifica atualizações de resultados para contratos com proposta encerrada.
+        </p>
 
-      {loading && <p className="mt-4 text-sm text-gray-500">Verificando resultados...</p>}
+        <button
+          type="button"
+          onClick={handleCheck}
+          disabled={loading}
+          className="bg-amber-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-2"
+        >
+          {loading ? (
+            <>
+              <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              </svg>
+              Verificando...
+            </>
+          ) : (
+            'Verificar Resultados'
+          )}
+        </button>
+      </div>
+
+      {loading && (
+        <div className="mt-4 flex items-center gap-2 text-sm text-gray-500">
+          <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+          </svg>
+          <span>Verificando resultados...</span>
+        </div>
+      )}
 
       {error && (
-        <div className="mt-4 bg-red-50 border border-red-200 text-red-700 rounded px-4 py-3 text-sm">{error}</div>
+        <div className="mt-4 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">{error}</div>
       )}
 
       {result && (
-        <div className="mt-4 bg-green-50 border border-green-200 text-green-800 rounded px-4 py-3 text-sm space-y-1">
+        <div className="mt-4 bg-green-50 border border-green-200 text-green-800 rounded-xl px-4 py-3 text-sm space-y-1">
           <p>
             Contratos verificados: <strong>{result.totalContratosVerificados}</strong>
           </p>
@@ -55,7 +76,7 @@ export default function CheckResultadosSection() {
             Itens atualizados: <strong>{result.totalItensAtualizados}</strong>
           </p>
           {result.erros.length > 0 && (
-            <div>
+            <div className="mt-2 pt-2 border-t border-green-200">
               <p className="font-medium">Erros:</p>
               <ul className="list-disc list-inside">
                 {result.erros.map((e) => (

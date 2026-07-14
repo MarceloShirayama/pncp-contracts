@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { FetchProgress } from '../../application/use-cases/fetch-contratacoes';
-import { Item } from '../../domain/entities/item';
+import { Item, type StatusCompra } from '../../domain/entities/item';
 import { createDependencies } from '../composition-root';
 
 export async function contratacoesRoutes(app: FastifyInstance) {
@@ -124,10 +124,18 @@ export async function contratacoesRoutes(app: FastifyInstance) {
 
   app.patch('/api/itens/:id', async (request) => {
     const { id } = request.params as { id: string };
-    const body = request.body as { observacoes: string | null };
+    const body = request.body as { observacoes?: string | null; statusCompra?: string };
     const existing = await itemRepo.findById(Number.parseInt(id, 10));
     if (!existing) {
       return { error: 'Item nao encontrado' };
+    }
+    const VALID_STATUS: StatusCompra[] = [
+      'HABILITADO', 'HOMOLOGADO', 'EM_ANALISE', 'PROPOSTA',
+      'PROPOSTA_ACEITA', 'DISPUTA', 'EM_ENTREGA', 'EM_PAGTO',
+      'PAGO', 'NAO_GANHAMOS', 'NAO_PARTICIPAMOS', 'EM_RECURSO',
+    ];
+    if (body.statusCompra && !VALID_STATUS.includes(body.statusCompra as StatusCompra)) {
+      return { error: 'Status invalido' };
     }
     const updated = new Item(
       existing.id,
@@ -139,7 +147,7 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       existing.valorUnitarioEstimado,
       existing.valorTotal,
       existing.valorContratado,
-      body.observacoes ?? null,
+      body.observacoes !== undefined ? body.observacoes : existing.observacoes,
       existing.dataEmpenho,
       existing.numeroEmpenho,
       existing.dataEntrega,
@@ -150,7 +158,7 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       existing.niFornecedorHomologado,
       existing.valorUnitarioHomologado,
       existing.valorTotalHomologado,
-      existing.statusCompra,
+      body.statusCompra !== undefined ? (body.statusCompra as StatusCompra) : existing.statusCompra,
     );
     const saved = await itemRepo.save(updated);
     return saved;

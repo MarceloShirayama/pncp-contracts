@@ -22,40 +22,70 @@ mas a entidade de domínio está limpa.
 Item carrega `razaoSocialFornecedorHomologado` e `niFornecedorHomologado`
 diretamente — idealmente seriam FK para entidade Fornecedor separada.
 
-## Decisões recentes
+## Decisões documentadas
 
-### Export XLSX — tabela única de itens
-Antes: duas abas (Contratos + Itens).
-Agora: 1 aba com 17 colunas, 1 linha por item com dados do contrato repetidos (órgão, unidade, mun/uf, datas, modalidade, srp, item, descrição, qtde, unid, valores, cnpj fornecedor, fornecedor, observação).
+- **ADR-0002** — Export XLSX: tabela única de itens (1 aba, 17 colunas, contrato repetido por linha). Substituiu modelo 2 abas.
+- **ADR-0003** — ExportSection: filtro modalidade corrigido para valores brutos PNCP (`"Dispensa"`, `"Pregão"`).
+- **ADR-0004** — HTTP client: `fetchWithRetry` (10x, backoff exp 1–30s, jitter ±500ms) + `rateLimit` 150ms no PncpApiClient.
+- **ADR-0005** — ImportSection: filtro restrito a modalidades PNCP 6 (Pregão Eletrônico) e 8 (Dispensa de Licitação).
 
-### Modalidade filter (ExportSection)
-BD guarda `modalidadeNome` bruto da PNCP (`"Dispensa"`, `"Pregão"`).
-Dropdown do ExportSection usava `"Dispensa de Licitação"`/`"Pregão - Eletrônico"` — nunca match.
-Corrigido: valores agora batem com o que PNCP retorna.
+## Alterações Frontend (implementadas)
 
-### Retry no HTTP client
-fetchWithRetry: 10 tentativas, backoff exp base 1s max 30s, jitter ±500ms.
-rateLimit() no PncpApiClient: 150ms mínimo entre chamadas.
+### ContractsList — Lista de contratos
+- **Coluna Órgão** — exibe `orgaoRazaoSocial` (vem do backend via `Object.assign` no repository)
+- **Coluna Data Publicação** — nova coluna ordenável
+- **Filtros** — Ano, Modalidade, CNPJ Órgão, Encerramento Início/Fim
+- **Ordenação** — clicar no cabeçalho (Ano, Modalidade, Data Publicação, Encerramento); ciclo asc/desc/default
+- **Botão Limpar** — reseta filtros + ordenação padrão (dataPublicacaoPncp desc)
+- **Paginação** — 10 itens/página, navegação Anterior/Próxima
+- **Coluna Unidade** — exibe `codigoUnidade - nomeUnidade`
+- **Coluna SRP** — badge verde "Sim" / cinza "Não"
+- **Mobile cards** — layout responsivo com mesmos dados
+- **Tipos frontend** — `Contrato` expandido com `codigoUnidade`, `nomeUnidade`, `orgaoRazaoSocial`, `orgaoCnpj`
 
-### ImportSection
-Só exibe modalidades código 6 (Pregão Eletrônico) e 8 (Dispensa de Licitação).
+### ContractDetail — Detalhe do contrato
+- **Header** — mostra Órgão, Nº Compra, Ano, Modalidade, Unidade (código - nome), Modo Disputa, SRP, Publicação, Abertura, Encerramento
+- **Tabela itens (desktop)** — 12 colunas: Item, Descrição, Qtd, Unid, Val Unit Est, Val Total, Val Unit Hom, Val Total Hom, Status (select), Fornecedor, Observações
+- **Cards mobile** — mesmo conteúdo, layout vertical
+- **Status editável** — select com 11 opções (`STATUS_COMPRA_OPTIONS`), persiste via `PATCH /api/itens/:id`
+- **Observações editáveis** — estado normal: texto + botões Editar/Deletar; ao clicar Editar: textarea + Salvar/Cancelar; Deletar limpa e persiste
+- **Paginação itens** — 10 itens/página, navegação inferior
+- **API** — `getContrato(id)` carrega itens; `updateItemObservacao(id, text)` + `updateItemStatus(id, status)`
+
+### ExportSection — Exportar XLSX
+- **Modalidade dropdown** — valores: `"Pregão"`, `"Dispensa"` (match com DB, não labels amigáveis)
+- **Filtros data** — Encerramento Início/Fim, Publicação Início/Fim
+- **Botão Exportar** — chama `exportXlsx(filters)` → download arquivo
+
+### ImportSection — Importar do PNCP
+- **Modalidade restrita** — apenas 2 opções: `6` (Pregão - Eletrônico) e `8` (Dispensa de Licitação)
+- **Campos obrigatórios** — Data Inicial, Data Final, Modalidade
+- **Campos opcionais** — CNPJ Órgão, Código Unidade, UF, Modo Disputa
+- **Progresso** — barra + texto "Importando contratação X de Y"
+- **Resultado** — total contratos, ignorados, páginas, erros (lista)
+
+### API Frontend (`frontend/src/api.ts`)
+- `listContratos(params)` — suporta `sortBy`, `sortOrder`, filtros data, paginação
+- `getContrato(id)` — retorna `ContratoDetail` (contrato + itens)
+- `updateItemObservacao(id, obs)` — `PATCH /api/itens/:id` body `{ observacoes }`
+- `updateItemStatus(id, status)` — `PATCH /api/itens/:id` body `{ statusCompra }`
+- `exportXlsx(params)` — `GET /api/export/xlsx` com query params, retorna blob
+- `fetchContratacoes(params, onProgress)` — importação com callback de progresso
+
+### Backend changes que suportam o frontend
+- **Contrato entity** — mantém campos puros; `codigoUnidade`, `nomeUnidade`, `orgaoRazaoSocial`, `orgaoCnpj` adicionados via `Object.assign` no repository
+- **PrismaContratoRepository** — `include: { unidade: { include: { orgao: true } } }` em `findWithFilters`, `findById`, `findAll`
+- **ItemRepository** — `findById` + `save(updated)` para persistir observações/status
+- **Routes** — `PATCH /api/itens/:id` valida status contra enum, atualiza observacoes/status
+- **Export use-case** — aceita filtros modalidade + 4 datas
+- **ImportSection** — backend já filtra só modalidades 6 e 8
+
+## Próximos passos
+
+1. Extrair Fornecedor como entidade separada (Item.razaoSocialFornecedorHomologado e niFornecedorHomologado → FK para tabela fornecedores) — pendente de observações do usuário
 
 ## Notas
 
 `.squad/memory.md` foi deletado — duplicava info do `memory.md` da raiz e era gitignorado. Toda memória do projeto fica centralizada neste arquivo.
 
 ## CLI / Dev
-
-- Backend: `cd backend && npm run dev` (tsx watch, porta 3001)
-- Frontend: `cd frontend && npm run dev` (Vite, porta 5173)
-- Banco: `cd backend && npm run studio` (Prisma Studio)
-- Testes frontend: `cd frontend && npm test` (vitest)
-- Testes backend: `cd backend && npm test` (vitest)
-- Lint: `cd frontend && npx biome check src/`
-- DB: SQLite em `backend/prisma/dev.db`
-
-## Próximos passos
-
-1. Extrair Fornecedor como entidade separada (Item.razaoSocialFornecedorHomologado
-   e niFornecedorHomologado → FK para tabela fornecedores) — pendente de
-   observações do usuário

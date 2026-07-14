@@ -109,6 +109,14 @@ export async function updateItemObservacao(id: number, observacoes: string): Pro
   });
 }
 
+export async function updateItemStatus(id: number, statusCompra: string): Promise<void> {
+  await fetch(`/api/itens/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ statusCompra }),
+  });
+}
+
 export async function exportXlsx(params: ExportParams = {}): Promise<void> {
   const qs = new URLSearchParams(
     Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== '')),
