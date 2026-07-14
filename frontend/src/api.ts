@@ -111,7 +111,8 @@ export async function exportXlsx(params: ExportParams = {}): Promise<void> {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `contratacoes${ano ? `-${ano}` : ''}.xlsx`;
+  const filename = params.ano ? `contratacoes-${params.ano}.xlsx` : 'contratacoes.xlsx';
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
