@@ -236,9 +236,6 @@ export default function ContractsList({ onSelect }: Props) {
                       </th>
                     ))}
                     <th className="px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
-                      SRP
-                    </th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
                       Unidade
                     </th>
                   </tr>
@@ -259,12 +256,14 @@ export default function ContractsList({ onSelect }: Props) {
                       <td className="px-4 py-3 text-gray-800">{c.anoCompra}</td>
                       <td className="px-4 py-3 text-gray-600">{c.modalidadeNome}</td>
                       <td className="px-4 py-3 text-gray-600">{formatDate(c.dataPublicacaoPncp)}</td>
-                      <td className="px-4 py-3 text-gray-600">{formatDate(c.dataEncerramentoProposta)}</td>
                       <td className="px-4 py-3">
-                        <span
-                          className={`inline-block text-xs font-medium px-2 py-0.5 rounded-full ${c.registroDePreco === 'Sim' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
-                        >
-                          {c.registroDePreco === 'Sim' ? 'Sim' : 'Não'}
+                        <span className="flex items-center gap-2">
+                          {formatDate(c.dataEncerramentoProposta)}
+                          {c.registroDePreco === 'Sim' && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                              Registro de Preços
+                            </span>
+                          )}
                         </span>
                       </td>
                       <td
@@ -294,11 +293,6 @@ export default function ContractsList({ onSelect }: Props) {
                     <span className="font-medium text-gray-800">{c.numeroCompra ?? '-'}</span>
                     <span className="text-gray-400 ml-2 text-xs">{c.anoCompra}</span>
                   </div>
-                  <span
-                    className={`text-xs font-medium px-2 py-0.5 rounded-full ${c.registroDePreco === 'Sim' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
-                  >
-                    SRP {c.registroDePreco === 'Sim' ? 'Sim' : 'Não'}
-                  </span>
                 </div>
                 <div className="text-xs text-gray-500 space-y-0.5">
                   <p>
@@ -310,9 +304,17 @@ export default function ContractsList({ onSelect }: Props) {
                   <p>
                     <span className="text-gray-400">Publicação:</span> {formatDate(c.dataPublicacaoPncp)}
                   </p>
-                  <p>
-                    <span className="text-gray-400">Encerramento:</span> {formatDate(c.dataEncerramentoProposta)}
-                  </p>
+<p>
+                      <span className="text-gray-400">Encerramento:</span>{' '}
+                      <span className="flex items-center gap-1">
+                        {formatDate(c.dataEncerramentoProposta)}
+                        {c.registroDePreco === 'Sim' && (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                            Registro de Preços
+                          </span>
+                        )}
+                      </span>
+                    </p>
                   <p className="truncate">
                     <span className="text-gray-400">Unidade:</span> {c.codigoUnidade} - {c.nomeUnidade}
                   </p>
