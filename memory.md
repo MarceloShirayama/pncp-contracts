@@ -9,7 +9,8 @@ Clean Architecture (domínio puro, application orquestra, infrastructure impleme
 - **Orgao** — `id`, `cnpj`, `razaoSocial`, `poderId`, `esferaId`
 - **UnidadeOrgao** — `id`, `orgaoId` (FK), `codigoUnidade`, `nomeUnidade`, `municipioNome`, `ufSigla`, `ufNome`, `codigoIbge`
 - **Contrato** — `id`, `unidadeId` (FK), `anoCompra`, `sequencialCompra`, `numeroCompra`, `modalidadeNome`, `modoDisputaNome`, `registroDePreco`, `dataPublicacaoPncp`, `dataAberturaProposta`, `dataEncerramentoProposta`
-- **Item** — `id`, `contratoId` (FK), `item`, `descricao`, `quantidade`, `unidadeMedida`, `valorUnitarioEstimado`, `valorTotal`, `valorContratado`, `observacoes`, `dataEmpenho`, `numeroEmpenho`, `dataEntrega`, `dataPagamento`, `dataPrevisaoPagamento`, `numeroNfVenda`, `razaoSocialFornecedorHomologado`, `niFornecedorHomologado`, `valorUnitarioHomologado`, `valorTotalHomologado`, `statusCompra`
+- **Item** — `id`, `contratoId` (FK), `item`, `descricao`, `quantidade`, `unidadeMedida`, `valorUnitarioEstimado`, `valorTotal`, `valorContratado`, `observacoes`, `dataEmpenho`, `numeroEmpenho`, `dataEntrega`, `dataPagamento`, `dataPrevisaoPagamento`, `numeroNfVenda`, `valorUnitarioHomologado`, `valorTotalHomologado`, `statusCompra`, `fornecedorId` (FK nullable)
+- **Fornecedor** — `id`, `ni` (unique), `razaoSocial`, `createdAt`, `updatedAt`
 
 ### Domain purificado
 
@@ -19,8 +20,7 @@ etc.). Dados de UnidadeOrgao e Orgao (`codigoUnidade`, `nomeUnidade`,
 no repository após `toDomain()` — a API retorna o mesmo JSON de antes,
 mas a entidade de domínio está limpa.
 
-Item carrega `razaoSocialFornecedorHomologado` e `niFornecedorHomologado`
-diretamente — idealmente seriam FK para entidade Fornecedor separada.
+Item **não carrega mais** `razaoSocialFornecedorHomologado` nem `niFornecedorHomologado` inline — **extraído para entidade Fornecedor separada** com FK `fornecedorId` (nullable). Relacionamento carregado sob demanda (`findById`, join no export).
 
 ## Alterações Backend — Configuração de rede para acesso local (2026-07-15)
 
@@ -216,9 +216,21 @@ model Item {
 - ✅ Testes unitários passando
 - ✅ Migration aplicada, schema validado (`fornecedorId` FK existe, `fornecedores` tabela criada)
 
+## Última demanda concluída
+
+**feat(backend,frontend): extract Fornecedor as separate entity** (commit 2792c2b + deb2ad9)
+- Fornecedor entity (ni unique, razaoSocial) + FK fornecedorId em Item
+- Migration: cria tabela fornecedores, backfill a partir de itens existentes, drop colunas antigas
+- check-item-resultados: cria/reutiliza Fornecedor via PNCP /resultados, linka item.fornecedorId
+- Export XLSX: join Fornecedor
+- Frontend: types + ContractDetail exibe fornecedor read-only
+- 28 testes backend + 7 frontend passam
+
+---
+
 ## Próximos passos
 
-1. Extrair Fornecedor como entidade separada (Item.razaoSocialFornecedorHomologado e niFornecedorHomologado → FK para tabela fornecedores) — **CONCLUÍDO** (commit 2792c2b)
+*(nenhum pendente desta feature)*
 
 ## Notas
 
@@ -239,10 +251,12 @@ model Item {
 - Timeout 5 min por teste
 
 **Arquivos**:
-- Unit**: `src/**/*.test.ts` (15 testes, mocks, rápidos)
+- Unit**: `src/**/*.test.ts` (28 testes, mocks, rápidos)
 - `http-client.test.ts` (fetchWithRetry)
 - `pncp-api-client.test.ts` (fetchItensContratacao logic)
 - `fetch-contratacoes.test.ts` (use case)
+- `check-item-resultados.test.ts` (Fornecedor create/link, HOMOLOGADO logic, skip conditions)
+- `prisma-fornecedor-repository.test.ts` (findById, findByNi, save upsert, update)
 
 **Ar Integração**: `tests/integration/**/*.spec.ts`
 - `pncp-fetch-itens.spec.ts`: valida contrato real 45331196000135/2026/96 → 587 itens, 89s, numeração sequencial sem gaps
