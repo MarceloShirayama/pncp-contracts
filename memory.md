@@ -138,9 +138,87 @@ Removidos campos obsoletos do mapeamento Item (`valorContratado`, `observacoes`,
 - **Export use-case** — aceita filtros modalidade + 4 datas
 - **ImportSection** — backend já filtra só modalidades 6 e 8
 
+---
+
+## Alterações Backend — Extração Fornecedor como Entidade Separada (2026-07-15)
+
+### Motivação
+Normalização: `Item.razaoSocialFornecedorHomologado` + `niFornecedorHomologado` duplicados em todo Item → violação de 3FN (dependência transitiva). Fornecedor agora em tabela própria com FK.
+
+### Database (Prisma Schema + Migration)
+
+**Novo model `Fornecedor`:**
+```prisma
+model Fornecedor {
+  id          Int      @id @default(autoincrement())
+  ni          String   @unique  // CNPJ/CPF só dígitos
+  razaoSocial String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  itens       Item[]
+  @@map("fornecedores")
+}
+```
+
+**Model `Item` atualizado:**
+```prisma
+model Item {
+  // ... campos existentes
+  fornecedorId Int?
+  fornecedor   Fornecedor? @relation(fields: [fornecedorId], references: [id])
+  // REMOVIDOS: razaoSocialFornecedorHomologado, niFornecedorHomologado
+  @@map("itens")
+}
+```
+
+**Migration `20260715172642_add_fornecedor`:**
+1. Cria tabela `fornecedores`
+2. Adiciona coluna `fornecedorId` nullable em `itens` (FK com `ON DELETE SET NULL`)
+3. **Backfill**: popula `fornecedores` a partir de itens existentes com NI preenchido + linka via `UPDATE`
+4. Drop das colunas antigas `razaoSocialFornecedorHomologado`, `niFornecedorHomologado`
+
+### Domain
+- Nova entidade: `domain/entities/fornecedor.ts` (`id`, `ni`, `razaoSocial`, `createdAt`, `updatedAt`)
+- `Item` atualizado: removeu campos inline, adicionou `fornecedorId: number | null`
+- Novo repository: `domain/repositories/fornecedor-repository.ts` (`findById`, `findByNi`, `save`, `update`)
+
+### Infrastructure
+- `PrismaFornecedorRepository` — implementa upsert por `ni` único
+- `PrismaItemRepository` — persistência de `fornecedorId` no upsert/update
+
+### Application
+- **`fetch-contratacoes.ts`**: itens salvos com `fornecedorId: null` (endpoint `/itens` não traz fornecedor)
+- **`check-item-resultados.ts`**: 
+  - Chama PNCP `/resultados` → recebe `niFornecedor` + `nomeRazaoSocialFornecedor`
+  - `findByNi(niLimpo)` → se não existe, `save(new Fornecedor(...))`
+  - Atualiza `Item` com `fornecedorId` + `statusCompra` (HOMOLOGADO/NAO_GANHAMOS)
+  - Só cria Fornecedor se `niLimpo` não vazio
+  - Reutiliza Fornecedor existente se NI já cadastrado
+- **`export-to-xlsx.ts`**: join com `Fornecedor` para colunas `cnpjFornecedor` / `razaoSocialFornecedor`
+
+### Presentation
+- `composition-root.ts`: injeta `FornecedorRepository`
+- `routes/contratacoes.ts`: `PATCH /api/itens/:id` não aceita mais campos de fornecedor (são read-only via API PNCP)
+
+### Frontend
+- `types.ts`: novo `Fornecedor`, `Item.fornecedorId`, `Item.fornecedor?`
+- `ContractDetail.tsx`: exibe `item.fornecedor?.razaoSocial` e `item.fornecedor?.ni` (read-only)
+
+### Testes
+- **Unit**: 8 testes `check-item-resultados.test.ts` (cria novo, reutiliza existente, HOMOLOGADO quando NI = MINHA_EMPRESA_CNPJ, pula com fornecedorId, pula status ≠ NAO_PARTICIPAMOS, NI vazio não cria Fornecedor, erro API graceful, array vazio)
+- **Unit**: 5 testes `prisma-fornecedor-repository.test.ts` (findById, findByNi, save upsert, update)
+- Total: **28 testes backend** + 7 frontend = **35 passando**
+
+### Verificação
+- ✅ Build backend + frontend
+- ✅ Lint clean (Biome)
+- ✅ Testes unitários passando
+- ✅ Migration aplicada, schema validado (`fornecedorId` FK existe, `fornecedores` tabela criada)
+
 ## Próximos passos
 
-1. Extrair Fornecedor como entidade separada (Item.razaoSocialFornecedorHomologado e niFornecedorHomologado → FK para tabela fornecedores) — pendente de observações do usuário
+1. Extrair Fornecedor como entidade separada (Item.razaoSocialFornecedorHomologado e niFornecedorHomologado → FK para tabela fornecedores) — **CONCLUÍDO** (commit 2792c2b)
 
 ## Notas
 
