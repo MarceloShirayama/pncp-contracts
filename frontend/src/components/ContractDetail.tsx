@@ -148,10 +148,6 @@ export default function ContractDetail({ contrato, onBack }: Props) {
             <p className="text-gray-800 font-medium">{contrato.modoDisputaNome}</p>
           </div>
           <div>
-            <span className="text-gray-400">Registro de Preço:</span>
-            <p className="text-gray-800 font-medium">{contrato.registroDePreco === 'Sim' ? 'Sim' : 'Não'}</p>
-          </div>
-          <div>
             <span className="text-gray-400">Publicação PNCP:</span>
             <p className="text-gray-800 font-medium">{formatDate(contrato.dataPublicacaoPncp)}</p>
           </div>
@@ -161,7 +157,14 @@ export default function ContractDetail({ contrato, onBack }: Props) {
           </div>
           <div>
             <span className="text-gray-400">Encerramento Proposta:</span>
-            <p className="text-gray-800 font-medium">{formatDate(contrato.dataEncerramentoProposta)}</p>
+            <p className="text-gray-800 font-medium flex items-center gap-2">
+              {formatDate(contrato.dataEncerramentoProposta)}
+              {contrato.registroDePreco === 'Sim' && (
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                  Registro de Preços
+                </span>
+              )}
+            </p>
           </div>
         </div>
       </div>
