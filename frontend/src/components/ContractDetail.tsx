@@ -19,6 +19,10 @@ function formatDate(date: string | null): string {
   return new Date(date).toLocaleDateString('pt-BR');
 }
 
+function buildPncpUrl(contrato: Contrato): string {
+  return `https://pncp.gov.br/app/editais/${contrato.orgaoCnpj}/${contrato.anoCompra}/${contrato.sequencialCompra}`;
+}
+
 function getFornecedorDisplay(item: Item): { nome: string; ni: string } | null {
   if (item.fornecedor) {
     return { nome: item.fornecedor.razaoSocial, ni: item.fornecedor.ni };
@@ -99,7 +103,21 @@ export default function ContractDetail({ contrato, onBack }: Props) {
         Voltar para lista
       </button>
 
-      <h2 className="text-lg font-semibold text-gray-800 mb-3">Detalhe do Contrato</h2>
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-lg font-semibold text-gray-800">Detalhe do Contrato</h2>
+        <a
+          href={buildPncpUrl(contrato)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sm text-blue-600 hover:text-blue-800 inline-flex items-center gap-1 transition-colors"
+          title="Abrir contrato no PNCP"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+          Ver no PNCP
+        </a>
+      </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5 mb-4 text-sm">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2">

@@ -40,4 +40,16 @@ describe('ContractDetail', () => {
     expect(screen.getByText(/Registro de Preço:/)).toBeInTheDocument();
     expect(screen.getByText(/N[ãa]o/)).toBeInTheDocument();
   });
+
+  it('renderiza link "Ver no PNCP" com href correto', () => {
+    render(<ContractDetail contrato={contratoBase} onBack={vi.fn()} />);
+    const link = screen.getByRole('link', { name: /Ver no PNCP/i });
+    expect(link).toBeInTheDocument();
+    expect(link).toHaveAttribute(
+      'href',
+      'https://pncp.gov.br/app/editais/12345678000199/2024/1'
+    );
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
 });
