@@ -11,7 +11,9 @@
     "generate": "prisma generate",
     "studio": "prisma studio",
     "lint": "biome check src/",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:integration": "tsx scripts/integration/fetch-itens-contract.ts",
+    "test:integration:contract": "tsx scripts/integration/fetch-itens-contract.ts --cnpj=45331196000135 --ano=2026 --sequencial=96"
   },
   "dependencies": {
     "@fastify/cors": "^9.0.0",
