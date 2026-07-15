@@ -103,6 +103,7 @@ Removidos campos obsoletos do mapeamento Item (`valorContratado`, `observacoes`,
 
 ### ContractDetail — Detalhe do contrato
 - **Header** — mostra Órgão, Nº Compra, Ano, Modalidade, Unidade (código - nome), Modo Disputa, SRP, Publicação, Abertura, Encerramento
+- **Link "Ver no PNCP"** — ao lado do título, abre `https://pncp.gov.br/app/editais/{cnpj}/{ano}/{sequencial}` em nova aba
 - **Tabela itens (desktop)** — 12 colunas: Item, Descrição, Qtd, Unid, Val Unit Est, Val Total, Val Unit Hom, Val Total Hom, Status (select), Fornecedor, Observações
 - **Cards mobile** — mesmo conteúdo, layout vertical
 - **Status editável** — select com 11 opções (`STATUS_COMPRA_OPTIONS`), persiste via `PATCH /api/itens/:id`
@@ -217,6 +218,22 @@ model Item {
 - ✅ Migration aplicada, schema validado (`fornecedorId` FK existe, `fornecedores` tabela criada)
 
 ## Última demanda concluída
+
+**feat(frontend): show Registro de Preços badge next to Encerramento Proposta** (commit 963146b)
+- Badge "Registro de Preços" (verde) ao lado de "Encerramento Proposta" quando `registroDePreco === 'Sim'`
+- Nada exibido quando false/"Não"
+- Removido campo standalone "Registro de Preço"
+- Testes atualizados: 8 testes frontend passam
+
+---
+
+**feat(frontend): add PNCP link to contract detail header** (commit 0d6c3a9)
+- Helper `buildPncpUrl(contrato)` monta URL `https://pncp.gov.br/app/editais/{cnpj}/{ano}/{sequencial}`
+- Link "Ver no PNCP" no header do ContractDetail (ao lado do título), abre em nova aba
+- Teste unitário cobre href correto
+- 8 testes frontend passam, build OK
+
+---
 
 **feat(backend,frontend): extract Fornecedor as separate entity** (commit 2792c2b + deb2ad9)
 - Fornecedor entity (ni unique, razaoSocial) + FK fornecedorId em Item
