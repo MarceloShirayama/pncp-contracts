@@ -4,7 +4,7 @@
   "description": "Backend para download de contratos do PNCP",
   "main": "dist/presentation/server.js",
   "scripts": {
-    "dev": "tsx watch src/presentation/server.ts",
+    "dev": "HOST=0.0.0.0 tsx watch src/presentation/server.ts",
     "build": "tsc",
     "start": "node dist/presentation/server.js",
     "migrate": "prisma migrate dev",

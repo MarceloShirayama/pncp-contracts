@@ -50,19 +50,29 @@ export interface PncpPageResponse {
 export interface PncpItemDto {
   numeroItem: number;
   descricao: string;
+  materialOuServico: string;
+  materialOuServicoNome: string;
   quantidade: number;
   unidadeMedida: string;
   valorUnitarioEstimado: number;
   valorTotal: number;
-  valorContratado?: number;
-  observacoes?: string;
-  dataEmpenho?: string;
-  numeroEmpenho?: string;
-  dataEntrega?: string;
-  dataPagamento?: string;
-  dataPrevisaoPagamento?: string;
-  numeroNfVenda?: string;
-  temResultado?: boolean;
+  situacaoCompraItemId: number;
+  situacaoCompraItemNome: string;
+  criterioJulgamentoId: number;
+  criterioJulgamentoNome: string;
+  temResultado: boolean;
+  orcamentoSigiloso: boolean;
+  itemCategoriaId: number;
+  itemCategoriaNome: string;
+  tipoBeneficioId: number;
+  tipoBeneficioNome: string;
+  incentivoProdutivoBasico: boolean;
+  dataInclusao: string;
+  dataAtualizacao: string;
+  exigenciaConteudoNacional: boolean;
+  ncmNbsCodigo?: string;
+  ncmNbsDescricao?: string;
+  informacaoComplementar?: string;
 }
 
 export interface PncpResultadoDto {
@@ -130,15 +140,36 @@ export class PncpApiClient {
   }
 
   async fetchItensContratacao(cnpj: string, ano: number, sequencial: number): Promise<PncpItemDto[]> {
-    await this.rateLimit();
-    const url = `${API_URL}/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens`;
-    const response = await fetchWithRetry(url);
-    if (!response.ok) {
-      throw new Error(`Falha ao buscar itens: ${response.status} ${response.statusText}`);
+    const itens: PncpItemDto[] = [];
+    const MAX_ITEMS = 2000;
+
+    for (let numeroItem = 1; numeroItem <= MAX_ITEMS; numeroItem++) {
+      await this.rateLimit();
+      const url = `${API_URL}/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens/${numeroItem}`;
+      const response = await fetchWithRetry(url);
+
+      if (response.status === 404) {
+        break;
+      }
+
+      if (!response.ok) {
+        throw new Error(`Falha ao buscar item ${numeroItem}: ${response.status} ${response.statusText}`);
+      }
+
+      const text = await response.text();
+      if (!text) {
+        continue;
+      }
+
+      const item = JSON.parse(text) as PncpItemDto;
+      itens.push(item);
     }
-    const text = await response.text();
-    if (!text) return [];
-    return JSON.parse(text) as PncpItemDto[];
+
+    if (itens.length === MAX_ITEMS) {
+      console.warn(`[PNCP] Atingiu limite de ${MAX_ITEMS} itens para ${cnpj}/${ano}/${sequencial}`);
+    }
+
+    return itens;
   }
 
   async fetchResultadosItem(
