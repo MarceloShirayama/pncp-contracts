@@ -2,11 +2,11 @@
   "$schema": "https://opencode.ai/config.json",
   "lsp": {
     "ts-global": {
-      "command": ["typescript-language-server", "--stdio"],
+      "command": ["npx", "--yes", "typescript-language-server", "--stdio"],
       "extensions": [".ts", ".tsx", ".js", ".jsx"]
     },
     "pyright-global": {
-      "command": ["pyright-langserver", "--stdio"],
+      "command": ["npx", "--yes", "pyright-langserver", "--stdio"],
       "extensions": [".py", ".pyi"]
     }
   }

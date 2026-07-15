@@ -54,11 +54,14 @@ export class CheckItemResultadosUseCase {
               const novoStatus: StatusCompra = ehMeuCnpj ? 'HOMOLOGADO' : 'NAO_GANHAMOS';
               const valorTotalHomologado = r.quantidadeHomologada * r.valorUnitarioHomologado;
 
-              let fornecedor = await this.fornecedorRepo.findByNi(niLimpo);
-              if (!fornecedor && niLimpo) {
-                fornecedor = await this.fornecedorRepo.save(
-                  new Fornecedor(0, niLimpo, r.nomeRazaoSocialFornecedor, new Date(), new Date()),
-                );
+              let fornecedor: Fornecedor | null = null;
+              if (niLimpo) {
+                fornecedor = await this.fornecedorRepo.findByNi(niLimpo);
+                if (!fornecedor) {
+                  fornecedor = await this.fornecedorRepo.save(
+                    new Fornecedor(0, niLimpo, r.nomeRazaoSocialFornecedor, new Date(), new Date()),
+                  );
+                }
               }
 
               const updated = new Item(
