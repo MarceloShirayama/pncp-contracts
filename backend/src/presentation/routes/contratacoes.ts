@@ -130,9 +130,18 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       return { error: 'Item nao encontrado' };
     }
     const VALID_STATUS: StatusCompra[] = [
-      'HABILITADO', 'HOMOLOGADO', 'EM_ANALISE', 'PROPOSTA',
-      'PROPOSTA_ACEITA', 'DISPUTA', 'EM_ENTREGA', 'EM_PAGTO',
-      'PAGO', 'NAO_GANHAMOS', 'NAO_PARTICIPAMOS', 'EM_RECURSO',
+      'HABILITADO',
+      'HOMOLOGADO',
+      'EM_ANALISE',
+      'PROPOSTA',
+      'PROPOSTA_ACEITA',
+      'DISPUTA',
+      'EM_ENTREGA',
+      'EM_PAGTO',
+      'PAGO',
+      'NAO_GANHAMOS',
+      'NAO_PARTICIPAMOS',
+      'EM_RECURSO',
     ];
     if (body.statusCompra && !VALID_STATUS.includes(body.statusCompra as StatusCompra)) {
       return { error: 'Status invalido' };
