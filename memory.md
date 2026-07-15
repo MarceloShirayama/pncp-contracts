@@ -146,4 +146,37 @@ Removidos campos obsoletos do mapeamento Item (`valorContratado`, `observacoes`,
 
 `.squad/memory.md` foi deletado — duplicava info do `memory.md` da raiz e era gitignorado. Toda memória do projeto fica centralizada neste arquivo.
 
+## Testes (2026-07-15)
+
+### Separação Unit vs Integração
+
+| Tipo | Padrão | Comando | CI |
+|---|---|---|---|
+| Unitário | `*.test.ts` | `npm test` | ✅ |
+| Integração (manual) | `*.spec.ts` | `npm run test:integration` | ❌ |
+
+**Configuração** (`backend/vitest.config.ts`):
+- 2 projects: `unit` + `integration`
+- `integration`: single-thread (`pool: threads`, `singleThread: true`) — evita rate limit PNCP (429) em execução paralela
+- Timeout 5 min por teste
+
+**Arquivos**:
+- Unit**: `src/**/*.test.ts` (15 testes, mocks, rápidos)
+- `http-client.test.ts` (fetchWithRetry)
+- `pncp-api-client.test.ts` (fetchItensContratacao logic)
+- `fetch-contratacoes.test.ts` (use case)
+
+**Ar Integração**: `tests/integration/**/*.spec.ts`
+- `pncp-fetch-itens.spec.ts`: valida contrato real 45331196000135/2026/96 → 587 itens, 89s, numeração sequencial sem gaps
+
+**Uso noturno**:
+```bash
+cd backend
+npm run test:integration
+# ou específico
+npm run test:integration -- tests/integration/pncp-fetch-itens.spec.ts
+```
+
+---
+
 ## CLI / Dev
