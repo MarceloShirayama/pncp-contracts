@@ -191,11 +191,10 @@ export class FetchContratacoesUseCase {
           null,
           null,
           null,
-          itemDto.ncmNbsCodigo ?? null,
-          itemDto.ncmNbsDescricao ?? null,
           0,
           0,
           'NAO_PARTICIPAMOS',
+          null,
         ),
       );
     }

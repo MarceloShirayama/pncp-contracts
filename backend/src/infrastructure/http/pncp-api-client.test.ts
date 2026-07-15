@@ -29,7 +29,30 @@ describe('PncpApiClient', () => {
 
   describe('fetchItensContratacao', () => {
     it('should fetch all items until 404', async () => {
-      const item1 = { numeroItem: 1, descricao: 'Item 1', materialOuServico: 'M', materialOuServicoNome: 'Material', quantidade: 1, unidadeMedida: 'UN', valorUnitarioEstimado: 10, valorTotal: 10, situacaoCompraItemId: 1, situacaoCompraItemNome: 'Aberto', criterioJulgamentoId: 1, criterioJulgamentoNome: 'Menor Preço', temResultado: false, orcamentoSigiloso: false, itemCategoriaId: 1, itemCategoriaNome: 'Cat 1', tipoBeneficioId: 1, tipoBeneficioNome: 'Nenhum', incentivoProdutivoBasico: false, dataInclusao: '2024-01-01', dataAtualizacao: '2024-01-01', exigenciaConteudoNacional: false };
+      const item1 = {
+        numeroItem: 1,
+        descricao: 'Item 1',
+        materialOuServico: 'M',
+        materialOuServicoNome: 'Material',
+        quantidade: 1,
+        unidadeMedida: 'UN',
+        valorUnitarioEstimado: 10,
+        valorTotal: 10,
+        situacaoCompraItemId: 1,
+        situacaoCompraItemNome: 'Aberto',
+        criterioJulgamentoId: 1,
+        criterioJulgamentoNome: 'Menor Preço',
+        temResultado: false,
+        orcamentoSigiloso: false,
+        itemCategoriaId: 1,
+        itemCategoriaNome: 'Cat 1',
+        tipoBeneficioId: 1,
+        tipoBeneficioNome: 'Nenhum',
+        incentivoProdutivoBasico: false,
+        dataInclusao: '2024-01-01',
+        dataAtualizacao: '2024-01-01',
+        exigenciaConteudoNacional: false,
+      };
       const item2 = { ...item1, numeroItem: 2, descricao: 'Item 2' };
       const item3 = { ...item1, numeroItem: 3, descricao: 'Item 3' };
 
@@ -58,7 +81,30 @@ describe('PncpApiClient', () => {
     });
 
     it('should retry on 429 and continue', async () => {
-      const item1 = { numeroItem: 1, descricao: 'Item 1', materialOuServico: 'M', materialOuServicoNome: 'Material', quantidade: 1, unidadeMedida: 'UN', valorUnitarioEstimado: 10, valorTotal: 10, situacaoCompraItemId: 1, situacaoCompraItemNome: 'Aberto', criterioJulgamentoId: 1, criterioJulgamentoNome: 'Menor Preço', temResultado: false, orcamentoSigiloso: false, itemCategoriaId: 1, itemCategoriaNome: 'Cat 1', tipoBeneficioId: 1, tipoBeneficioNome: 'Nenhum', incentivoProdutivoBasico: false, dataInclusao: '2024-01-01', dataAtualizacao: '2024-01-01', exigenciaConteudoNacional: false };
+      const item1 = {
+        numeroItem: 1,
+        descricao: 'Item 1',
+        materialOuServico: 'M',
+        materialOuServicoNome: 'Material',
+        quantidade: 1,
+        unidadeMedida: 'UN',
+        valorUnitarioEstimado: 10,
+        valorTotal: 10,
+        situacaoCompraItemId: 1,
+        situacaoCompraItemNome: 'Aberto',
+        criterioJulgamentoId: 1,
+        criterioJulgamentoNome: 'Menor Preço',
+        temResultado: false,
+        orcamentoSigiloso: false,
+        itemCategoriaId: 1,
+        itemCategoriaNome: 'Cat 1',
+        tipoBeneficioId: 1,
+        tipoBeneficioNome: 'Nenhum',
+        incentivoProdutivoBasico: false,
+        dataInclusao: '2024-01-01',
+        dataAtualizacao: '2024-01-01',
+        exigenciaConteudoNacional: false,
+      };
       const item2 = { ...item1, numeroItem: 2, descricao: 'Item 2' };
 
       vi.mocked(fetch)
@@ -76,17 +122,44 @@ describe('PncpApiClient', () => {
     it('should throw on 500 after retries exhausted', async () => {
       vi.mocked(fetch).mockResolvedValue(createMockResponse(500));
 
-      await expect(client.fetchItensContratacao('12345678000199', 2026, 96)).rejects.toThrow('HTTP 500 after 10 retries');
+      await expect(client.fetchItensContratacao('12345678000199', 2026, 96)).rejects.toThrow(
+        'HTTP 500 after 10 retries',
+      );
     });
 
     it('should throw on 400 bad request', async () => {
       vi.mocked(fetch).mockResolvedValue(createMockResponse(400, {}, { 'Content-Type': 'application/json' }));
 
-      await expect(client.fetchItensContratacao('12345678000199', 2026, 96)).rejects.toThrow('Falha ao buscar item 1: 400');
+      await expect(client.fetchItensContratacao('12345678000199', 2026, 96)).rejects.toThrow(
+        'Falha ao buscar item 1: 400',
+      );
     });
 
     it('should skip empty response body', async () => {
-      const item1 = { numeroItem: 1, descricao: 'Item 1', materialOuServico: 'M', materialOuServicoNome: 'Material', quantidade: 1, unidadeMedida: 'UN', valorUnitarioEstimado: 10, valorTotal: 10, situacaoCompraItemId: 1, situacaoCompraItemNome: 'Aberto', criterioJulgamentoId: 1, criterioJulgamentoNome: 'Menor Preço', temResultado: false, orcamentoSigiloso: false, itemCategoriaId: 1, itemCategoriaNome: 'Cat 1', tipoBeneficioId: 1, tipoBeneficioNome: 'Nenhum', incentivoProdutivoBasico: false, dataInclusao: '2024-01-01', dataAtualizacao: '2024-01-01', exigenciaConteudoNacional: false };
+      const item1 = {
+        numeroItem: 1,
+        descricao: 'Item 1',
+        materialOuServico: 'M',
+        materialOuServicoNome: 'Material',
+        quantidade: 1,
+        unidadeMedida: 'UN',
+        valorUnitarioEstimado: 10,
+        valorTotal: 10,
+        situacaoCompraItemId: 1,
+        situacaoCompraItemNome: 'Aberto',
+        criterioJulgamentoId: 1,
+        criterioJulgamentoNome: 'Menor Preço',
+        temResultado: false,
+        orcamentoSigiloso: false,
+        itemCategoriaId: 1,
+        itemCategoriaNome: 'Cat 1',
+        tipoBeneficioId: 1,
+        tipoBeneficioNome: 'Nenhum',
+        incentivoProdutivoBasico: false,
+        dataInclusao: '2024-01-01',
+        dataAtualizacao: '2024-01-01',
+        exigenciaConteudoNacional: false,
+      };
       const item2 = { ...item1, numeroItem: 2, descricao: 'Item 2' };
 
       vi.mocked(fetch)
@@ -102,7 +175,30 @@ describe('PncpApiClient', () => {
 
     it('should warn when MAX_ITEMS limit is reached', async () => {
       const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const item = { numeroItem: 1, descricao: 'Item', materialOuServico: 'M', materialOuServicoNome: 'Material', quantidade: 1, unidadeMedida: 'UN', valorUnitarioEstimado: 10, valorTotal: 10, situacaoCompraItemId: 1, situacaoCompraItemNome: 'Aberto', criterioJulgamentoId: 1, criterioJulgamentoNome: 'Menor Preço', temResultado: false, orcamentoSigiloso: false, itemCategoriaId: 1, itemCategoriaNome: 'Cat 1', tipoBeneficioId: 1, tipoBeneficioNome: 'Nenhum', incentivoProdutivoBasico: false, dataInclusao: '2024-01-01', dataAtualizacao: '2024-01-01', exigenciaConteudoNacional: false };
+      const item = {
+        numeroItem: 1,
+        descricao: 'Item',
+        materialOuServico: 'M',
+        materialOuServicoNome: 'Material',
+        quantidade: 1,
+        unidadeMedida: 'UN',
+        valorUnitarioEstimado: 10,
+        valorTotal: 10,
+        situacaoCompraItemId: 1,
+        situacaoCompraItemNome: 'Aberto',
+        criterioJulgamentoId: 1,
+        criterioJulgamentoNome: 'Menor Preço',
+        temResultado: false,
+        orcamentoSigiloso: false,
+        itemCategoriaId: 1,
+        itemCategoriaNome: 'Cat 1',
+        tipoBeneficioId: 1,
+        tipoBeneficioNome: 'Nenhum',
+        incentivoProdutivoBasico: false,
+        dataInclusao: '2024-01-01',
+        dataAtualizacao: '2024-01-01',
+        exigenciaConteudoNacional: false,
+      };
 
       // Mock 2000 successful responses (MAX_ITEMS)
       for (let i = 1; i <= 2000; i++) {

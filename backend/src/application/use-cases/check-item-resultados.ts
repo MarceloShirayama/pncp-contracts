@@ -1,6 +1,8 @@
+import { Fornecedor } from '../../domain/entities/fornecedor';
 import { Item, type StatusCompra } from '../../domain/entities/item';
 import type { ContratoEncerrado } from '../../domain/repositories/contrato-repository';
 import type { ContratoRepository } from '../../domain/repositories/contrato-repository';
+import type { FornecedorRepository } from '../../domain/repositories/fornecedor-repository';
 import type { ItemRepository } from '../../domain/repositories/item-repository';
 import type { PncpApiClient } from '../../infrastructure/http/pncp-api-client';
 
@@ -16,6 +18,7 @@ export class CheckItemResultadosUseCase {
   constructor(
     private readonly contratoRepo: ContratoRepository,
     private readonly itemRepo: ItemRepository,
+    private readonly fornecedorRepo: FornecedorRepository,
     private readonly apiClient: PncpApiClient,
   ) {}
 
@@ -32,9 +35,7 @@ export class CheckItemResultadosUseCase {
     for (const c of encerrados) {
       try {
         const itens = await this.itemRepo.findByContrato(c.contratoId);
-        const itensSemResultado = itens.filter(
-          (i) => i.statusCompra === 'NAO_PARTICIPAMOS' && !i.niFornecedorHomologado,
-        );
+        const itensSemResultado = itens.filter((i) => i.statusCompra === 'NAO_PARTICIPAMOS' && !i.fornecedorId);
 
         for (const item of itensSemResultado) {
           totalItensVerificados++;
@@ -48,10 +49,17 @@ export class CheckItemResultadosUseCase {
 
             if (resultados.length > 0) {
               const r = resultados[0];
-              const cnpjVencedor = (r.niFornecedor || '').replace(/\D/g, '');
-              const ehMeuCnpj = meuCnpj.length > 0 && cnpjVencedor === meuCnpj;
+              const niLimpo = (r.niFornecedor || '').replace(/\D/g, '');
+              const ehMeuCnpj = meuCnpj.length > 0 && niLimpo === meuCnpj;
               const novoStatus: StatusCompra = ehMeuCnpj ? 'HOMOLOGADO' : 'NAO_GANHAMOS';
               const valorTotalHomologado = r.quantidadeHomologada * r.valorUnitarioHomologado;
+
+              let fornecedor = await this.fornecedorRepo.findByNi(niLimpo);
+              if (!fornecedor && niLimpo) {
+                fornecedor = await this.fornecedorRepo.save(
+                  new Fornecedor(0, niLimpo, r.nomeRazaoSocialFornecedor, new Date(), new Date()),
+                );
+              }
 
               const updated = new Item(
                 item.id,
@@ -70,11 +78,10 @@ export class CheckItemResultadosUseCase {
                 item.dataPagamento,
                 item.dataPrevisaoPagamento,
                 item.numeroNfVenda,
-                r.nomeRazaoSocialFornecedor,
-                r.niFornecedor,
-                r.valorUnitarioHomologado,
+                item.valorUnitarioHomologado,
                 valorTotalHomologado,
                 novoStatus,
+                fornecedor?.id ?? null,
               );
               await this.itemRepo.update(updated);
               totalItensAtualizados++;

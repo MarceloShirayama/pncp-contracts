@@ -30,10 +30,9 @@ export class Item {
     public readonly dataPagamento: string | null,
     public readonly dataPrevisaoPagamento: string | null,
     public readonly numeroNfVenda: string | null,
-    public readonly razaoSocialFornecedorHomologado: string | null,
-    public readonly niFornecedorHomologado: string | null,
     public readonly valorUnitarioHomologado: number,
     public readonly valorTotalHomologado: number,
     public readonly statusCompra: StatusCompra,
+    public readonly fornecedorId: number | null,
   ) {}
 }

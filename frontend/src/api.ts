@@ -39,6 +39,9 @@ export async function fetchContratacoes(
   }
 
   const reader = res.body?.getReader();
+  if (!reader) {
+    return res.json() as Promise<FetchContratacoesResult>;
+  }
   const decoder = new TextDecoder();
   let buffer = '';
   let eventType = '';

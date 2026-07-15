@@ -19,6 +19,13 @@ function formatDate(date: string | null): string {
   return new Date(date).toLocaleDateString('pt-BR');
 }
 
+function getFornecedorDisplay(item: Item): { nome: string; ni: string } | null {
+  if (item.fornecedor) {
+    return { nome: item.fornecedor.razaoSocial, ni: item.fornecedor.ni };
+  }
+  return null;
+}
+
 export default function ContractDetail({ contrato, onBack }: Props) {
   const [itens, setItens] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
@@ -207,128 +214,128 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {itensPagina.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-4 py-3 text-gray-700">{item.item}</td>
-                      <td
-                        className="px-4 py-3 max-w-sm truncate text-ellipsis overflow-hidden whitespace-nowrap text-gray-600"
-                        title={item.descricao}
-                      >
-                        {item.descricao}
-                      </td>
-                      <td className="px-4 py-3 text-gray-700">{item.quantidade}</td>
-                      <td className="px-4 py-3 text-gray-600">{item.unidadeMedida}</td>
-                      <td className="px-4 py-3 text-gray-700">{formatMoney(item.valorUnitarioEstimado)}</td>
-                      <td className="px-4 py-3 text-gray-700">{formatMoney(item.valorTotal)}</td>
-                      <td className="px-4 py-3 text-gray-700">
-                        {item.valorUnitarioHomologado ? formatMoney(item.valorUnitarioHomologado) : '-'}
-                      </td>
-                      <td className="px-4 py-3 text-gray-700">
-                        {item.valorTotalHomologado ? formatMoney(item.valorTotalHomologado) : '-'}
-                      </td>
-                      <td className="px-4 py-3">
-                        <select
-                          value={item.statusCompra}
-                          onChange={(e) => handleStatusChange(item.id, e.target.value)}
-                          className="text-xs border border-gray-300 rounded px-2 bg-white text-gray-700 cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none w-full h-full min-h-[32px] appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%23666%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[length:14px] bg-[right_4px_center] pr-6"
+                  {itensPagina.map((item) => {
+                    const fornecedor = getFornecedorDisplay(item);
+                    return (
+                      <tr key={item.id} className="hover:bg-gray-50 transition-colors">
+                        <td className="px-4 py-3 text-gray-700">{item.item}</td>
+                        <td
+                          className="px-4 py-3 max-w-sm truncate text-ellipsis overflow-hidden whitespace-nowrap text-gray-600"
+                          title={item.descricao}
                         >
-                          {STATUS_COMPRA_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td
-                        className="px-4 py-3 max-w-[200px] truncate text-gray-600"
-                        title={item.razaoSocialFornecedorHomologado ?? ''}
-                      >
-                        {item.razaoSocialFornecedorHomologado ?? '-'}
-                      </td>
-                      <td className="px-4 py-3">
-                        {editingId === item.id ? (
-                          <div className="flex flex-col gap-1 min-w-[160px]">
-                            <textarea
-                              className="border border-gray-300 rounded-lg px-2 py-1 text-xs resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                              rows={2}
-                              value={editValue}
-                              onChange={(e) => setEditValue(e.target.value)}
-                              placeholder="Adicionar observação..."
-                            />
-                            <div className="flex gap-1">
-                              <button
-                                type="button"
-                                onClick={() => handleSave(item.id)}
-                                className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 transition-colors"
-                              >
-                                Salvar
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setEditingId(null)}
-                                className="text-xs bg-gray-200 text-gray-600 px-3 py-1 rounded hover:bg-gray-300 transition-colors"
-                              >
-                                Cancelar
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="flex items-start gap-1">
-                            <span
-                              className="text-xs text-gray-600 flex-1 truncate min-w-0 leading-5"
-                              title={item.observacoes ?? ''}
-                            >
-                              {item.observacoes || '-'}
-                            </span>
-                            <div className="flex flex-col gap-0.5 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => startEditing(item)}
-                                className="text-blue-600 hover:text-blue-800 transition-colors p-0.5 leading-none"
-                                title="Editar observação"
-                              >
-                                <svg
-                                  className="w-4 h-4"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                  aria-hidden="true"
+                          {item.descricao}
+                        </td>
+                        <td className="px-4 py-3 text-gray-700">{item.quantidade}</td>
+                        <td className="px-4 py-3 text-gray-600">{item.unidadeMedida}</td>
+                        <td className="px-4 py-3 text-gray-700">{formatMoney(item.valorUnitarioEstimado)}</td>
+                        <td className="px-4 py-3 text-gray-700">{formatMoney(item.valorTotal)}</td>
+                        <td className="px-4 py-3 text-gray-700">
+                          {item.valorUnitarioHomologado ? formatMoney(item.valorUnitarioHomologado) : '-'}
+                        </td>
+                        <td className="px-4 py-3 text-gray-700">
+                          {item.valorTotalHomologado ? formatMoney(item.valorTotalHomologado) : '-'}
+                        </td>
+                        <td className="px-4 py-3">
+                          <select
+                            value={item.statusCompra}
+                            onChange={(e) => handleStatusChange(item.id, e.target.value)}
+                            className="text-xs border border-gray-300 rounded px-2 bg-white text-gray-700 cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none w-full h-full min-h-[32px] appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%23666%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[length:14px] bg-[right_4px_center] pr-6"
+                          >
+                            {STATUS_COMPRA_OPTIONS.map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="px-4 py-3 max-w-[200px] truncate text-gray-600" title={fornecedor?.nome ?? ''}>
+                          {fornecedor?.nome ?? '-'}
+                        </td>
+                        <td className="px-4 py-3">
+                          {editingId === item.id ? (
+                            <div className="flex flex-col gap-1 min-w-[160px]">
+                              <textarea
+                                className="border border-gray-300 rounded-lg px-2 py-1 text-xs resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                                rows={2}
+                                value={editValue}
+                                onChange={(e) => setEditValue(e.target.value)}
+                                placeholder="Adicionar observação..."
+                              />
+                              <div className="flex gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => handleSave(item.id)}
+                                  className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 transition-colors"
                                 >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18 3a2 2 0 012 2v0a2 2 0 01-2 2h0l-9 9-4 1 1-4 9-9a2 2 0 012-2z"
-                                  />
-                                </svg>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDelete(item.id)}
-                                className="text-red-500 hover:text-red-700 transition-colors p-0.5 leading-none"
-                                title="Deletar observação"
-                              >
-                                <svg
-                                  className="w-4 h-4"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                  aria-hidden="true"
+                                  Salvar
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingId(null)}
+                                  className="text-xs bg-gray-200 text-gray-600 px-3 py-1 rounded hover:bg-gray-300 transition-colors"
                                 >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                                  />
-                                </svg>
-                              </button>
+                                  Cancelar
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
+                          ) : (
+                            <div className="flex items-start gap-1">
+                              <span
+                                className="text-xs text-gray-600 flex-1 truncate min-w-0 leading-5"
+                                title={item.observacoes ?? ''}
+                              >
+                                {item.observacoes || '-'}
+                              </span>
+                              <div className="flex flex-col gap-0.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => startEditing(item)}
+                                  className="text-blue-600 hover:text-blue-800 transition-colors p-0.5 leading-none"
+                                  title="Editar observação"
+                                >
+                                  <svg
+                                    className="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18 3a2 2 0 012 2v0a2 2 0 01-2 2h0l-9 9-4 1 1-4 9-9a2 2 0 012-2z"
+                                    />
+                                  </svg>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(item.id)}
+                                  className="text-red-500 hover:text-red-700 transition-colors p-0.5 leading-none"
+                                  title="Deletar observação"
+                                >
+                                  <svg
+                                    className="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                    />
+                                  </svg>
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -336,136 +343,139 @@ export default function ContractDetail({ contrato, onBack }: Props) {
 
           {/* Mobile cards */}
           <div className="lg:hidden space-y-3">
-            {itensPagina.map((item) => (
-              <div key={item.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-                <div className="flex items-start justify-between mb-2">
-                  <span className="font-medium text-gray-800">Item {item.item}</span>
-                  <select
-                    value={item.statusCompra}
-                    onChange={(e) => handleStatusChange(item.id, e.target.value)}
-                    className="text-xs border border-gray-300 rounded px-2 bg-white text-gray-700 cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none w-full h-full min-h-[32px] appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%23666%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[length:14px] bg-[right_4px_center] pr-6"
-                  >
-                    {STATUS_COMPRA_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <p className="text-sm text-gray-600 mb-2 line-clamp-2" title={item.descricao}>
-                  {item.descricao}
-                </p>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-gray-500">
-                  <span>
-                    Qtd: <strong className="text-gray-700">{item.quantidade}</strong>
-                  </span>
-                  <span>
-                    Unid.: <strong className="text-gray-700">{item.unidadeMedida}</strong>
-                  </span>
-                  <span>
-                    Val. Unit. Est.:{' '}
-                    <strong className="text-gray-700">{formatMoney(item.valorUnitarioEstimado)}</strong>
-                  </span>
-                  <span>
-                    Val. Total: <strong className="text-gray-700">{formatMoney(item.valorTotal)}</strong>
-                  </span>
-                  <span>
-                    Val. Unit. Hom.:{' '}
-                    <strong className="text-gray-700">
-                      {item.valorUnitarioHomologado ? formatMoney(item.valorUnitarioHomologado) : '-'}
-                    </strong>
-                  </span>
-                  <span>
-                    Val. Total Hom.:{' '}
-                    <strong className="text-gray-700">
-                      {item.valorTotalHomologado ? formatMoney(item.valorTotalHomologado) : '-'}
-                    </strong>
-                  </span>
-                  <span className="col-span-2 truncate">
-                    Fornecedor: <strong className="text-gray-700">{item.razaoSocialFornecedorHomologado ?? '-'}</strong>
-                  </span>
-                </div>
-                <div className="mt-3 pt-3 border-t border-gray-100">
-                  {editingId === item.id ? (
-                    <div className="flex flex-col gap-1">
-                      <textarea
-                        className="border border-gray-300 rounded-lg px-2 py-1 text-xs resize-none focus:ring-2 focus:ring-blue-500 outline-none"
-                        rows={2}
-                        value={editValue}
-                        onChange={(e) => setEditValue(e.target.value)}
-                        placeholder="Adicionar observação..."
-                      />
-                      <div className="flex gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleSave(item.id)}
-                          className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 transition-colors"
-                        >
-                          Salvar
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEditingId(null)}
-                          className="text-xs bg-gray-200 text-gray-600 px-3 py-1 rounded hover:bg-gray-300 transition-colors"
-                        >
-                          Cancelar
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-gray-500">
-                        Observação: <strong className="text-gray-700">{item.observacoes || '-'}</strong>
-                      </span>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => startEditing(item)}
-                          className="text-blue-600 hover:text-blue-800 transition-colors p-1"
-                          title="Editar observação"
-                        >
-                          <svg
-                            className="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
+            {itensPagina.map((item) => {
+              const fornecedor = getFornecedorDisplay(item);
+              return (
+                <div key={item.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+                  <div className="flex items-start justify-between mb-2">
+                    <span className="font-medium text-gray-800">Item {item.item}</span>
+                    <select
+                      value={item.statusCompra}
+                      onChange={(e) => handleStatusChange(item.id, e.target.value)}
+                      className="text-xs border border-gray-300 rounded px-2 bg-white text-gray-700 cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none w-full h-full min-h-[32px] appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%23666%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[length:14px] bg-[right_4px_center] pr-6"
+                    >
+                      {STATUS_COMPRA_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-2 line-clamp-2" title={item.descricao}>
+                    {item.descricao}
+                  </p>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-gray-500">
+                    <span>
+                      Qtd: <strong className="text-gray-700">{item.quantidade}</strong>
+                    </span>
+                    <span>
+                      Unid.: <strong className="text-gray-700">{item.unidadeMedida}</strong>
+                    </span>
+                    <span>
+                      Val. Unit. Est.:{' '}
+                      <strong className="text-gray-700">{formatMoney(item.valorUnitarioEstimado)}</strong>
+                    </span>
+                    <span>
+                      Val. Total: <strong className="text-gray-700">{formatMoney(item.valorTotal)}</strong>
+                    </span>
+                    <span>
+                      Val. Unit. Hom.:{' '}
+                      <strong className="text-gray-700">
+                        {item.valorUnitarioHomologado ? formatMoney(item.valorUnitarioHomologado) : '-'}
+                      </strong>
+                    </span>
+                    <span>
+                      Val. Total Hom.:{' '}
+                      <strong className="text-gray-700">
+                        {item.valorTotalHomologado ? formatMoney(item.valorTotalHomologado) : '-'}
+                      </strong>
+                    </span>
+                    <span className="col-span-2 truncate">
+                      Fornecedor: <strong className="text-gray-700">{fornecedor?.nome ?? '-'}</strong>
+                    </span>
+                  </div>
+                  <div className="mt-3 pt-3 border-t border-gray-100">
+                    {editingId === item.id ? (
+                      <div className="flex flex-col gap-1">
+                        <textarea
+                          className="border border-gray-300 rounded-lg px-2 py-1 text-xs resize-none focus:ring-2 focus:ring-blue-500 outline-none"
+                          rows={2}
+                          value={editValue}
+                          onChange={(e) => setEditValue(e.target.value)}
+                          placeholder="Adicionar observação..."
+                        />
+                        <div className="flex gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleSave(item.id)}
+                            className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 transition-colors"
                           >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18 3a2 2 0 012 2v0a2 2 0 01-2 2h0l-9 9-4 1 1-4 9-9a2 2 0 012-2z"
-                            />
-                          </svg>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(item.id)}
-                          className="text-red-500 hover:text-red-700 transition-colors p-1"
-                          title="Deletar observação"
-                        >
-                          <svg
-                            className="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
+                            Salvar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingId(null)}
+                            className="text-xs bg-gray-200 text-gray-600 px-3 py-1 rounded hover:bg-gray-300 transition-colors"
                           >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                            />
-                          </svg>
-                        </button>
+                            Cancelar
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    ) : (
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-500">
+                          Observação: <strong className="text-gray-700">{item.observacoes || '-'}</strong>
+                        </span>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => startEditing(item)}
+                            className="text-blue-600 hover:text-blue-800 transition-colors p-1"
+                            title="Editar observação"
+                          >
+                            <svg
+                              className="w-5 h-5"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                              aria-hidden="true"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18 3a2 2 0 012 2v0a2 2 0 01-2 2h0l-9 9-4 1 1-4 9-9a2 2 0 012-2z"
+                              />
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item.id)}
+                            className="text-red-500 hover:text-red-700 transition-colors p-1"
+                            title="Deletar observação"
+                          >
+                            <svg
+                              className="w-5 h-5"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                              aria-hidden="true"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {itens.length > ITENS_POR_PAGINA && (

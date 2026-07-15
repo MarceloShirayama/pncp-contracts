@@ -63,6 +63,14 @@ export interface ListContratosResult {
   limite: number;
 }
 
+export interface Fornecedor {
+  id: number;
+  ni: string;
+  razaoSocial: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Item {
   id: number;
   contratoId: number;
@@ -80,11 +88,11 @@ export interface Item {
   dataPagamento: string | null;
   dataPrevisaoPagamento: string | null;
   numeroNfVenda: string | null;
-  razaoSocialFornecedorHomologado: string | null;
-  niFornecedorHomologado: string | null;
   valorUnitarioHomologado: number;
   valorTotalHomologado: number;
   statusCompra: string;
+  fornecedorId: number | null;
+  fornecedor?: Fornecedor | null;
 }
 
 export interface ContratoDetail {
@@ -96,6 +104,7 @@ export interface CheckResultadosResult {
   totalContratosVerificados: number;
   totalItensVerificados: number;
   totalItensAtualizados: number;
+  totalItensMeuCnpj: number;
   erros: string[];
 }
 

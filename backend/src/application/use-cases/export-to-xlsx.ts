@@ -1,4 +1,5 @@
 import type { ContratoFilters, ContratoRepository } from '../../domain/repositories/contrato-repository';
+import type { FornecedorRepository } from '../../domain/repositories/fornecedor-repository';
 import type { ItemRepository } from '../../domain/repositories/item-repository';
 import type { OrgaoRepository } from '../../domain/repositories/orgao-repository';
 import type { UnidadeOrgaoRepository } from '../../domain/repositories/unidade-orgao-repository';
@@ -17,6 +18,7 @@ export class ExportToXlsxUseCase {
   constructor(
     private readonly contratoRepo: ContratoRepository,
     private readonly itemRepo: ItemRepository,
+    private readonly fornecedorRepo: FornecedorRepository,
     private readonly orgaoRepo: OrgaoRepository,
     private readonly unidadeRepo: UnidadeOrgaoRepository,
     private readonly exporter: ExcelExporter,
@@ -45,6 +47,7 @@ export class ExportToXlsxUseCase {
       const itens = await this.itemRepo.findByContrato(c.id);
 
       for (const i of itens) {
+        const fornecedor = i.fornecedorId ? await this.fornecedorRepo.findById(i.fornecedorId) : null;
         rows.push({
           orgao: orgao?.razaoSocial ?? '',
           unidade: unidade?.nomeUnidade ?? '',
@@ -60,8 +63,8 @@ export class ExportToXlsxUseCase {
           valorUnitarioEstimado: i.valorUnitarioEstimado,
           valorTotal: i.valorTotal,
           valorUnitarioHomologado: i.valorUnitarioHomologado,
-          cnpjFornecedor: i.niFornecedorHomologado ?? '',
-          razaoSocialFornecedor: i.razaoSocialFornecedorHomologado ?? '',
+          cnpjFornecedor: fornecedor?.ni ?? '',
+          razaoSocialFornecedor: fornecedor?.razaoSocial ?? '',
           observacao: i.observacoes ?? '',
         });
       }

@@ -163,11 +163,10 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       existing.dataPagamento,
       existing.dataPrevisaoPagamento,
       existing.numeroNfVenda,
-      existing.razaoSocialFornecedorHomologado,
-      existing.niFornecedorHomologado,
       existing.valorUnitarioHomologado,
       existing.valorTotalHomologado,
       body.statusCompra !== undefined ? (body.statusCompra as StatusCompra) : existing.statusCompra,
+      existing.fornecedorId,
     );
     const saved = await itemRepo.save(updated);
     return saved;

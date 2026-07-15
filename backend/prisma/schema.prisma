@@ -62,10 +62,21 @@ model Contrato {
   @@map("contratos")
 }
 
+model Fornecedor {
+  id          Int     @id @default(autoincrement())
+  ni          String  @unique
+  razaoSocial String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  itens       Item[]
+  @@map("fornecedores")
+}
+
 model Item {
-  id                              Int      @id @default(autoincrement())
+  id                              Int         @id @default(autoincrement())
   contratoId                      Int
-  contrato                        Contrato @relation(fields: [contratoId], references: [id])
+  contrato                        Contrato    @relation(fields: [contratoId], references: [id])
   item                            Int
   descricao                       String
   quantidade                      Float
@@ -80,13 +91,13 @@ model Item {
   dataPagamento                   String?
   dataPrevisaoPagamento           String?
   numeroNfVenda                   String?
-  razaoSocialFornecedorHomologado String?
-  niFornecedorHomologado          String?
-  valorUnitarioHomologado         Float   @default(0)
-  valorTotalHomologado            Float   @default(0)
-  statusCompra                    String  @default("NAO_PARTICIPAMOS")
-  createdAt                       DateTime @default(now())
-  updatedAt                       DateTime @updatedAt
+  valorUnitarioHomologado         Float       @default(0)
+  valorTotalHomologado            Float       @default(0)
+  statusCompra                    String      @default("NAO_PARTICIPAMOS")
+  fornecedorId                    Int?
+  fornecedor                      Fornecedor? @relation(fields: [fornecedorId], references: [id])
+  createdAt                       DateTime    @default(now())
+  updatedAt                       DateTime    @updatedAt
 
   @@unique([contratoId, item])
   @@map("itens")

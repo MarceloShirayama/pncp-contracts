@@ -40,10 +40,10 @@ describe('ExportSection', () => {
   });
 
   it('exibe loading durante export e erro quando falha', async () => {
-    let deferredResolve!: (value: HttpResponse) => void;
+    let deferredResolve!: (value: HttpResponse<null>) => void;
     server.use(
       http.get('/api/contratacoes/export', () => {
-        return new Promise<HttpResponse>((resolve) => {
+        return new Promise<HttpResponse<null>>((resolve) => {
           deferredResolve = resolve;
         });
       }),

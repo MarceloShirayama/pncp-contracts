@@ -37,11 +37,10 @@ export class PrismaItemRepository implements ItemRepository {
         dataPagamento: item.dataPagamento,
         dataPrevisaoPagamento: item.dataPrevisaoPagamento,
         numeroNfVenda: item.numeroNfVenda,
-        razaoSocialFornecedorHomologado: item.razaoSocialFornecedorHomologado,
-        niFornecedorHomologado: item.niFornecedorHomologado,
         valorUnitarioHomologado: item.valorUnitarioHomologado,
         valorTotalHomologado: item.valorTotalHomologado,
         statusCompra: item.statusCompra,
+        fornecedorId: item.fornecedorId,
       },
       update: {
         descricao: item.descricao,
@@ -57,11 +56,10 @@ export class PrismaItemRepository implements ItemRepository {
         dataPagamento: item.dataPagamento,
         dataPrevisaoPagamento: item.dataPrevisaoPagamento,
         numeroNfVenda: item.numeroNfVenda,
-        razaoSocialFornecedorHomologado: item.razaoSocialFornecedorHomologado,
-        niFornecedorHomologado: item.niFornecedorHomologado,
         valorUnitarioHomologado: item.valorUnitarioHomologado,
         valorTotalHomologado: item.valorTotalHomologado,
         statusCompra: item.statusCompra,
+        fornecedorId: item.fornecedorId,
       },
     });
     return this.toDomain(record);
@@ -88,11 +86,10 @@ export class PrismaItemRepository implements ItemRepository {
     dataPagamento: string | null;
     dataPrevisaoPagamento: string | null;
     numeroNfVenda: string | null;
-    razaoSocialFornecedorHomologado: string | null;
-    niFornecedorHomologado: string | null;
     valorUnitarioHomologado: number;
     valorTotalHomologado: number;
     statusCompra: string;
+    fornecedorId: number | null;
   }): Item {
     return new Item(
       record.id,
@@ -111,11 +108,10 @@ export class PrismaItemRepository implements ItemRepository {
       record.dataPagamento,
       record.dataPrevisaoPagamento,
       record.numeroNfVenda,
-      record.razaoSocialFornecedorHomologado,
-      record.niFornecedorHomologado,
       record.valorUnitarioHomologado,
       record.valorTotalHomologado,
       record.statusCompra as StatusCompra,
+      record.fornecedorId,
     );
   }
 }
