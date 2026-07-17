@@ -1,0 +1,118 @@
+import { List, X, Archive, Clipboard, FileArrowDown, MagnifyingGlass } from '@phosphor-icons/react';
+
+type Tab = 'importar' | 'contratos' | 'verificar' | 'exportar';
+
+interface Props {
+  activeTab: Tab;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
+  onTabChange: (tab: Tab) => void;
+  mobileOpen: boolean;
+  onMobileClose: () => void;
+}
+
+const NAV_ITEMS: { key: Tab; label: string; icon: typeof List }[] = [
+  { key: 'importar', label: 'Importar', icon: Archive },
+  { key: 'contratos', label: 'Contratos', icon: Clipboard },
+  { key: 'verificar', label: 'Resultados', icon: MagnifyingGlass },
+  { key: 'exportar', label: 'Exportar', icon: FileArrowDown },
+];
+
+export default function Sidebar({ activeTab, collapsed, onToggleCollapse, onTabChange, mobileOpen, onMobileClose }: Props) {
+  const sidebarContent = (
+    <div className={`flex flex-col h-full ${collapsed ? 'w-14' : 'w-56'} transition-all duration-200`}>
+      <div className={`flex items-center h-12 border-b border-border px-3 ${collapsed ? 'justify-center' : 'justify-between'}`}>
+        {!collapsed && (
+          <span className="text-sm font-bold text-text-primary tracking-tight">primo</span>
+        )}
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-muted transition-colors"
+          aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'}
+        >
+          <List size={18} />
+        </button>
+      </div>
+
+      <nav className="flex-1 py-2 space-y-0.5 px-2">
+        {NAV_ITEMS.map((item) => {
+          const isActive = activeTab === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => {
+                onTabChange(item.key);
+                onMobileClose();
+              }}
+              title={collapsed ? item.label : undefined}
+              className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-sidebar-active-bg text-sidebar-active border-l-[3px] border-sidebar-active rounded-l-none'
+                  : 'text-text-muted hover:text-text-primary hover:bg-surface-muted border-l-[3px] border-transparent rounded-l-none'
+              } ${collapsed ? 'justify-center px-0 border-l-0 rounded-lg' : ''}`}
+            >
+              <item.icon size={20} weight={isActive ? 'fill' : 'regular'} />
+              {!collapsed && <span>{item.label}</span>}
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop sidebar */}
+      <aside className="hidden md:flex flex-col bg-surface border-r border-border h-screen sticky top-0 shrink-0">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile overlay */}
+      {mobileOpen && (
+        <div className="md:hidden fixed inset-0 z-50">
+          <div className="absolute inset-0 bg-black/40" onClick={onMobileClose} />
+          <aside className="relative bg-surface h-full w-64 shadow-xl">
+            <div className="flex items-center justify-end h-12 px-3 border-b border-border">
+              <button
+                type="button"
+                onClick={onMobileClose}
+                className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-muted transition-colors"
+                aria-label="Fechar menu"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="px-2 py-2">
+              <span className="block px-3 py-2 text-sm font-bold text-text-primary tracking-tight">primo</span>
+            </div>
+            <nav className="space-y-0.5 px-2">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeTab === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => {
+                      onTabChange(item.key);
+                      onMobileClose();
+                    }}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-sidebar-active-bg text-sidebar-active'
+                        : 'text-text-muted hover:text-text-primary hover:bg-surface-muted'
+                    }`}
+                  >
+                    <item.icon size={20} weight={isActive ? 'fill' : 'regular'} />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+        </div>
+      )}
+    </>
+  );
+}

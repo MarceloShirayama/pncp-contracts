@@ -260,12 +260,13 @@ model Item {
 - `@custom-variant dark` para dark mode via classe CSS (`.dark` no `<html>`)
 - Testes: 8/8 passando, nenhuma quebra
 
-#### Fase 2 ⏳ — Sidebar Colapsável + TopBar + Layout
-- Instalar `@phosphor-icons/react`
-- `Sidebar.tsx` — colapsável (expandido `w-56`, icones-only `w-14`), item ativo azul-petróleo
-- `TopBar.tsx` — fina (`h-12`), logo "primo" à esquerda, actions à direita
-- `App.tsx` — reestruturar layout para [Sidebar][TopBar + Main]
-- Mobile: sidebar vira hamburger overlay
+#### Fase 2 ✅ — Sidebar Colapsável + TopBar + Layout (2026-07-17)
+- Instalado `@phosphor-icons/react`
+- `Sidebar.tsx` — colapsável (expandido `w-56`, icones-only `w-14`), item ativo azul-petróleo com border-left, tooltip no hover quando colapsado
+- `TopBar.tsx` — fina (`h-12`), logo "primo" à esquerda, toggle tema + notificações + avatar perfil à direita
+- `App.tsx` — reestruturado para layout [Sidebar][TopBar + Main] com `flex min-h-screen`
+- Mobile: sidebar vira overlay com backdrop escuro + botão fechar
+- TS clean, 8/8 testes passando
 
 #### Fase 3 ⏳ — ContractsList: Sticky Filters + Tabela Redesenhada
 - Sticky filter bar horizontal (busca + tags: Ano, Modalidade, CNPJ, datas)
