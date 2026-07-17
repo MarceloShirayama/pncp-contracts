@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CaretDoubleLeft, CaretDoubleRight } from '@phosphor-icons/react';
 import { listContratos } from '../api';
 import type { Contrato, ListContratosParams } from '../types';
 
@@ -341,6 +342,15 @@ export default function ContractsList({ onSelect }: Props) {
                 <button
                   type="button"
                   disabled={pagina <= 1}
+                  onClick={() => fetchData(1, filters, limite)}
+                  className="px-2 py-1 border border-border rounded-md hover:bg-surface hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  title="Primeira página"
+                >
+                  <CaretDoubleLeft size={14} />
+                </button>
+                <button
+                  type="button"
+                  disabled={pagina <= 1}
                   onClick={() => fetchData(pagina - 1, filters, limite)}
                   className="px-2 py-1 border border-border rounded-md hover:bg-surface hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
@@ -353,6 +363,15 @@ export default function ContractsList({ onSelect }: Props) {
                   className="px-2 py-1 border border-border rounded-md hover:bg-surface hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   Próximo
+                </button>
+                <button
+                  type="button"
+                  disabled={pagina >= totalPaginas}
+                  onClick={() => fetchData(totalPaginas, filters, limite)}
+                  className="px-2 py-1 border border-border rounded-md hover:bg-surface hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  title="Última página"
+                >
+                  <CaretDoubleRight size={14} />
                 </button>
               </div>
             </div>
