@@ -292,12 +292,14 @@ model Item {
 - Testes atualizados: badge SRP + label sem dois pontos
 - TS clean, 8/8 testes passando
 
-#### Fase 5 ⏳ — Polimento + Demais Seções
-- ImportSection, ExportSection, CheckResultadosSection redesenhadas
-- Botões padronizados, inputs estilizados
-- Micro-interações (hover, active scale)
-- Responsivo auditado
-- Lighthouse check
+#### Fase 5 ✅ — Polimento + Demais Seções (2026-07-17)
+- ImportSection: formulário com inputs/selects/botões usando tokens semânticos, progress bar e status estilizados
+- ExportSection: filtros e botão exportar padronizados com tema
+- CheckResultadosSection: botão verificar e resultados com cores semânticas
+- Todos os componentes: bg-surface, border-border, text-text-primary/muted/secondary, focus:ring-accent
+- Botões: bg-accent padrão, hover:bg-accent-hover
+- Status banners: bg-success-bg/danger-bg/info-bg com bordas semânticas
+- TS clean, 8/8 testes passando
 
 #### Regras
 - Testes existentes (8 frontend) preservados em cada fase

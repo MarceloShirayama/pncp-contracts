@@ -25,23 +25,23 @@ export default function ExportSection() {
 
   return (
     <div className="max-w-2xl">
-      <h2 className="text-lg font-semibold text-gray-800 mb-4">Exportar para XLSX</h2>
+      <h2 className="text-base font-semibold text-text-primary mb-4">Exportar para XLSX</h2>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
-        <p className="text-sm text-gray-500 mb-4">
+      <div className="bg-surface border border-border rounded-lg p-4 sm:p-5">
+        <p className="text-sm text-text-muted mb-4">
           Baixa os contratos como planilha Excel. Use os filtros para refinar a exportação.
         </p>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           <div>
-            <label htmlFor="export-modalidade" className="block text-xs font-medium text-gray-500 mb-1">
+            <label htmlFor="export-modalidade" className="block text-xs font-medium text-text-secondary mb-1">
               Modalidade
             </label>
             <select
               id="export-modalidade"
               value={filters.modalidade ?? ''}
               onChange={(e) => setFilter('modalidade', e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none"
             >
               <option value="">Todas</option>
               <option value="Pregão">Pregão</option>
@@ -49,7 +49,7 @@ export default function ExportSection() {
             </select>
           </div>
           <div>
-            <label htmlFor="export-encerramento-inicio" className="block text-xs font-medium text-gray-500 mb-1">
+            <label htmlFor="export-encerramento-inicio" className="block text-xs font-medium text-text-secondary mb-1">
               Encerramento Início
             </label>
             <input
@@ -57,11 +57,11 @@ export default function ExportSection() {
               type="date"
               value={filters.dataEncerramentoInicio ?? ''}
               onChange={(e) => setFilter('dataEncerramentoInicio', e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none [color-scheme:light] dark:[color-scheme:dark]"
             />
           </div>
           <div>
-            <label htmlFor="export-encerramento-fim" className="block text-xs font-medium text-gray-500 mb-1">
+            <label htmlFor="export-encerramento-fim" className="block text-xs font-medium text-text-secondary mb-1">
               Encerramento Fim
             </label>
             <input
@@ -69,11 +69,11 @@ export default function ExportSection() {
               type="date"
               value={filters.dataEncerramentoFim ?? ''}
               onChange={(e) => setFilter('dataEncerramentoFim', e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none [color-scheme:light] dark:[color-scheme:dark]"
             />
           </div>
           <div>
-            <label htmlFor="export-publicacao-inicio" className="block text-xs font-medium text-gray-500 mb-1">
+            <label htmlFor="export-publicacao-inicio" className="block text-xs font-medium text-text-secondary mb-1">
               Publicação Início
             </label>
             <input
@@ -81,11 +81,11 @@ export default function ExportSection() {
               type="date"
               value={filters.dataPublicacaoInicio ?? ''}
               onChange={(e) => setFilter('dataPublicacaoInicio', e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none [color-scheme:light] dark:[color-scheme:dark]"
             />
           </div>
           <div>
-            <label htmlFor="export-publicacao-fim" className="block text-xs font-medium text-gray-500 mb-1">
+            <label htmlFor="export-publicacao-fim" className="block text-xs font-medium text-text-secondary mb-1">
               Publicação Fim
             </label>
             <input
@@ -93,7 +93,7 @@ export default function ExportSection() {
               type="date"
               value={filters.dataPublicacaoFim ?? ''}
               onChange={(e) => setFilter('dataPublicacaoFim', e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none [color-scheme:light] dark:[color-scheme:dark]"
             />
           </div>
           <div className="flex items-end">
@@ -101,7 +101,7 @@ export default function ExportSection() {
               type="button"
               onClick={handleExport}
               disabled={loading}
-              className="w-full bg-green-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full bg-accent text-white px-4 py-1.5 rounded-md text-xs font-medium hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {loading ? 'Exportando...' : 'Exportar XLSX'}
             </button>
@@ -110,7 +110,7 @@ export default function ExportSection() {
       </div>
 
       {loading && (
-        <div className="mt-4 flex items-center gap-2 text-sm text-gray-500">
+        <div className="mt-4 flex items-center gap-2 text-sm text-text-muted">
           <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -120,7 +120,7 @@ export default function ExportSection() {
       )}
 
       {error && (
-        <div className="mt-4 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">{error}</div>
+        <div className="mt-4 bg-danger-bg border border-danger/20 text-danger rounded-lg px-4 py-2.5 text-sm">{error}</div>
       )}
     </div>
   );

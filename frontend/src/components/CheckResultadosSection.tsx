@@ -23,10 +23,10 @@ export default function CheckResultadosSection() {
 
   return (
     <div className="max-w-2xl">
-      <h2 className="text-lg font-semibold text-gray-800 mb-4">Verificar Resultados</h2>
+      <h2 className="text-base font-semibold text-text-primary mb-4">Verificar Resultados</h2>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
-        <p className="text-sm text-gray-500 mb-4">
+      <div className="bg-surface border border-border rounded-lg p-4 sm:p-5">
+        <p className="text-sm text-text-muted mb-4">
           Verifica atualizações de resultados para contratos com proposta encerrada.
         </p>
 
@@ -34,7 +34,7 @@ export default function CheckResultadosSection() {
           type="button"
           onClick={handleCheck}
           disabled={loading}
-          className="bg-amber-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-2"
+          className="bg-accent text-white px-5 py-2 rounded-md text-sm font-medium hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-2"
         >
           {loading ? (
             <>
@@ -51,7 +51,7 @@ export default function CheckResultadosSection() {
       </div>
 
       {loading && (
-        <div className="mt-4 flex items-center gap-2 text-sm text-gray-500">
+        <div className="mt-4 flex items-center gap-2 text-sm text-text-muted">
           <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -61,26 +61,20 @@ export default function CheckResultadosSection() {
       )}
 
       {error && (
-        <div className="mt-4 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">{error}</div>
+        <div className="mt-4 bg-danger-bg border border-danger/20 text-danger rounded-lg px-4 py-2.5 text-sm">{error}</div>
       )}
 
       {result && (
-        <div className="mt-4 bg-green-50 border border-green-200 text-green-800 rounded-xl px-4 py-3 text-sm space-y-1">
-          <p>
-            Contratos verificados: <strong>{result.totalContratosVerificados}</strong>
-          </p>
-          <p>
-            Itens verificados: <strong>{result.totalItensVerificados}</strong>
-          </p>
-          <p>
-            Itens atualizados: <strong>{result.totalItensAtualizados}</strong>
-          </p>
+        <div className="mt-4 bg-success-bg border border-success/20 text-success rounded-lg px-4 py-3 text-sm space-y-1">
+          <p>Contratos verificados: <strong>{result.totalContratosVerificados}</strong></p>
+          <p>Itens verificados: <strong>{result.totalItensVerificados}</strong></p>
+          <p>Itens atualizados: <strong>{result.totalItensAtualizados}</strong></p>
           {result.erros.length > 0 && (
-            <div className="mt-2 pt-2 border-t border-green-200">
+            <div className="mt-2 pt-2 border-t border-success/20">
               <p className="font-medium">Erros:</p>
               <ul className="list-disc list-inside">
                 {result.erros.map((e) => (
-                  <li key={e}>{e}</li>
+                  <li key={e} className="text-text-secondary">{e}</li>
                 ))}
               </ul>
             </div>
