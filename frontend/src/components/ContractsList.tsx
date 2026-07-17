@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { listContratos } from '../api';
 import type { Contrato, ListContratosParams } from '../types';
 
@@ -16,28 +16,46 @@ const SORTABLE_COLUMNS: { key: SortField; label: string }[] = [
   { key: 'dataEncerramentoProposta', label: 'Encerramento' },
 ];
 
+const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
+
 function formatDate(date: string | null): string {
   if (!date) return '-';
   return new Date(date).toLocaleDateString('pt-BR');
+}
+
+function SkeletonRow() {
+  return (
+    <tr className="animate-pulse">
+      <td className="px-4 py-2"><div className="w-4 h-4 bg-border rounded" /></td>
+      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-16" /></td>
+      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-40" /></td>
+      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-10" /></td>
+      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-20" /></td>
+      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-24" /></td>
+      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-24" /></td>
+      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-32" /></td>
+    </tr>
+  );
 }
 
 export default function ContractsList({ onSelect }: Props) {
   const [data, setData] = useState<Contrato[]>([]);
   const [total, setTotal] = useState(0);
   const [pagina, setPagina] = useState(1);
-  const [limite] = useState(10);
+  const [limite, setLimite] = useState(10);
   const [filters, setFilters] = useState<ListContratosParams>({});
   const [sortField, setSortField] = useState<SortField>('dataPublicacaoPncp');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const mountedRef = useRef(true);
 
-  const fetchData = async (p: number, f: ListContratosParams) => {
+  const fetchData = useCallback(async (p: number, f: ListContratosParams, l: number) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await listContratos({ ...f, pagina: String(p), limite: String(limite) });
+      const res = await listContratos({ ...f, pagina: String(p), limite: String(l) });
       if (mountedRef.current) {
         setData(res.data);
         setTotal(res.total);
@@ -50,15 +68,12 @@ export default function ContractsList({ onSelect }: Props) {
     } finally {
       if (mountedRef.current) setLoading(false);
     }
-  };
+  }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only fetch
   useEffect(() => {
     mountedRef.current = true;
-    fetchData(1, filters);
-    return () => {
-      mountedRef.current = false;
-    };
+    fetchData(1, filters, limite);
+    return () => { mountedRef.current = false; };
   }, []);
 
   const handleSort = (field: SortField) => {
@@ -69,7 +84,7 @@ export default function ContractsList({ onSelect }: Props) {
       f.sortBy = undefined;
       f.sortOrder = undefined;
       setFilters(f);
-      fetchData(1, f);
+      fetchData(1, f, limite);
       return;
     }
     const newOrder: SortOrder = sortField === field && sortOrder === 'desc' ? 'asc' : 'desc';
@@ -77,12 +92,12 @@ export default function ContractsList({ onSelect }: Props) {
     setSortOrder(newOrder);
     const f = { ...filters, sortBy: field, sortOrder: newOrder };
     setFilters(f);
-    fetchData(1, f);
+    fetchData(1, f, limite);
   };
 
   const handleFilter = () => {
     setPagina(1);
-    fetchData(1, filters);
+    fetchData(1, filters, limite);
   };
 
   const handleClearFilters = () => {
@@ -91,262 +106,296 @@ export default function ContractsList({ onSelect }: Props) {
     setSortField('dataPublicacaoPncp');
     setSortOrder('desc');
     setPagina(1);
-    fetchData(1, cleared);
+    fetchData(1, cleared, limite);
+  };
+
+  const handlePageSizeChange = (size: number) => {
+    setLimite(size);
+    setPagina(1);
+    fetchData(1, filters, size);
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedIds(new Set(data.map((c) => c.id)));
+    } else {
+      setSelectedIds(new Set());
+    }
+  };
+
+  const handleSelectOne = (id: number, checked: boolean) => {
+    const next = new Set(selectedIds);
+    if (checked) next.add(id);
+    else next.delete(id);
+    setSelectedIds(next);
   };
 
   const totalPaginas = Math.max(1, Math.ceil(total / limite));
 
   const sortIndicator = (field: SortField) => {
-    if (sortField !== field) return ' \u2195';
+    if (sortField !== field) return '';
     return sortOrder === 'asc' ? ' \u2191' : ' \u2193';
   };
 
-  return (
-    <div>
-      <h2 className="text-lg font-semibold text-gray-800 mb-4">Contratos</h2>
+  const allSelected = data.length > 0 && selectedIds.size === data.length;
+  const startRecord = total === 0 ? 0 : (pagina - 1) * limite + 1;
+  const endRecord = Math.min(pagina * limite, total);
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div>
-            <label htmlFor="filter-ano" className="block text-xs font-medium text-gray-500 mb-1">
-              Ano
-            </label>
-            <input
-              id="filter-ano"
-              type="text"
-              value={filters.ano ?? ''}
-              onChange={(e) => setFilters((p) => ({ ...p, ano: e.target.value }))}
-              className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-            />
-          </div>
-          <div>
-            <label htmlFor="filter-modalidade" className="block text-xs font-medium text-gray-500 mb-1">
-              Modalidade
-            </label>
-            <input
-              id="filter-modalidade"
-              type="text"
-              value={filters.modalidade ?? ''}
-              onChange={(e) => setFilters((p) => ({ ...p, modalidade: e.target.value }))}
-              className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-            />
-          </div>
-          <div>
-            <label htmlFor="filter-cnpj" className="block text-xs font-medium text-gray-500 mb-1">
-              CNPJ Órgão
-            </label>
-            <input
-              id="filter-cnpj"
-              type="text"
-              value={filters.orgaoCnpj ?? ''}
-              onChange={(e) => setFilters((p) => ({ ...p, orgaoCnpj: e.target.value }))}
-              className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-            />
-          </div>
-          <div>
-            <label htmlFor="filter-encerramento-inicio" className="block text-xs font-medium text-gray-500 mb-1">
-              Encerramento Início
-            </label>
-            <input
-              id="filter-encerramento-inicio"
-              type="date"
-              value={filters.dataEncerramentoInicio ?? ''}
-              onChange={(e) => setFilters((p) => ({ ...p, dataEncerramentoInicio: e.target.value }))}
-              className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-            />
-          </div>
-          <div>
-            <label htmlFor="filter-encerramento-fim" className="block text-xs font-medium text-gray-500 mb-1">
-              Encerramento Fim
-            </label>
-            <input
-              id="filter-encerramento-fim"
-              type="date"
-              value={filters.dataEncerramentoFim ?? ''}
-              onChange={(e) => setFilters((p) => ({ ...p, dataEncerramentoFim: e.target.value }))}
-              className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-            />
-          </div>
-          <div className="flex items-end gap-2">
-            <button
-              type="button"
-              onClick={handleFilter}
-              className="bg-gray-700 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-gray-800 transition-colors"
-            >
-              Filtrar
-            </button>
-            <button
-              type="button"
-              onClick={handleClearFilters}
-              className="bg-gray-200 text-gray-600 px-4 py-1.5 rounded-lg text-sm hover:bg-gray-300 transition-colors"
-            >
-              Limpar
-            </button>
+  return (
+    <div className="flex flex-col h-full">
+      {/* Sticky filter bar */}
+      <div className="sticky top-0 z-10 bg-surface-muted pb-4">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-semibold text-text-primary">Contratos</h2>
+        </div>
+
+        <div className="bg-surface border border-border rounded-lg p-3">
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="flex-1 min-w-[160px]">
+              <input
+                type="text"
+                placeholder="Buscar por órgão, Nº compra..."
+                value={filters.modalidade ?? ''}
+                onChange={(e) => setFilters((p) => ({ ...p, modalidade: e.target.value }))}
+                onKeyDown={(e) => e.key === 'Enter' && handleFilter()}
+                className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:ring-1 focus:ring-accent focus:border-accent outline-none"
+              />
+            </div>
+            <div className="w-20">
+              <input
+                type="text"
+                placeholder="Ano"
+                value={filters.ano ?? ''}
+                onChange={(e) => setFilters((p) => ({ ...p, ano: e.target.value }))}
+                className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:ring-1 focus:ring-accent focus:border-accent outline-none"
+              />
+            </div>
+            <div className="w-36">
+              <input
+                type="text"
+                placeholder="CNPJ Órgão"
+                value={filters.orgaoCnpj ?? ''}
+                onChange={(e) => setFilters((p) => ({ ...p, orgaoCnpj: e.target.value }))}
+                className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:ring-1 focus:ring-accent focus:border-accent outline-none"
+              />
+            </div>
+            <div className="w-36">
+              <input
+                type="date"
+                value={filters.dataEncerramentoInicio ?? ''}
+                onChange={(e) => setFilters((p) => ({ ...p, dataEncerramentoInicio: e.target.value }))}
+                className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none [color-scheme:light] dark:[color-scheme:dark]"
+              />
+            </div>
+            <div className="w-36">
+              <input
+                type="date"
+                value={filters.dataEncerramentoFim ?? ''}
+                onChange={(e) => setFilters((p) => ({ ...p, dataEncerramentoFim: e.target.value }))}
+                className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none [color-scheme:light] dark:[color-scheme:dark]"
+              />
+            </div>
+            <div className="flex gap-1">
+              <button
+                type="button"
+                onClick={handleFilter}
+                className="bg-accent text-white px-3 py-1.5 rounded-md text-xs font-medium hover:bg-accent-hover transition-colors"
+              >
+                Filtrar
+              </button>
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="border border-border text-text-muted px-3 py-1.5 rounded-md text-xs hover:bg-surface-muted hover:text-text-primary transition-colors"
+              >
+                Limpar
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      {loading && (
-        <div className="flex items-center justify-center py-12">
-          <svg className="animate-spin h-6 w-6 text-blue-600" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
-          <span className="ml-2 text-sm text-gray-500">Carregando...</span>
-        </div>
-      )}
-
+      {/* Error state */}
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm mb-4">{error}</div>
-      )}
-
-      {!loading && !error && data.length === 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center text-sm text-gray-400">
-          Nenhum contrato encontrado.
+        <div className="bg-danger-bg border border-danger/20 text-danger rounded-lg px-4 py-2.5 text-xs mb-4">
+          {error}
         </div>
       )}
 
-      {data.length > 0 && (
-        <>
-          {/* Desktop table */}
-          <div className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-gray-50 border-b border-gray-200">
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
-                      Nº Compra
-                    </th>
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
-                      Órgão
-                    </th>
-                    {SORTABLE_COLUMNS.map((col) => (
-                      <th
-                        key={col.key}
-                        className="px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider"
+      {/* Empty state */}
+      {!loading && !error && data.length === 0 && (
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-sm text-text-muted">Nenhum contrato encontrado.</p>
+          </div>
+        </div>
+      )}
+
+      {/* Table */}
+      {(loading || data.length > 0) && (
+        <div className="bg-surface border border-border rounded-lg overflow-hidden flex flex-col">
+          <div className="overflow-auto">
+            <table className="w-full text-[13px]">
+              <thead>
+                <tr className="bg-surface-muted border-b border-border text-text-muted text-xs uppercase tracking-wider">
+                  <th className="w-[3%] px-3 py-2 text-left">
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={(e) => handleSelectAll(e.target.checked)}
+                      className="rounded border-border text-accent focus:ring-accent/30"
+                    />
+                  </th>
+                  <th className="w-[8%] px-3 py-2 font-medium">Nº Compra</th>
+                  <th className="w-[22%] px-3 py-2 font-medium">Órgão</th>
+                  {SORTABLE_COLUMNS.map((col) => (
+                    <th key={col.key} className="px-3 py-2 font-medium">
+                      <button
+                        type="button"
+                        onClick={() => handleSort(col.key)}
+                        className={`flex items-center gap-1 hover:text-text-primary transition-colors ${
+                          sortField === col.key ? 'text-accent' : ''
+                        }`}
                       >
-                        <button
-                          type="button"
-                          onClick={() => handleSort(col.key)}
-                          className="text-gray-500 font-medium hover:text-gray-700 transition-colors"
-                        >
-                          {col.label}
-                          {sortIndicator(col.key)}
-                        </button>
-                      </th>
-                    ))}
-                    <th className="px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
-                      Unidade
+                        {col.label}
+                        <span className="text-text-muted text-[10px]">
+                          {sortIndicator(col.key) || '\u2195'}
+                        </span>
+                      </button>
                     </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {data.map((c) => (
+                  ))}
+                  <th className="w-[14%] px-3 py-2 font-medium">Unidade</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-light">
+                {loading ? (
+                  Array.from({ length: 8 }).map((_, i) => <SkeletonRow key={i} />)
+                ) : (
+                  data.map((c, idx) => (
                     <tr
                       key={c.id}
                       onClick={() => onSelect(c)}
                       onKeyDown={(e) => e.key === 'Enter' && onSelect(c)}
                       tabIndex={0}
-                      className="hover:bg-blue-50 cursor-pointer transition-colors"
+                      className={`cursor-pointer transition-colors ${
+                        idx % 2 === 0 ? 'bg-surface' : 'bg-surface-muted/40'
+                      } hover:bg-info-bg/50`}
                     >
-                      <td className="px-4 py-3 text-gray-800">{c.numeroCompra ?? '-'}</td>
-                      <td className="px-4 py-3 text-gray-600 max-w-[200px] truncate" title={c.orgaoRazaoSocial}>
+                      <td className="px-3 py-1.5" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.has(c.id)}
+                          onChange={(e) => handleSelectOne(c.id, e.target.checked)}
+                          className="rounded border-border text-accent focus:ring-accent/30"
+                        />
+                      </td>
+                      <td className="px-3 py-1.5 text-text-primary font-medium">{c.numeroCompra ?? '-'}</td>
+                      <td className="px-3 py-1.5 text-text-secondary truncate max-w-[200px]" title={c.orgaoRazaoSocial}>
                         {c.orgaoRazaoSocial}
                       </td>
-                      <td className="px-4 py-3 text-gray-800">{c.anoCompra}</td>
-                      <td className="px-4 py-3 text-gray-600">{c.modalidadeNome}</td>
-                      <td className="px-4 py-3 text-gray-600">{formatDate(c.dataPublicacaoPncp)}</td>
-                      <td className="px-4 py-3">
-                        <span className="flex items-center gap-2">
+                      <td className="px-3 py-1.5 text-text-primary">{c.anoCompra}</td>
+                      <td className="px-3 py-1.5 text-text-secondary">{c.modalidadeNome}</td>
+                      <td className="px-3 py-1.5 text-text-secondary whitespace-nowrap">{formatDate(c.dataPublicacaoPncp)}</td>
+                      <td className="px-3 py-1.5 text-text-secondary whitespace-nowrap">
+                        <span className="flex items-center gap-1.5">
                           {formatDate(c.dataEncerramentoProposta)}
                           {c.registroDePreco === 'Sim' && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-                              Registro de Preços
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-success-bg text-success">
+                              SRP
                             </span>
                           )}
                         </span>
                       </td>
-                      <td
-                        className="px-4 py-3 text-gray-600 text-xs max-w-[150px] truncate"
-                        title={`${c.codigoUnidade} - ${c.nomeUnidade}`}
-                      >
+                      <td className="px-3 py-1.5 text-text-secondary text-xs truncate max-w-[140px]" title={`${c.codigoUnidade} - ${c.nomeUnidade}`}>
                         {c.codigoUnidade} - {c.nomeUnidade}
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
 
-          {/* Mobile cards */}
-          <div className="md:hidden space-y-3">
-            {data.map((c) => (
-              <div
-                key={c.id}
-                onClick={() => onSelect(c)}
-                onKeyDown={(e) => e.key === 'Enter' && onSelect(c)}
-                className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 cursor-pointer hover:border-blue-300 transition-colors"
+          {/* Footer pagination */}
+          <div className="flex items-center justify-between px-4 py-2.5 border-t border-border bg-surface-muted/40 text-xs text-text-muted">
+            <div className="flex items-center gap-2">
+              <span className="hidden sm:inline">Registros por página:</span>
+              <select
+                value={limite}
+                onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                className="border border-border rounded-md px-2 py-1 text-xs bg-surface text-text-primary focus:ring-1 focus:ring-accent outline-none"
               >
-                <div className="flex items-start justify-between mb-2">
-                  <div>
-                    <span className="font-medium text-gray-800">{c.numeroCompra ?? '-'}</span>
-                    <span className="text-gray-400 ml-2 text-xs">{c.anoCompra}</span>
-                  </div>
-                </div>
-                <div className="text-xs text-gray-500 space-y-0.5">
-                  <p>
-                    <span className="text-gray-400">Órgão:</span> {c.orgaoRazaoSocial}
-                  </p>
-                  <p>
-                    <span className="text-gray-400">Modalidade:</span> {c.modalidadeNome}
-                  </p>
-                  <p>
-                    <span className="text-gray-400">Publicação:</span> {formatDate(c.dataPublicacaoPncp)}
-                  </p>
-<p>
-                      <span className="text-gray-400">Encerramento:</span>{' '}
-                      <span className="flex items-center gap-1">
-                        {formatDate(c.dataEncerramentoProposta)}
-                        {c.registroDePreco === 'Sim' && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-                            Registro de Preços
-                          </span>
-                        )}
-                      </span>
-                    </p>
-                  <p className="truncate">
-                    <span className="text-gray-400">Unidade:</span> {c.codigoUnidade} - {c.nomeUnidade}
-                  </p>
+                {PAGE_SIZE_OPTIONS.map((size) => (
+                  <option key={size} value={size}>{size}</option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="hidden sm:inline">
+                Mostrando {startRecord} a {endRecord} de {total} registros
+              </span>
+              <span className="sm:hidden">
+                {pagina}/{totalPaginas}
+              </span>
+              <div className="flex gap-1">
+                <button
+                  type="button"
+                  disabled={pagina <= 1}
+                  onClick={() => fetchData(pagina - 1, filters, limite)}
+                  className="px-2 py-1 border border-border rounded-md hover:bg-surface hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                  Anterior
+                </button>
+                <button
+                  type="button"
+                  disabled={pagina >= totalPaginas}
+                  onClick={() => fetchData(pagina + 1, filters, limite)}
+                  className="px-2 py-1 border border-border rounded-md hover:bg-surface hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                  Próximo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile cards */}
+      {!loading && data.length > 0 && (
+        <div className="md:hidden mt-4 space-y-2">
+          {data.map((c) => (
+            <div
+              key={c.id}
+              onClick={() => onSelect(c)}
+              onKeyDown={(e) => e.key === 'Enter' && onSelect(c)}
+              className="bg-surface border border-border rounded-lg p-3 cursor-pointer hover:border-accent/40 transition-colors"
+            >
+              <div className="flex items-start justify-between mb-1.5">
+                <div>
+                  <span className="text-sm font-medium text-text-primary">{c.numeroCompra ?? '-'}</span>
+                  <span className="text-text-muted ml-2 text-xs">{c.anoCompra}</span>
                 </div>
               </div>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-between mt-4 text-sm text-gray-500">
-            <span>
-              <strong className="text-gray-700">{total}</strong> contrato(s) — Página {pagina} de {totalPaginas}
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={pagina <= 1}
-                onClick={() => fetchData(pagina - 1, filters)}
-                className="px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                Anterior
-              </button>
-              <button
-                type="button"
-                disabled={pagina >= totalPaginas}
-                onClick={() => fetchData(pagina + 1, filters)}
-                className="px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                Próxima
-              </button>
+              <div className="text-xs text-text-muted space-y-0.5">
+                <p><span className="text-text-secondary">Órgão:</span> {c.orgaoRazaoSocial}</p>
+                <p><span className="text-text-secondary">Modalidade:</span> {c.modalidadeNome}</p>
+                <p><span className="text-text-secondary">Publicação:</span> {formatDate(c.dataPublicacaoPncp)}</p>
+                <p>
+                  <span className="text-text-secondary">Encerramento:</span>{' '}
+                  <span className="flex items-center gap-1">
+                    {formatDate(c.dataEncerramentoProposta)}
+                    {c.registroDePreco === 'Sim' && (
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-success-bg text-success">
+                        SRP
+                      </span>
+                    )}
+                  </span>
+                </p>
+                <p className="truncate"><span className="text-text-secondary">Unidade:</span> {c.codigoUnidade} - {c.nomeUnidade}</p>
+              </div>
             </div>
-          </div>
-        </>
+          ))}
+        </div>
       )}
     </div>
   );

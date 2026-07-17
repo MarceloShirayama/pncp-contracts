@@ -268,12 +268,16 @@ model Item {
 - Mobile: sidebar vira overlay com backdrop escuro + botão fechar
 - TS clean, 8/8 testes passando
 
-#### Fase 3 ⏳ — ContractsList: Sticky Filters + Tabela Redesenhada
-- Sticky filter bar horizontal (busca + tags: Ano, Modalidade, CNPJ, datas)
-- Tabela compacta: `py-1.5`, fonte 13px, linhas alternadas, hover azulado
-- Sticky header + loading skeleton
-- Coluna checkbox
-- Footer paginação: dropdown "10 registros" + "Mostrando 1 a 10 de N"
+#### Fase 3 ✅ — ContractsList: Sticky Filters + Tabela Redesenhada (2026-07-17)
+- Sticky filter bar horizontal com busca, Ano, CNPJ, Encerramento Início/Fim + Filtrar/Limpar
+- Tabela compacta: `py-1.5`, fonte 13px, linhas alternadas (`bg-surface` / `bg-surface-muted/40`), hover azulado
+- Coluna checkbox com select all + individual
+- Loading skeleton (8 linhas `animate-pulse`) em vez de spinner
+- Sticky header da tabela com indicadores de ordenação
+- Badge SRP (sigla) em vez de "Registro de Preços"
+- Footer paginação: dropdown 10/25/50/100 + "Mostrando X a Y de Z registros"
+- Mobile cards preservados com novo estilo
+- TS clean, 8/8 testes passando
 
 #### Fase 4 ⏳ — ContractDetail: Tabela Itens com Sticky Columns
 - Header metadados compacto (2x5 grid)
