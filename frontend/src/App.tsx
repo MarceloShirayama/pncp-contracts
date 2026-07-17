@@ -47,11 +47,15 @@ function AppContent() {
             <List size={20} />
           </button>
           {tab === 'importar' && <ImportSection />}
-          {tab === 'contratos' && !selectedContrato && (
-            <ContractsList onSelect={setSelectedContrato} />
-          )}
-          {tab === 'contratos' && selectedContrato && (
-            <ContractDetail contrato={selectedContrato} onBack={() => setSelectedContrato(null)} />
+          {tab === 'contratos' && (
+            <>
+              <div className={selectedContrato ? 'hidden' : ''}>
+                <ContractsList onSelect={setSelectedContrato} />
+              </div>
+              {selectedContrato && (
+                <ContractDetail contrato={selectedContrato} onBack={() => setSelectedContrato(null)} />
+              )}
+            </>
           )}
           {tab === 'verificar' && <CheckResultadosSection />}
           {tab === 'exportar' && <ExportSection />}
