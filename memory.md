@@ -247,7 +247,54 @@ model Item {
 
 ## Próximos passos
 
-*(nenhum pendente desta feature)*
+### Frontend Redesign — Plano de 5 Fases (2026-07-17)
+
+**Design Read:** data-heavy B2B procurement tool para profissionais de compras, Smart Table / data-dense workflow, Tailwind + componentes compactos + estética profissional contida.
+
+**Dials:** VARIANCE: 3 | MOTION: 2 | DENSITY: 7
+
+#### Fase 1 ✅ — Tema Dark/Light + Fundação de Design (2026-07-17)
+- `ThemeContext.tsx` — provider React para dark/light com `prefers-color-scheme` + localStorage
+- `index.css` — tokens Tailwind v4 `@theme` + `.dark` overrides (surface, muted, accent, sidebar-active, success/warning/danger)
+- `App.tsx` — wrapper ThemeProvider + toggle dark/light (icone sol/lua), cores convertidas para tokens semânticos
+- `@custom-variant dark` para dark mode via classe CSS (`.dark` no `<html>`)
+- Testes: 8/8 passando, nenhuma quebra
+
+#### Fase 2 ⏳ — Sidebar Colapsável + TopBar + Layout
+- Instalar `@phosphor-icons/react`
+- `Sidebar.tsx` — colapsável (expandido `w-56`, icones-only `w-14`), item ativo azul-petróleo
+- `TopBar.tsx` — fina (`h-12`), logo "primo" à esquerda, actions à direita
+- `App.tsx` — reestruturar layout para [Sidebar][TopBar + Main]
+- Mobile: sidebar vira hamburger overlay
+
+#### Fase 3 ⏳ — ContractsList: Sticky Filters + Tabela Redesenhada
+- Sticky filter bar horizontal (busca + tags: Ano, Modalidade, CNPJ, datas)
+- Tabela compacta: `py-1.5`, fonte 13px, linhas alternadas, hover azulado
+- Sticky header + loading skeleton
+- Coluna checkbox
+- Footer paginação: dropdown "10 registros" + "Mostrando 1 a 10 de N"
+
+#### Fase 4 ⏳ — ContractDetail: Tabela Itens com Sticky Columns
+- Header metadados compacto (2x5 grid)
+- Tabela 11 colunas: sticky left (Item), sticky right (Status), scroll horizontal no meio
+- Colunas condensadas (% fixas), fonte 13px
+- Status pill com cores (verde/amarelo/vermelho)
+- Avatar circular placeholder para fornecedor
+- Densidade toggle (Normal/Compacto) com localStorage
+- Footer paginação
+
+#### Fase 5 ⏳ — Polimento + Demais Seções
+- ImportSection, ExportSection, CheckResultadosSection redesenhadas
+- Botões padronizados, inputs estilizados
+- Micro-interações (hover, active scale)
+- Responsivo auditado
+- Lighthouse check
+
+#### Regras
+- Testes existentes (8 frontend) preservados em cada fase
+- Cada fase é independente e cabe em 1 sessão de conversa
+- Fase N require Fase N-1 concluída
+- Nenhuma mudança de API ou types sem necessidade
 
 ## Notas
 
