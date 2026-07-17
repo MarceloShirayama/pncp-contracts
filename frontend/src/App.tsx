@@ -1,11 +1,11 @@
 import { useState } from 'react';
+import { List } from '@phosphor-icons/react';
 import CheckResultadosSection from './components/CheckResultadosSection';
 import ContractDetail from './components/ContractDetail';
 import ContractsList from './components/ContractsList';
 import ExportSection from './components/ExportSection';
 import ImportSection from './components/ImportSection';
 import Sidebar from './components/Sidebar';
-import TopBar from './components/TopBar';
 import { ThemeProvider, useTheme } from './ThemeContext';
 import type { Contrato } from './types';
 
@@ -32,16 +32,20 @@ function AppContent() {
         onTabChange={handleTabChange}
         mobileOpen={mobileMenuOpen}
         onMobileClose={() => setMobileMenuOpen(false)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
-        <TopBar
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          onMobileMenuOpen={() => setMobileMenuOpen(true)}
-        />
-
-        <main className="flex-1 overflow-auto p-4 sm:p-6">
+        <main className="flex-1 overflow-auto p-4 sm:p-6 relative">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="md:hidden fixed top-4 left-4 z-40 p-2 rounded-lg bg-surface border border-border text-text-muted hover:text-text-primary hover:bg-surface-muted transition-colors shadow-md"
+            aria-label="Abrir menu"
+          >
+            <List size={20} />
+          </button>
           {tab === 'importar' && <ImportSection />}
           {tab === 'contratos' && !selectedContrato && (
             <ContractsList onSelect={setSelectedContrato} />

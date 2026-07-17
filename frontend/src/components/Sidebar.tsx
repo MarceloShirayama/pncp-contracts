@@ -1,4 +1,4 @@
-import { List, X, Archive, Clipboard, FileArrowDown, MagnifyingGlass } from '@phosphor-icons/react';
+import { List, X, Archive, Clipboard, FileArrowDown, MagnifyingGlass, Bell, Sun, Moon } from '@phosphor-icons/react';
 
 type Tab = 'importar' | 'contratos' | 'verificar' | 'exportar';
 
@@ -9,6 +9,8 @@ interface Props {
   onTabChange: (tab: Tab) => void;
   mobileOpen: boolean;
   onMobileClose: () => void;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
 }
 
 const NAV_ITEMS: { key: Tab; label: string; icon: typeof List }[] = [
@@ -18,12 +20,14 @@ const NAV_ITEMS: { key: Tab; label: string; icon: typeof List }[] = [
   { key: 'exportar', label: 'Exportar', icon: FileArrowDown },
 ];
 
-export default function Sidebar({ activeTab, collapsed, onToggleCollapse, onTabChange, mobileOpen, onMobileClose }: Props) {
+export default function Sidebar({ activeTab, collapsed, onToggleCollapse, onTabChange, mobileOpen, onMobileClose, theme, onToggleTheme }: Props) {
   const sidebarContent = (
     <div className={`flex flex-col h-full ${collapsed ? 'w-14' : 'w-56'} transition-all duration-200`}>
-      <div className={`flex items-center h-12 border-b border-border px-3 ${collapsed ? 'justify-center' : 'justify-between'}`}>
+      <div className={`flex items-center h-20 border-b border-border px-3 ${collapsed ? 'justify-center' : 'justify-between'}`}>
         {!collapsed && (
-          <span className="text-sm font-bold text-text-primary tracking-tight">primo</span>
+          <div className="dark:bg-white dark:rounded-lg dark:p-1 dark:flex dark:items-center">
+            <img src="/logo-empresa.svg" alt="Logo" className="h-14 w-auto" />
+          </div>
         )}
         <button
           type="button"
@@ -59,6 +63,32 @@ export default function Sidebar({ activeTab, collapsed, onToggleCollapse, onTabC
           );
         })}
       </nav>
+
+      {/* Bottom actions */}
+      <div className={`border-t border-border py-2 px-2 ${collapsed ? 'flex flex-col items-center gap-1' : 'space-y-0.5'}`}>
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          title={collapsed ? (theme === 'dark' ? 'Modo claro' : 'Modo escuro') : undefined}
+          className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-sm font-medium text-text-muted hover:text-text-primary hover:bg-surface-muted transition-colors ${
+            collapsed ? 'justify-center px-0' : ''
+          }`}
+        >
+          {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+          {!collapsed && <span>{theme === 'dark' ? 'Modo claro' : 'Modo escuro'}</span>}
+        </button>
+        <button
+          type="button"
+          title={collapsed ? 'Notificações' : undefined}
+          className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-sm font-medium text-text-muted hover:text-text-primary hover:bg-surface-muted transition-colors relative ${
+            collapsed ? 'justify-center px-0' : ''
+          }`}
+        >
+          <Bell size={20} />
+          {!collapsed && <span>Notificações</span>}
+          <span className={`${collapsed ? 'absolute top-1 right-1' : ''} w-2 h-2 bg-danger rounded-full`} />
+        </button>
+      </div>
     </div>
   );
 
@@ -74,7 +104,7 @@ export default function Sidebar({ activeTab, collapsed, onToggleCollapse, onTabC
         <div className="md:hidden fixed inset-0 z-50">
           <div className="absolute inset-0 bg-black/40" onClick={onMobileClose} />
           <aside className="relative bg-surface h-full w-64 shadow-xl">
-            <div className="flex items-center justify-end h-12 px-3 border-b border-border">
+            <div className="flex items-center justify-end h-20 px-3 border-b border-border">
               <button
                 type="button"
                 onClick={onMobileClose}
@@ -85,7 +115,9 @@ export default function Sidebar({ activeTab, collapsed, onToggleCollapse, onTabC
               </button>
             </div>
             <div className="px-2 py-2">
-              <span className="block px-3 py-2 text-sm font-bold text-text-primary tracking-tight">primo</span>
+              <div className="dark:bg-white dark:rounded-lg dark:p-1 dark:inline-flex dark:items-center">
+                <img src="/logo-empresa.svg" alt="Logo" className="block px-3 py-2 h-14 w-auto" />
+              </div>
             </div>
             <nav className="space-y-0.5 px-2">
               {NAV_ITEMS.map((item) => {

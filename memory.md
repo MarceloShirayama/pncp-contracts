@@ -245,6 +245,20 @@ model Item {
 
 ---
 
+## Última demanda concluída
+
+**feat(frontend): replace "primo" text logo with SVG logo + simplify TopBar** (2026-07-17)
+- Logo textual "primo" substituído por `<img src="/logo-empresa.svg">` em Sidebar expandida e mobile
+- Logo removido da TopBar — fica só na Sidebar
+- TopBar removida (perdeu a razão de ser sem logo); hamburger mobile flutuante no `<main>` (`md:hidden`, canto superior esquerdo)
+- Theme toggle (Sun/Moon) e notificações (Bell) movidos para o rodapé da Sidebar
+- Avatar de perfil (ícone "P") removido
+- Sidebar header: `h-12` → `h-20`, logo: `h-10` → `h-14`
+- Dark mode: logo ganha fundo branco (`dark:bg-white dark:rounded-lg dark:p-1`) para preservar cores originais
+- TS clean, 8/8 testes passando
+
+---
+
 ## Próximos passos
 
 ### Frontend Redesign — Plano de 5 Fases (2026-07-17)
@@ -263,8 +277,8 @@ model Item {
 #### Fase 2 ✅ — Sidebar Colapsável + TopBar + Layout (2026-07-17)
 - Instalado `@phosphor-icons/react`
 - `Sidebar.tsx` — colapsável (expandido `w-56`, icones-only `w-14`), item ativo azul-petróleo com border-left, tooltip no hover quando colapsado
-- `TopBar.tsx` — fina (`h-12`), logo "primo" à esquerda, toggle tema + notificações + avatar perfil à direita
-- `App.tsx` — reestruturado para layout [Sidebar][TopBar + Main] com `flex min-h-screen`
+- `TopBar.tsx` — inicialmente com logo + toggle tema + notificações + avatar; depois simplificada (só hamburger mobile) e finalmente removida (hamburger flutuante no `<main>`)
+- `App.tsx` — reestruturado para layout [Sidebar][Main] com `flex min-h-screen`
 - Mobile: sidebar vira overlay com backdrop escuro + botão fechar
 - TS clean, 8/8 testes passando
 
