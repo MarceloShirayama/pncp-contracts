@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, ArrowUpRight, NotePencil, Trash } from '@phosphor-icons/react';
 import { getContrato, updateItemObservacao, updateItemStatus } from '../api';
 import type { Contrato, Item } from '../types';
 import { STATUS_COMPRA_OPTIONS } from '../types';
@@ -9,6 +10,33 @@ interface Props {
 }
 
 const ITENS_POR_PAGINA = 10;
+const DENSITY_KEY = 'contract-detail-density';
+
+type Density = 'normal' | 'compact';
+type StatusLevel = 'success' | 'warning' | 'danger' | 'info' | 'muted';
+
+const STATUS_LEVEL: Record<string, StatusLevel> = {
+  HOMOLOGADO: 'success',
+  PAGO: 'success',
+  EM_ANALISE: 'warning',
+  EM_RECURSO: 'warning',
+  PROPOSTA: 'warning',
+  DISPUTA: 'warning',
+  NAO_GANHAMOS: 'danger',
+  NAO_PARTICIPAMOS: 'danger',
+  HABILITADO: 'info',
+  PROPOSTA_ACEITA: 'info',
+  EM_ENTREGA: 'info',
+  EM_PAGTO: 'info',
+};
+
+const STATUS_COLORS: Record<StatusLevel, string> = {
+  success: 'bg-success-bg text-success border-success/20',
+  warning: 'bg-warning-bg text-warning border-warning/20',
+  danger: 'bg-danger-bg text-danger border-danger/20',
+  info: 'bg-info-bg text-info border-info/20',
+  muted: 'bg-surface-muted text-text-muted border-border',
+};
 
 function formatMoney(value: number): string {
   return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -19,15 +47,20 @@ function formatDate(date: string | null): string {
   return new Date(date).toLocaleDateString('pt-BR');
 }
 
-function buildPncpUrl(contrato: Contrato): string {
-  return `https://pncp.gov.br/app/editais/${contrato.orgaoCnpj}/${contrato.anoCompra}/${contrato.sequencialCompra}`;
+function buildPncpUrl(c: Contrato): string {
+  return `https://pncp.gov.br/app/editais/${c.orgaoCnpj}/${c.anoCompra}/${c.sequencialCompra}`;
 }
 
-function getFornecedorDisplay(item: Item): { nome: string; ni: string } | null {
-  if (item.fornecedor) {
-    return { nome: item.fornecedor.razaoSocial, ni: item.fornecedor.ni };
-  }
-  return null;
+function getStatusLevel(status: string): StatusLevel {
+  return STATUS_LEVEL[status] ?? 'muted';
+}
+
+function getStatusLabel(value: string): string {
+  return STATUS_COMPRA_OPTIONS.find((o) => o.value === value)?.label ?? value;
+}
+
+function getInitials(name: string): string {
+  return name.charAt(0).toUpperCase();
 }
 
 export default function ContractDetail({ contrato, onBack }: Props) {
@@ -37,27 +70,28 @@ export default function ContractDetail({ contrato, onBack }: Props) {
   const [pagina, setPagina] = useState(1);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editValue, setEditValue] = useState('');
+  const [density, setDensity] = useState<Density>(() => {
+    if (typeof window === 'undefined') return 'normal';
+    return (localStorage.getItem(DENSITY_KEY) as Density) ?? 'normal';
+  });
 
-  const handleSave = useCallback(
-    async (itemId: number) => {
-      setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, observacoes: editValue } : i)));
-      setEditingId(null);
-      try {
-        await updateItemObservacao(itemId, editValue);
-      } catch {
-        // silent
-      }
-    },
-    [editValue],
-  );
+  const [statusOpen, setStatusOpen] = useState<number | null>(null);
+
+  const toggleDensity = () => {
+    const next: Density = density === 'normal' ? 'compact' : 'normal';
+    setDensity(next);
+    localStorage.setItem(DENSITY_KEY, next);
+  };
+
+  const handleSave = useCallback(async (itemId: number) => {
+    setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, observacoes: editValue } : i)));
+    setEditingId(null);
+    try { await updateItemObservacao(itemId, editValue); } catch { /* silent */ }
+  }, [editValue]);
 
   const handleDelete = useCallback(async (itemId: number) => {
     setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, observacoes: '' } : i)));
-    try {
-      await updateItemObservacao(itemId, '');
-    } catch {
-      // silent
-    }
+    try { await updateItemObservacao(itemId, ''); } catch { /* silent */ }
   }, []);
 
   const startEditing = useCallback((item: Item) => {
@@ -66,10 +100,9 @@ export default function ContractDetail({ contrato, onBack }: Props) {
   }, []);
 
   const handleStatusChange = useCallback(async (itemId: number, newStatus: string) => {
+    setStatusOpen(null);
     setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, statusCompra: newStatus } : i)));
-    try {
-      await updateItemStatus(itemId, newStatus);
-    } catch {
+    try { await updateItemStatus(itemId, newStatus); } catch {
       setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, statusCompra: i.statusCompra } : i)));
     }
   }, []);
@@ -90,265 +123,264 @@ export default function ContractDetail({ contrato, onBack }: Props) {
     [itens, pagina],
   );
 
-  return (
-    <div>
-      <button
-        type="button"
-        onClick={onBack}
-        className="text-sm text-blue-600 hover:text-blue-800 mb-3 inline-flex items-center gap-1 transition-colors"
-      >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-        </svg>
-        Voltar para lista
-      </button>
+  const py = density === 'compact' ? 'py-1' : 'py-1.5';
+  const textSize = density === 'compact' ? 'text-xs' : 'text-[13px]';
 
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-lg font-semibold text-gray-800">Detalhe do Contrato</h2>
-        <a
-          href={buildPncpUrl(contrato)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sm text-blue-600 hover:text-blue-800 inline-flex items-center gap-1 transition-colors"
-          title="Abrir contrato no PNCP"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-          </svg>
-          Ver no PNCP
-        </a>
+  const startRecord = itens.length === 0 ? 0 : (pagina - 1) * ITENS_POR_PAGINA + 1;
+  const endRecord = Math.min(pagina * ITENS_POR_PAGINA, itens.length);
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Back + title + actions */}
+      <div className="flex items-center justify-between mb-3 shrink-0">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            className="p-1.5 rounded-md text-text-muted hover:text-text-primary hover:bg-surface-muted transition-colors"
+            aria-label="Voltar para lista"
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <h2 className="text-base font-semibold text-text-primary">Detalhe do Contrato</h2>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleDensity}
+            className="px-2 py-1 rounded-md text-xs text-text-muted border border-border hover:text-text-primary hover:bg-surface-muted transition-colors"
+            title={density === 'compact' ? 'Modo normal' : 'Modo compacto'}
+          >
+            {density === 'compact' ? 'Normal' : 'Compacto'}
+          </button>
+          <a
+            href={buildPncpUrl(contrato)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-accent hover:bg-info-bg transition-colors"
+            title="Abrir contrato no PNCP"
+          >
+            Ver no PNCP
+            <ArrowUpRight size={14} />
+          </a>
+        </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5 mb-4 text-sm">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2">
+      {/* Compact metadata grid (2 rows x 5 cols) */}
+      <div className="bg-surface border border-border rounded-lg p-3 mb-4 text-xs shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-2">
           <div>
-            <span className="text-gray-400">Órgão:</span>
-            <p className="text-gray-800 font-medium">{contrato.orgaoRazaoSocial}</p>
+            <span className="text-text-muted">Órgão</span>
+            <p className="text-text-primary font-medium truncate" title={contrato.orgaoRazaoSocial}>{contrato.orgaoRazaoSocial}</p>
           </div>
           <div>
-            <span className="text-gray-400">Nº Compra:</span>
-            <p className="text-gray-800 font-medium">{contrato.numeroCompra ?? '-'}</p>
+            <span className="text-text-muted">Nº Compra</span>
+            <p className="text-text-primary font-medium">{contrato.numeroCompra ?? '-'}</p>
           </div>
           <div>
-            <span className="text-gray-400">Ano:</span>
-            <p className="text-gray-800 font-medium">{contrato.anoCompra}</p>
+            <span className="text-text-muted">Ano / Modalidade</span>
+            <p className="text-text-primary font-medium">{contrato.anoCompra} &middot; {contrato.modalidadeNome}</p>
           </div>
           <div>
-            <span className="text-gray-400">Modalidade:</span>
-            <p className="text-gray-800 font-medium">{contrato.modalidadeNome}</p>
-          </div>
-          <div>
-            <span className="text-gray-400">Unidade:</span>
-            <p className="text-gray-800 font-medium text-sm">
+            <span className="text-text-muted">Unidade</span>
+            <p className="text-text-primary font-medium text-xs truncate" title={`${contrato.codigoUnidade} - ${contrato.nomeUnidade}`}>
               {contrato.codigoUnidade} - {contrato.nomeUnidade}
             </p>
           </div>
           <div>
-            <span className="text-gray-400">Modo Disputa:</span>
-            <p className="text-gray-800 font-medium">{contrato.modoDisputaNome}</p>
+            <span className="text-text-muted">Modo Disputa</span>
+            <p className="text-text-primary font-medium">{contrato.modoDisputaNome}</p>
           </div>
           <div>
-            <span className="text-gray-400">Publicação PNCP:</span>
-            <p className="text-gray-800 font-medium">{formatDate(contrato.dataPublicacaoPncp)}</p>
+            <span className="text-text-muted">Publicação PNCP</span>
+            <p className="text-text-primary font-medium">{formatDate(contrato.dataPublicacaoPncp)}</p>
           </div>
           <div>
-            <span className="text-gray-400">Abertura Proposta:</span>
-            <p className="text-gray-800 font-medium">{formatDate(contrato.dataAberturaProposta)}</p>
+            <span className="text-text-muted">Abertura Proposta</span>
+            <p className="text-text-primary font-medium">{formatDate(contrato.dataAberturaProposta)}</p>
           </div>
           <div>
-            <span className="text-gray-400">Encerramento Proposta:</span>
-            <p className="text-gray-800 font-medium flex items-center gap-2">
+            <span className="text-text-muted">Encerramento Proposta</span>
+            <p className="text-text-primary font-medium flex items-center gap-1.5">
               {formatDate(contrato.dataEncerramentoProposta)}
               {contrato.registroDePreco === 'Sim' && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-                  Registro de Preços
-                </span>
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-success-bg text-success">SRP</span>
               )}
             </p>
+          </div>
+          <div>
+            <span className="text-text-muted">Fornecedor</span>
+            <p className="text-text-primary font-medium">-</p>
+          </div>
+          <div>
+            <span className="text-text-muted">Total Itens</span>
+            <p className="text-text-primary font-medium">{itens.length} {loading ? '' : `item${itens.length !== 1 ? 's' : ''}`}</p>
           </div>
         </div>
       </div>
 
-      <h3 className="text-md font-semibold text-gray-800 mb-3">Itens ({itens.length})</h3>
+      {/* Section title */}
+      <div className="flex items-center justify-between mb-3 shrink-0">
+        <h3 className="text-sm font-semibold text-text-primary">Itens ({itens.length})</h3>
+      </div>
 
+      {/* Loading skeleton */}
       {loading && (
-        <div className="flex items-center justify-center py-8">
-          <svg className="animate-spin h-6 w-6 text-blue-600" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
-          <span className="ml-2 text-sm text-gray-500">Carregando itens...</span>
+        <div className="bg-surface border border-border rounded-lg overflow-hidden">
+          <div className="divide-y divide-border-light animate-pulse">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="flex gap-4 px-4 py-3">
+                <div className="h-3 bg-border rounded w-6" />
+                <div className="h-3 bg-border rounded w-24 flex-1" />
+                <div className="h-3 bg-border rounded w-10" />
+                <div className="h-3 bg-border rounded w-8" />
+                <div className="h-3 bg-border rounded w-16" />
+                <div className="h-3 bg-border rounded w-16" />
+                <div className="h-3 bg-border rounded w-16" />
+                <div className="h-3 bg-border rounded w-16" />
+                <div className="h-3 bg-border rounded w-20" />
+                <div className="h-3 bg-border rounded w-16" />
+                <div className="h-3 bg-border rounded w-12" />
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">{error}</div>
-      )}
-
-      {!loading && !error && itens.length === 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center text-sm text-gray-400">
-          Nenhum item encontrado.
+        <div className="bg-danger-bg border border-danger/20 text-danger rounded-lg px-4 py-2.5 text-xs mb-4">
+          {error}
         </div>
       )}
 
-      {itensPagina.length > 0 && (
+      {!loading && !error && itens.length === 0 && (
+        <div className="flex-1 flex items-center justify-center">
+          <p className="text-sm text-text-muted">Nenhum item encontrado.</p>
+        </div>
+      )}
+
+      {/* Table */}
+      {!loading && itensPagina.length > 0 && (
         <>
-          {/* Desktop table */}
-          <div className="hidden lg:block bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full table-fixed text-sm">
+          <div className="bg-surface border border-border rounded-lg overflow-hidden flex flex-col">
+            <div className="overflow-auto">
+              <table className="w-full text-[13px]">
                 <thead>
-                  <tr className="bg-gray-50 border-b border-gray-200">
-                    <th className="w-[5%] px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
+                  <tr className="bg-surface-muted border-b border-border text-text-muted text-xs uppercase tracking-wider">
+                    <th className="sticky left-0 z-20 bg-surface-muted px-3 py-2 text-left font-medium w-[5%] min-w-[50px] after:absolute after:right-0 after:top-0 after:h-full after:w-px after:bg-border">
                       Item
                     </th>
-                    <th className="w-[20%] px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
-                      Descrição
-                    </th>
-                    <th className="w-[5%] px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
-                      Qtd
-                    </th>
-                    <th className="w-[6%] px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
-                      Unid.
-                    </th>
-                    <th className="w-[9%] px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
-                      Val. Unit. Est.
-                    </th>
-                    <th className="w-[9%] px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
-                      Val. Total
-                    </th>
-                    <th className="w-[9%] px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
-                      Val. Unit. Hom.
-                    </th>
-                    <th className="w-[9%] px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
-                      Val. Total Hom.
-                    </th>
-                    <th className="w-[12%] px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
+                    <th className="px-3 py-2 text-left font-medium w-[20%] min-w-[140px]">Descrição</th>
+                    <th className="px-3 py-2 text-left font-medium w-[5%] min-w-[40px]">Qtd</th>
+                    <th className="px-3 py-2 text-left font-medium w-[5%] min-w-[40px]">Unid.</th>
+                    <th className="px-3 py-2 text-left font-medium w-[10%] min-w-[80px]">V.U.Est.</th>
+                    <th className="px-3 py-2 text-left font-medium w-[10%] min-w-[80px]">V.Total</th>
+                    <th className="px-3 py-2 text-left font-medium w-[10%] min-w-[80px]">V.U.Hom.</th>
+                    <th className="px-3 py-2 text-left font-medium w-[10%] min-w-[80px]">V.T.Hom.</th>
+                    <th className="sticky right-0 z-20 bg-surface-muted px-3 py-2 text-left font-medium w-[12%] min-w-[110px] before:absolute before:left-0 before:top-0 before:h-full before:w-px before:bg-border">
                       Status
                     </th>
-                    <th className="w-[10%] px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
-                      Fornecedor
-                    </th>
-                    <th className="w-[9%] px-4 py-3 text-left font-medium text-gray-500 text-xs uppercase tracking-wider">
-                      Observações
-                    </th>
+                    <th className="px-3 py-2 text-left font-medium w-[8%] min-w-[80px]">Fornec.</th>
+                    <th className="px-3 py-2 text-left font-medium w-[10%] min-w-[80px]">Obs.</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {itensPagina.map((item) => {
-                    const fornecedor = getFornecedorDisplay(item);
+                <tbody className="divide-y divide-border-light">
+                  {itensPagina.map((item, idx) => {
+                    const level = getStatusLevel(item.statusCompra);
+                    const fornecedor = item.fornecedor;
                     return (
-                      <tr key={item.id} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-4 py-3 text-gray-700">{item.item}</td>
-                        <td
-                          className="px-4 py-3 max-w-sm truncate text-ellipsis overflow-hidden whitespace-nowrap text-gray-600"
-                          title={item.descricao}
-                        >
+                      <tr key={item.id} className={`${idx % 2 === 0 ? 'bg-surface' : 'bg-surface-muted/40'} hover:bg-info-bg/50 transition-colors`}>
+                        {/* Item - sticky left */}
+                        <td className={`sticky left-0 z-10 ${idx % 2 === 0 ? 'bg-surface' : 'bg-surface-muted/40'} px-3 ${py} text-text-primary font-medium whitespace-nowrap after:absolute after:right-0 after:top-0 after:h-full after:w-px after:bg-border`}>
+                          {item.item}
+                        </td>
+                        <td className={`px-3 ${py} text-text-secondary truncate max-w-[200px]`} title={item.descricao}>
                           {item.descricao}
                         </td>
-                        <td className="px-4 py-3 text-gray-700">{item.quantidade}</td>
-                        <td className="px-4 py-3 text-gray-600">{item.unidadeMedida}</td>
-                        <td className="px-4 py-3 text-gray-700">{formatMoney(item.valorUnitarioEstimado)}</td>
-                        <td className="px-4 py-3 text-gray-700">{formatMoney(item.valorTotal)}</td>
-                        <td className="px-4 py-3 text-gray-700">
+                        <td className={`px-3 ${py} text-text-primary whitespace-nowrap`}>{item.quantidade}</td>
+                        <td className={`px-3 ${py} text-text-secondary whitespace-nowrap`}>{item.unidadeMedida}</td>
+                        <td className={`px-3 ${py} text-text-primary whitespace-nowrap ${textSize}`}>{formatMoney(item.valorUnitarioEstimado)}</td>
+                        <td className={`px-3 ${py} text-text-primary whitespace-nowrap ${textSize}`}>{formatMoney(item.valorTotal)}</td>
+                        <td className={`px-3 ${py} text-text-primary whitespace-nowrap ${textSize}`}>
                           {item.valorUnitarioHomologado ? formatMoney(item.valorUnitarioHomologado) : '-'}
                         </td>
-                        <td className="px-4 py-3 text-gray-700">
+                        <td className={`px-3 ${py} text-text-primary whitespace-nowrap ${textSize}`}>
                           {item.valorTotalHomologado ? formatMoney(item.valorTotalHomologado) : '-'}
                         </td>
-                        <td className="px-4 py-3">
-                          <select
-                            value={item.statusCompra}
-                            onChange={(e) => handleStatusChange(item.id, e.target.value)}
-                            className="text-xs border border-gray-300 rounded px-2 bg-white text-gray-700 cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none w-full h-full min-h-[32px] appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%23666%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[length:14px] bg-[right_4px_center] pr-6"
-                          >
-                            {STATUS_COMPRA_OPTIONS.map((opt) => (
-                              <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </option>
-                            ))}
-                          </select>
+                        {/* Status - sticky right */}
+                        <td className={`sticky right-0 z-10 ${idx % 2 === 0 ? 'bg-surface' : 'bg-surface-muted/40'} px-3 ${py} before:absolute before:left-0 before:top-0 before:h-full before:w-px before:bg-border relative`}>
+                          <div className="relative">
+                            <button
+                              type="button"
+                              onClick={() => setStatusOpen(statusOpen === item.id ? null : item.id)}
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${STATUS_COLORS[level]} transition-colors hover:opacity-80`}
+                            >
+                              {getStatusLabel(item.statusCompra)}
+                            </button>
+                            {statusOpen === item.id && (
+                              <div className="absolute right-0 top-full mt-1 z-30 bg-surface border border-border rounded-lg shadow-lg py-1 min-w-[140px]">
+                                {STATUS_COMPRA_OPTIONS.map((opt) => {
+                                  const optLevel = getStatusLevel(opt.value);
+                                  return (
+                                    <button
+                                      key={opt.value}
+                                      type="button"
+                                      onClick={() => handleStatusChange(item.id, opt.value)}
+                                      className={`w-full text-left px-3 py-1.5 text-xs transition-colors hover:bg-surface-muted ${
+                                        item.statusCompra === opt.value ? 'text-accent font-medium' : 'text-text-primary'
+                                      }`}
+                                    >
+                                      <span className={`inline-flex items-center gap-1.5 ${opt.value === item.statusCompra ? '' : ''}`}>
+                                        <span className={`w-1.5 h-1.5 rounded-full ${STATUS_COLORS[optLevel].split(' ')[0]}`} />
+                                        {opt.label}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
                         </td>
-                        <td className="px-4 py-3 max-w-[200px] truncate text-gray-600" title={fornecedor?.nome ?? ''}>
-                          {fornecedor?.nome ?? '-'}
+                        <td className={`px-3 ${py} text-text-secondary`}>
+                          {fornecedor ? (
+                            <div className="flex items-center gap-1.5" title={`${fornecedor.razaoSocial} (${fornecedor.ni})`}>
+                              <div className="w-5 h-5 rounded-full bg-accent/20 flex items-center justify-center text-[10px] font-semibold text-accent shrink-0">
+                                {getInitials(fornecedor.razaoSocial)}
+                              </div>
+                              <span className="truncate max-w-[80px]">{fornecedor.razaoSocial}</span>
+                            </div>
+                          ) : '-'}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className={`px-3 ${py}`}>
                           {editingId === item.id ? (
-                            <div className="flex flex-col gap-1 min-w-[160px]">
+                            <div className="flex flex-col gap-1">
                               <textarea
-                                className="border border-gray-300 rounded-lg px-2 py-1 text-xs resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                                className="border border-border rounded-md px-2 py-1 text-xs resize-none bg-surface text-text-primary focus:ring-1 focus:ring-accent focus:border-accent outline-none"
                                 rows={2}
                                 value={editValue}
                                 onChange={(e) => setEditValue(e.target.value)}
                                 placeholder="Adicionar observação..."
                               />
                               <div className="flex gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => handleSave(item.id)}
-                                  className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 transition-colors"
-                                >
-                                  Salvar
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setEditingId(null)}
-                                  className="text-xs bg-gray-200 text-gray-600 px-3 py-1 rounded hover:bg-gray-300 transition-colors"
-                                >
-                                  Cancelar
-                                </button>
+                                <button type="button" onClick={() => handleSave(item.id)}
+                                  className="text-[10px] bg-accent text-white px-2 py-0.5 rounded hover:bg-accent-hover transition-colors">Salvar</button>
+                                <button type="button" onClick={() => setEditingId(null)}
+                                  className="text-[10px] border border-border text-text-muted px-2 py-0.5 rounded hover:bg-surface-muted transition-colors">Cancelar</button>
                               </div>
                             </div>
                           ) : (
-                            <div className="flex items-start gap-1">
-                              <span
-                                className="text-xs text-gray-600 flex-1 truncate min-w-0 leading-5"
-                                title={item.observacoes ?? ''}
-                              >
+                            <div className="flex items-center gap-1">
+                              <span className={`${textSize} text-text-muted truncate max-w-[60px]`} title={item.observacoes ?? ''}>
                                 {item.observacoes || '-'}
                               </span>
-                              <div className="flex flex-col gap-0.5 shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() => startEditing(item)}
-                                  className="text-blue-600 hover:text-blue-800 transition-colors p-0.5 leading-none"
-                                  title="Editar observação"
-                                >
-                                  <svg
-                                    className="w-4 h-4"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18 3a2 2 0 012 2v0a2 2 0 01-2 2h0l-9 9-4 1 1-4 9-9a2 2 0 012-2z"
-                                    />
-                                  </svg>
+                              <div className="flex shrink-0">
+                                <button type="button" onClick={() => startEditing(item)}
+                                  className="p-0.5 text-text-muted hover:text-accent transition-colors" title="Editar observação">
+                                  <NotePencil size={12} />
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDelete(item.id)}
-                                  className="text-red-500 hover:text-red-700 transition-colors p-0.5 leading-none"
-                                  title="Deletar observação"
-                                >
-                                  <svg
-                                    className="w-4 h-4"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                                    />
-                                  </svg>
+                                <button type="button" onClick={() => handleDelete(item.id)}
+                                  className="p-0.5 text-text-muted hover:text-danger transition-colors" title="Deletar observação">
+                                  <Trash size={12} />
                                 </button>
                               </div>
                             </div>
@@ -360,135 +392,76 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                 </tbody>
               </table>
             </div>
+
+            {/* Footer pagination */}
+            <div className="flex items-center justify-between px-4 py-2.5 border-t border-border bg-surface-muted/40 text-xs text-text-muted">
+              <span className="hidden sm:inline">
+                Mostrando {startRecord} a {endRecord} de {itens.length} itens
+              </span>
+              <span className="sm:hidden">{pagina}/{totalPaginas}</span>
+              <div className="flex gap-1">
+                <button type="button" disabled={pagina <= 1} onClick={() => setPagina((p) => p - 1)}
+                  className="px-2 py-1 border border-border rounded-md hover:bg-surface hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                  Anterior
+                </button>
+                <button type="button" disabled={pagina >= totalPaginas} onClick={() => setPagina((p) => p + 1)}
+                  className="px-2 py-1 border border-border rounded-md hover:bg-surface hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                  Próximo
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Mobile cards */}
-          <div className="lg:hidden space-y-3">
+          <div className="lg:hidden mt-4 space-y-2">
             {itensPagina.map((item) => {
-              const fornecedor = getFornecedorDisplay(item);
+              const fornecedor = item.fornecedor;
+              const level = getStatusLevel(item.statusCompra);
               return (
-                <div key={item.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-                  <div className="flex items-start justify-between mb-2">
-                    <span className="font-medium text-gray-800">Item {item.item}</span>
-                    <select
-                      value={item.statusCompra}
-                      onChange={(e) => handleStatusChange(item.id, e.target.value)}
-                      className="text-xs border border-gray-300 rounded px-2 bg-white text-gray-700 cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none w-full h-full min-h-[32px] appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%23666%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[length:14px] bg-[right_4px_center] pr-6"
-                    >
-                      {STATUS_COMPRA_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
+                <div key={item.id} className="bg-surface border border-border rounded-lg p-3">
+                  <div className="flex items-start justify-between mb-1.5">
+                    <span className="text-sm font-medium text-text-primary">Item {item.item}</span>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${STATUS_COLORS[level]}`}>
+                      {getStatusLabel(item.statusCompra)}
+                    </span>
                   </div>
-                  <p className="text-sm text-gray-600 mb-2 line-clamp-2" title={item.descricao}>
-                    {item.descricao}
-                  </p>
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-gray-500">
-                    <span>
-                      Qtd: <strong className="text-gray-700">{item.quantidade}</strong>
-                    </span>
-                    <span>
-                      Unid.: <strong className="text-gray-700">{item.unidadeMedida}</strong>
-                    </span>
-                    <span>
-                      Val. Unit. Est.:{' '}
-                      <strong className="text-gray-700">{formatMoney(item.valorUnitarioEstimado)}</strong>
-                    </span>
-                    <span>
-                      Val. Total: <strong className="text-gray-700">{formatMoney(item.valorTotal)}</strong>
-                    </span>
-                    <span>
-                      Val. Unit. Hom.:{' '}
-                      <strong className="text-gray-700">
-                        {item.valorUnitarioHomologado ? formatMoney(item.valorUnitarioHomologado) : '-'}
-                      </strong>
-                    </span>
-                    <span>
-                      Val. Total Hom.:{' '}
-                      <strong className="text-gray-700">
-                        {item.valorTotalHomologado ? formatMoney(item.valorTotalHomologado) : '-'}
-                      </strong>
-                    </span>
+                  <p className="text-xs text-text-secondary mb-2 line-clamp-2" title={item.descricao}>{item.descricao}</p>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-text-muted">
+                    <span>Qtd: <strong className="text-text-primary">{item.quantidade}</strong></span>
+                    <span>Unid.: <strong className="text-text-primary">{item.unidadeMedida}</strong></span>
+                    <span>V.U.Est.: <strong className="text-text-primary">{formatMoney(item.valorUnitarioEstimado)}</strong></span>
+                    <span>V.Total: <strong className="text-text-primary">{formatMoney(item.valorTotal)}</strong></span>
+                    <span>V.U.Hom.: <strong className="text-text-primary">{item.valorUnitarioHomologado ? formatMoney(item.valorUnitarioHomologado) : '-'}</strong></span>
+                    <span>V.T.Hom.: <strong className="text-text-primary">{item.valorTotalHomologado ? formatMoney(item.valorTotalHomologado) : '-'}</strong></span>
                     <span className="col-span-2 truncate">
-                      Fornecedor: <strong className="text-gray-700">{fornecedor?.nome ?? '-'}</strong>
+                      Fornecedor: <strong className="text-text-primary">{fornecedor?.razaoSocial ?? '-'}</strong>
                     </span>
                   </div>
-                  <div className="mt-3 pt-3 border-t border-gray-100">
+                  <div className="mt-2 pt-2 border-t border-border">
                     {editingId === item.id ? (
                       <div className="flex flex-col gap-1">
-                        <textarea
-                          className="border border-gray-300 rounded-lg px-2 py-1 text-xs resize-none focus:ring-2 focus:ring-blue-500 outline-none"
-                          rows={2}
-                          value={editValue}
-                          onChange={(e) => setEditValue(e.target.value)}
-                          placeholder="Adicionar observação..."
-                        />
+                        <textarea className="border border-border rounded-md px-2 py-1 text-xs resize-none bg-surface text-text-primary focus:ring-1 focus:ring-accent outline-none" rows={2}
+                          value={editValue} onChange={(e) => setEditValue(e.target.value)} placeholder="Adicionar observação..." />
                         <div className="flex gap-1">
-                          <button
-                            type="button"
-                            onClick={() => handleSave(item.id)}
-                            className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 transition-colors"
-                          >
-                            Salvar
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditingId(null)}
-                            className="text-xs bg-gray-200 text-gray-600 px-3 py-1 rounded hover:bg-gray-300 transition-colors"
-                          >
-                            Cancelar
-                          </button>
+                          <button type="button" onClick={() => handleSave(item.id)}
+                            className="text-xs bg-accent text-white px-3 py-1 rounded hover:bg-accent-hover transition-colors">Salvar</button>
+                          <button type="button" onClick={() => setEditingId(null)}
+                            className="text-xs border border-border text-text-muted px-3 py-1 rounded hover:bg-surface-muted transition-colors">Cancelar</button>
                         </div>
                       </div>
                     ) : (
                       <div className="flex items-center justify-between">
-                        <span className="text-xs text-gray-500">
-                          Observação: <strong className="text-gray-700">{item.observacoes || '-'}</strong>
+                        <span className="text-xs text-text-muted">
+                          Obs: <strong className="text-text-primary">{item.observacoes || '-'}</strong>
                         </span>
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => startEditing(item)}
-                            className="text-blue-600 hover:text-blue-800 transition-colors p-1"
-                            title="Editar observação"
-                          >
-                            <svg
-                              className="w-5 h-5"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              aria-hidden="true"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18 3a2 2 0 012 2v0a2 2 0 01-2 2h0l-9 9-4 1 1-4 9-9a2 2 0 012-2z"
-                              />
-                            </svg>
+                        <div className="flex gap-1">
+                          <button type="button" onClick={() => startEditing(item)}
+                            className="p-1 text-text-muted hover:text-accent transition-colors" title="Editar observação">
+                            <NotePencil size={14} />
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(item.id)}
-                            className="text-red-500 hover:text-red-700 transition-colors p-1"
-                            title="Deletar observação"
-                          >
-                            <svg
-                              className="w-5 h-5"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              aria-hidden="true"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                              />
-                            </svg>
+                          <button type="button" onClick={() => handleDelete(item.id)}
+                            className="p-1 text-text-muted hover:text-danger transition-colors" title="Deletar observação">
+                            <Trash size={14} />
                           </button>
                         </div>
                       </div>
@@ -498,32 +471,6 @@ export default function ContractDetail({ contrato, onBack }: Props) {
               );
             })}
           </div>
-
-          {itens.length > ITENS_POR_PAGINA && (
-            <div className="flex items-center justify-between mt-3 text-sm text-gray-500">
-              <span>
-                {itens.length} itens — Página {pagina} de {totalPaginas}
-              </span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={pagina <= 1}
-                  onClick={() => setPagina((p) => p - 1)}
-                  className="px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  Anterior
-                </button>
-                <button
-                  type="button"
-                  disabled={pagina >= totalPaginas}
-                  onClick={() => setPagina((p) => p + 1)}
-                  className="px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  Próxima
-                </button>
-              </div>
-            </div>
-          )}
         </>
       )}
     </div>

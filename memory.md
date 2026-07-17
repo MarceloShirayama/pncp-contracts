@@ -279,14 +279,18 @@ model Item {
 - Mobile cards preservados com novo estilo
 - TS clean, 8/8 testes passando
 
-#### Fase 4 ⏳ — ContractDetail: Tabela Itens com Sticky Columns
-- Header metadados compacto (2x5 grid)
-- Tabela 11 colunas: sticky left (Item), sticky right (Status), scroll horizontal no meio
-- Colunas condensadas (% fixas), fonte 13px
-- Status pill com cores (verde/amarelo/vermelho)
-- Avatar circular placeholder para fornecedor
-- Densidade toggle (Normal/Compacto) com localStorage
-- Footer paginação
+#### Fase 4 ✅ — ContractDetail: Tabela Itens com Sticky Columns (2026-07-17)
+- Header metadados compacto (2 linhas x 5 colunas, labels sem dois pontos)
+- Tabela 11 colunas: sticky left (Item, `z-10`), sticky right (Status, `z-10`), scroll horizontal no meio
+- Colunas condensadas com `%` + `min-w`, fonte 13px, linhas alternadas
+- Status em pill colorido (verde `success`, amarelo `warning`, vermelho `danger`, azul `info`) com dropdown popover de seleção
+- Avatar circular com inicial para fornecedor
+- Densidade toggle Normal/Compacto com persistência em localStorage
+- Loading skeleton (5 linhas `animate-pulse`)
+- Footer paginação estilo "Mostrando X a Y de Z itens"
+- Ícones Phosphor (ArrowLeft, ArrowUpRight, NotePencil, Trash)
+- Testes atualizados: badge SRP + label sem dois pontos
+- TS clean, 8/8 testes passando
 
 #### Fase 5 ⏳ — Polimento + Demais Seções
 - ImportSection, ExportSection, CheckResultadosSection redesenhadas

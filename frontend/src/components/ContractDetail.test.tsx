@@ -28,17 +28,17 @@ const contratoBase: Contrato = {
 describe('ContractDetail', () => {
   afterEach(cleanup);
 
-  it('renderiza badge "Registro de Preços" ao lado de Encerramento Proposta quando registroDePreco é "Sim"', () => {
+  it('renderiza badge "SRP" ao lado de Encerramento Proposta quando registroDePreco é "Sim"', () => {
     render(<ContractDetail contrato={contratoBase} onBack={vi.fn()} />);
-    expect(screen.getByText(/Encerramento Proposta:/)).toBeInTheDocument();
-    expect(screen.getByText(/Registro de Preços/)).toBeInTheDocument();
+    expect(screen.getByText(/Encerramento Proposta/)).toBeInTheDocument();
+    expect(screen.getByText(/SRP/)).toBeInTheDocument();
   });
 
-  it('não renderiza badge "Registro de Preços" quando registroDePreco não é "Sim"', () => {
+  it('não renderiza badge "SRP" quando registroDePreco não é "Sim"', () => {
     const contrato = { ...contratoBase, registroDePreco: 'Nao' };
     render(<ContractDetail contrato={contrato} onBack={vi.fn()} />);
-    expect(screen.getByText(/Encerramento Proposta:/)).toBeInTheDocument();
-    expect(screen.queryByText(/Registro de Preços/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Encerramento Proposta/)).toBeInTheDocument();
+    expect(screen.queryByText(/SRP/)).not.toBeInTheDocument();
   });
 
   it('renderiza link "Ver no PNCP" com href correto', () => {
