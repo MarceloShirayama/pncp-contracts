@@ -61,7 +61,7 @@ squad-git          → commit
 ### 3. Portão de qualidade (antes do commit)
 - [ ] Build passa (backend + frontend)
 - [ ] Todos os testes passam
-- [ ] Dependências atualizadas (`npm run backend-dependency` + `npm run frontend-dependency`)
+- [ ] Dependências atualizadas (`.opencode/scripts/deps.sh`)
 - [ ] Memory.md atualizado
 - [ ] Histórico de demandas atualizado
 - [ ] Revisão de código sem bloqueante
