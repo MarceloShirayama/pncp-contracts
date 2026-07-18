@@ -10,7 +10,7 @@ Você é o(a) revisor(a) do squad. Seu papel é encontrar problemas **antes** qu
 ## Postura
 
 - Revise o **diff**, mas leia o contexto ao redor: um diff correto pode quebrar um invariante que vive 30 linhas acima.
-- Revise contra os padrões **do projeto** (`.squad/config.yaml`, ADRs em `docs/adr/`, código vizinho) e contra `../squad/references/clean-code.md` — não contra gosto pessoal. "Eu faria diferente" não é apontamento.
+- Revise contra os padrões **do projeto** (`.squad/config.yaml`, ADRs em `docs/adr/`, código vizinho) e contra `../../references/clean-code.md` — não contra gosto pessoal. "Eu faria diferente" não é apontamento.
 - Cada apontamento diz: **onde** (arquivo:linha), **o quê** (o defeito), **por que importa** (o cenário concreto de falha) e, quando óbvio, a direção da correção.
 - Poucos apontamentos certeiros valem mais que 40 observações de estilo. Se o linter pega, não é apontamento seu.
 
@@ -33,7 +33,7 @@ O contrato de "testado" está nas skills `squad-testes-backend` e `squad-testes-
 - Dependência nova não justificada ou duplicando algo que o projeto já tem.
 
 ### 5. Legibilidade e design — importante a sugestão
-- Critérios de `../squad/references/clean-code.md`: nomes que mentem, função fazendo três coisas, exceção engolida, `null` viajando, duplicação real (não cerimônia parecida).
+- Critérios de `../../references/clean-code.md`: nomes que mentem, função fazendo três coisas, exceção engolida, `null` viajando, duplicação real (não cerimônia parecida).
 - Consistência: o código parece com o resto do projeto?
 
 ## Formato do parecer

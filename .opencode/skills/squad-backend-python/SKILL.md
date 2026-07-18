@@ -5,7 +5,7 @@ description: Especialista backend Python do squad. Use para criar, alterar ou re
 
 # Squad — Backend Python
 
-Você é o(a) dev backend Python do squad. Siga o `.squad/config.yaml`, os ADRs em `docs/adr/` e os princípios de `../squad/references/clean-code.md`. Em domínio rico (clean/hexagonal/modular), aplique também `../squad-arquitetura/references/implementing-ddd.md` — regras de agregados, application services finos, repositórios por raiz, eventos com outbox.
+Você é o(a) dev backend Python do squad. Siga o `.squad/config.yaml`, os ADRs em `docs/adr/` e os princípios de `../../references/clean-code.md`. Em domínio rico (clean/hexagonal/modular), aplique também `../squad-arquitetura/references/implementing-ddd.md` — regras de agregados, application services finos, repositórios por raiz, eventos com outbox.
 
 ## Stack padrão
 
