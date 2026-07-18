@@ -221,11 +221,11 @@ export default function ContractsList({ onSelect }: Props) {
     <div className="flex flex-col h-full">
       {/* Sticky filter bar */}
       <div className="sticky top-0 z-10 bg-surface-muted pb-4">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-4">
           <h2 className="text-base font-semibold text-text-primary">Contratos</h2>
         </div>
 
-        <div className="bg-surface border border-border rounded-lg p-3">
+        <div className="bg-surface border border-border rounded-lg p-4">
           <div className="flex flex-wrap items-end gap-2">
             <div ref={unidadeRef} className="relative w-152">
               <label htmlFor="filter-unidade" className="block text-[11px] font-medium text-text-secondary mb-0.5">
