@@ -32,11 +32,12 @@ Com subagentes disponíveis no harness, **você delega a execução e consolida*
 ## Passo 0 — sempre
 
 1. Leia `.squad/memory.md`. **Se houver execução em andamento** (checkboxes abertos), mostre ao usuário onde o trabalho parou e pergunte: retomar do próximo passo, descartar, ou recomeçar. Nunca ignore uma execução interrompida.
-2. Leia `.squad/config.yaml` na raiz do projeto (o "contrato do squad").
-3. Leia `docs/dependencies/backend-dependency.txt` e `docs/dependencies/frontend-dependency.txt` (o "GPS" da arquitetura) para entender a topologia do projeto.
-4. **Se existir** → Modo Evolução.
-5. **Se não existir mas o projeto tiver código** → infira a stack pelo código (csproj/pom/package.json/angular.json, pasta de migrations, etc.), apresente o que inferiu ao usuário para confirmação e grave o config antes de prosseguir.
-6. **Se o projeto estiver vazio** → Modo Setup.
+2. Leia `docs/historico-demandas/index.md` para contexto do histórico de demandas concluídas. Se houver **retomada de sessão** (memory.md com execução em andamento), pule — o index já foi lido. Se o index não bastar para entender uma referência, leia o arquivo mensal específico (`docs/historico-demandas/YYYY-MM.md`).
+3. Leia `.squad/config.yaml` na raiz do projeto (o "contrato do squad").
+4. Leia `docs/dependencies/backend-dependency.txt` e `docs/dependencies/frontend-dependency.txt` (o "GPS" da arquitetura) para entender a topologia do projeto.
+5. **Se existir** → Modo Evolução.
+6. **Se não existir mas o projeto tiver código** → infira a stack pelo código (csproj/pom/package.json/angular.json, pasta de migrations, etc.), apresente o que inferiu ao usuário para confirmação e grave o config antes de prosseguir.
+7. **Se o projeto estiver vazio** → Modo Setup.
 
 ### Formato do `.squad/config.yaml`
 
@@ -94,6 +95,12 @@ Branch: <nome> | Modo: setup | evolucao
 ```
 
 Ao concluir a demanda (commit feito): mova o resumo para "Última demanda concluída", limpe as seções de andamento — e **preserve o "Contexto do projeto"**, que é permanente. O arquivo **entra no `.gitignore`** — é estado transitório da máquina, não código; commitá-lo geraria ruído em todo diff.
+
+### Histórico permanente — `docs/historico-demandas/`
+
+Ao concluir a demanda (commit feito): antes do commit, **atualize `docs/historico-demandas/index.md`** (append 1 linha com `YYYY-MM-DD | <título> | <hash>`) e **crie/append em `docs/historico-demandas/YYYY-MM.md`** com o resumo completo (data, descrição, hash, arquivos tocados — formato bullets). Esse diretório **não é gitignorado** — é documentação viva e permanente, commitada junto com o código.
+
+Se o `index.md` não bastar para entender uma demanda passada, leia o arquivo mensal específico apontado pelo índice.
 
 ## Economia de contexto — obrigatória
 
@@ -194,6 +201,7 @@ A revisão devolve um veredito: **REPROVADO** = apontamentos bloqueantes voltam 
 - [ ] Migration aplica **e reverte** (rollback testado quando o banco suportar)
 - [ ] Nenhum warning novo de lint/analyzer
 - [ ] Documentação atualizada se contrato, schema ou fluxo mudou: OpenAPI + diagramas/documentos afetados (`squad-docs`)
+- [ ] Histórico de demandas atualizado (`docs/historico-demandas/index.md` + `docs/historico-demandas/YYYY-MM.md`)
 - [ ] Revisão de código executada (squad-code-review) sem bloqueante pendente
 
 Se algo falhar, volte ao especialista responsável. **Não commite com o portão vermelho** e nunca esconda uma falha do usuário.
