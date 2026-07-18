@@ -75,7 +75,7 @@ export class FetchContratacoesUseCase {
 
       let pageResult: PncpPageResponse;
       try {
-        pageResult = await this.apiClient.fetchContratacoes(params);
+        pageResult = await this.apiClient.fetchContratacoes(params, shouldAbort);
       } catch (err) {
         const msg = `Erro na pagina ${paginaAtual}: ${err instanceof Error ? err.message : String(err)}`;
         erros.push(msg);
@@ -97,7 +97,7 @@ export class FetchContratacoesUseCase {
           const ref = `${item.orgaoEntidade.cnpj}/${item.anoCompra}/${item.sequencialCompra}`;
           progress?.onContractStart(ref, totalContratos + 1, total);
 
-          const imported = await this.processItem(item, progress?.onItemProgress);
+          const imported = await this.processItem(item, progress?.onItemProgress, shouldAbort);
           if (imported) {
             totalContratos++;
           } else {
@@ -121,6 +121,7 @@ export class FetchContratacoesUseCase {
   private async processItem(
     item: PncpContratacaoItem,
     onItemProgress?: (itemCurrent: number) => void,
+    shouldAbort?: () => boolean,
   ): Promise<boolean> {
     if (item.dataEncerramentoProposta === null || item.dataEncerramentoProposta === undefined) {
       return false;
@@ -176,6 +177,7 @@ export class FetchContratacoesUseCase {
         item.anoCompra,
         item.sequencialCompra,
         onItemProgress,
+        shouldAbort,
       );
     } catch (err) {
       // 404 significa que a contratacao nao possui itens no endpoint — prossegue sem itens

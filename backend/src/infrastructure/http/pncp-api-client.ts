@@ -116,7 +116,7 @@ export class PncpApiClient {
     this.lastRequestTime = Date.now();
   }
 
-  async fetchContratacoes(params: FetchParams): Promise<PncpPageResponse> {
+  async fetchContratacoes(params: FetchParams, shouldAbort?: () => boolean): Promise<PncpPageResponse> {
     await this.rateLimit();
     const query = new URLSearchParams();
     query.set('dataInicial', normalizarData(params.dataInicial));
@@ -132,7 +132,7 @@ export class PncpApiClient {
     if (params.tamanhoPagina) query.set('tamanhoPagina', String(params.tamanhoPagina));
 
     const url = `${CONSULTA_URL}/v1/contratacoes/publicacao?${query.toString()}`;
-    const response = await fetchWithRetry(url);
+    const response = await fetchWithRetry(url, undefined, 10, shouldAbort);
     if (!response.ok) {
       throw new Error(`Falha ao buscar contratacoes: ${response.status}`);
     }
@@ -144,14 +144,16 @@ export class PncpApiClient {
     ano: number,
     sequencial: number,
     onItemProgress?: (itemCurrent: number) => void,
+    shouldAbort?: () => boolean,
   ): Promise<PncpItemDto[]> {
     const itens: PncpItemDto[] = [];
     const MAX_ITEMS = 2000;
 
     for (let numeroItem = 1; numeroItem <= MAX_ITEMS; numeroItem++) {
+      if (shouldAbort?.()) throw new Error('Importação cancelada');
       await this.rateLimit();
       const url = `${API_URL}/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens/${numeroItem}`;
-      const response = await fetchWithRetry(url);
+      const response = await fetchWithRetry(url, undefined, 10, shouldAbort);
 
       if (response.status === 404) {
         break;
@@ -183,10 +185,12 @@ export class PncpApiClient {
     ano: number,
     sequencial: number,
     numeroItem: number,
+    shouldAbort?: () => boolean,
   ): Promise<PncpResultadoDto[]> {
+    if (shouldAbort?.()) throw new Error('Importação cancelada');
     await this.rateLimit();
     const url = `${API_URL}/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens/${numeroItem}/resultados`;
-    const response = await fetchWithRetry(url);
+    const response = await fetchWithRetry(url, undefined, 10, shouldAbort);
     if (!response.ok) {
       throw new Error(`Falha ao buscar resultados: ${response.status} ${response.statusText}`);
     }

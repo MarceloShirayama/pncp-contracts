@@ -52,6 +52,7 @@ export async function contratacoesRoutes(app: FastifyInstance) {
     let aborted = false;
     request.raw.on('close', () => {
       aborted = true;
+      console.log('[Import] Client disconnected — cancelamento solicitado');
     });
 
     try {
