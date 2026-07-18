@@ -14,6 +14,13 @@ interface CheckResult {
   erros: string[];
 }
 
+export interface CheckProgress {
+  onTotal(total: number): void;
+  onContractStart(ref: string, current: number, total: number): void;
+  onItemProgress(current: number): void;
+  onError(error: string): void;
+}
+
 export class CheckItemResultadosUseCase {
   constructor(
     private readonly contratoRepo: ContratoRepository,
@@ -22,7 +29,7 @@ export class CheckItemResultadosUseCase {
     private readonly apiClient: PncpApiClient,
   ) {}
 
-  async execute(): Promise<CheckResult> {
+  async execute(progress?: CheckProgress, shouldAbort?: () => boolean): Promise<CheckResult> {
     const erros: string[] = [];
     let totalItensVerificados = 0;
     let totalItensAtualizados = 0;
@@ -31,14 +38,20 @@ export class CheckItemResultadosUseCase {
     const meuCnpj = (process.env.MINHA_EMPRESA_CNPJ || '').replace(/\D/g, '');
 
     const encerrados: ContratoEncerrado[] = await this.contratoRepo.findEncerrados();
+    progress?.onTotal(encerrados.length);
 
-    for (const c of encerrados) {
+    for (let i = 0; i < encerrados.length; i++) {
+      const c = encerrados[i];
+      if (shouldAbort?.()) break;
+      const ref = `${c.orgaoCnpj}/${c.anoCompra}/${c.sequencialCompra}`;
+      progress?.onContractStart(ref, i + 1, encerrados.length);
       try {
         const itens = await this.itemRepo.findByContrato(c.contratoId);
         const itensSemResultado = itens.filter((i) => i.statusCompra === 'NAO_PARTICIPAMOS' && !i.fornecedorId);
 
         for (const item of itensSemResultado) {
           totalItensVerificados++;
+          progress?.onItemProgress(totalItensVerificados);
           try {
             const resultados = await this.apiClient.fetchResultadosItem(
               c.orgaoCnpj,

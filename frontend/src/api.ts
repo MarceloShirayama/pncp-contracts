@@ -16,6 +16,12 @@ export type ImportEvent =
   | { type: 'itemProgress'; current: number }
   | { type: 'cancelled' };
 
+export type CheckEvent =
+  | { type: 'total'; total: number }
+  | { type: 'contractStart'; ref: string; current: number; total: number }
+  | { type: 'itemProgress'; current: number }
+  | { type: 'cancelled' };
+
 const BASE = '/api/contratacoes';
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
@@ -125,6 +131,81 @@ export async function searchUnidades(q: string, signal?: AbortSignal): Promise<U
 
 export async function getContrato(id: number): Promise<ContratoDetail> {
   return request(`${BASE}/${id}`);
+}
+
+export async function checkResultadosStream(
+  onEvent?: (event: CheckEvent) => void,
+  signal?: AbortSignal,
+): Promise<CheckResultadosResult> {
+  const res = await fetch(`${BASE}/check-resultados`, { method: 'POST', signal });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(body.error ?? `HTTP ${res.status}`);
+  }
+
+  if (!onEvent) {
+    return res.json() as Promise<CheckResultadosResult>;
+  }
+
+  const reader = res.body?.getReader();
+  if (!reader) {
+    return res.json() as Promise<CheckResultadosResult>;
+  }
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let eventType = '';
+  let eventData = '';
+
+  return new Promise<CheckResultadosResult>((resolve, reject) => {
+    (async () => {
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            if (line.startsWith('event: ')) {
+              eventType = line.slice(7).trim();
+            } else if (line.startsWith('data: ')) {
+              eventData = line.slice(6);
+            } else if (line === '') {
+              if (eventType === 'total') {
+                onEvent({ type: 'total', total: JSON.parse(eventData).total });
+              } else if (eventType === 'contractStart') {
+                const d = JSON.parse(eventData);
+                onEvent({ type: 'contractStart', ref: d.ref, current: d.current, total: d.total });
+              } else if (eventType === 'itemProgress') {
+                onEvent({ type: 'itemProgress', current: JSON.parse(eventData).current });
+              } else if (eventType === 'cancelled') {
+                onEvent({ type: 'cancelled' });
+                reject(new Error('Verificação cancelada'));
+                return;
+              } else if (eventType === 'complete') {
+                resolve(JSON.parse(eventData));
+                return;
+              } else if (eventType === 'error') {
+                reject(new Error(JSON.parse(eventData).message));
+                return;
+              }
+              eventType = '';
+              eventData = '';
+            }
+          }
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          reject(new Error('Verificação cancelada'));
+        } else {
+          reject(err);
+        }
+      }
+    })();
+  });
 }
 
 export async function checkResultados(): Promise<CheckResultadosResult> {

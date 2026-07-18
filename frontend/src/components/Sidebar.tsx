@@ -1,4 +1,5 @@
 import { Archive, Bell, Clipboard, FileArrowDown, List, MagnifyingGlass, Moon, Sun, X } from '@phosphor-icons/react';
+import { useCheck } from '../CheckContext';
 import { useImport } from '../ImportContext';
 
 type Tab = 'importar' | 'contratos' | 'verificar' | 'exportar';
@@ -33,14 +34,25 @@ export default function Sidebar({
 }: Props) {
   const {
     isImporting,
-    isCancelling,
-    contractRef,
-    contractCurrent,
-    contractTotal,
-    itemCurrent,
+    isCancelling: importCancelling,
+    contractRef: importRef,
+    contractCurrent: importCurrent,
+    contractTotal: importTotal,
+    itemCurrent: importItemCurrent,
     cancelImport,
   } = useImport();
-  const contractPercent = contractTotal > 0 ? Math.round((contractCurrent / contractTotal) * 100) : 0;
+  const importPercent = importTotal > 0 ? Math.round((importCurrent / importTotal) * 100) : 0;
+
+  const {
+    isChecking,
+    isCancelling: checkCancelling,
+    contractRef: checkRef,
+    contractCurrent: checkCurrent,
+    contractTotal: checkTotal,
+    itemCurrent: checkItemCurrent,
+    cancelCheck,
+  } = useCheck();
+  const checkPercent = checkTotal > 0 ? Math.round((checkCurrent / checkTotal) * 100) : 0;
 
   const sidebarContent = (
     <div className={`flex flex-col h-full ${collapsed ? 'w-14' : 'w-56'} transition-all duration-200`}>
@@ -96,11 +108,11 @@ export default function Sidebar({
             <button
               type="button"
               onClick={cancelImport}
-              disabled={isCancelling}
+              disabled={importCancelling}
               className="w-8 h-8 flex items-center justify-center"
-              title={`Importando ${contractCurrent} de ${contractTotal} contratos — Item ${itemCurrent} — Clique para cancelar`}
+              title={`Importando ${importCurrent} de ${importTotal} contratos — Item ${importItemCurrent} — Clique para cancelar`}
             >
-              {isCancelling ? (
+              {importCancelling ? (
                 <span className="text-xs text-text-muted">...</span>
               ) : (
                 <svg className="animate-spin h-4 w-4 text-danger" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -128,13 +140,13 @@ export default function Sidebar({
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="text-text-muted">Contratos</span>
                   <span className="text-text-primary font-medium">
-                    {contractCurrent}/{contractTotal}
+                    {importCurrent}/{importTotal}
                   </span>
                 </div>
                 <div className="w-full bg-info/20 rounded-full h-1.5">
                   <div
                     className="bg-accent h-1.5 rounded-full transition-all"
-                    style={{ width: `${contractPercent}%` }}
+                    style={{ width: `${importPercent}%` }}
                   />
                 </div>
               </div>
@@ -142,20 +154,20 @@ export default function Sidebar({
               <div className="px-2.5 space-y-1.5">
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="text-text-muted">Itens</span>
-                  <span className="text-text-primary font-medium">{itemCurrent}</span>
+                  <span className="text-text-primary font-medium">{importItemCurrent}</span>
                 </div>
                 <div className="w-full bg-info/20 rounded-full h-1.5">
                   <div
                     className="bg-accent/60 h-1.5 rounded-full transition-all"
-                    style={{ width: `${Math.min(itemCurrent, 100)}%` }}
+                    style={{ width: `${Math.min(importItemCurrent, 100)}%` }}
                   />
                 </div>
               </div>
 
-              {contractRef && (
+              {importRef && (
                 <div className="px-2.5">
-                  <p className="text-[10px] text-text-muted truncate" title={contractRef}>
-                    {contractRef}
+                  <p className="text-[10px] text-text-muted truncate" title={importRef}>
+                    {importRef}
                   </p>
                 </div>
               )}
@@ -164,10 +176,98 @@ export default function Sidebar({
                 <button
                   type="button"
                   onClick={cancelImport}
-                  disabled={isCancelling}
+                  disabled={importCancelling}
                   className="w-full border border-danger/40 text-danger text-[11px] font-medium px-2 py-1 rounded-md hover:bg-danger/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
-                  {isCancelling ? 'Cancelando...' : 'Cancelar'}
+                  {importCancelling ? 'Cancelando...' : 'Cancelar'}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Check progress */}
+      {isChecking && (
+        <div
+          className={`border-t border-border py-2 px-2 ${collapsed ? 'flex flex-col items-center gap-2' : 'space-y-2'}`}
+        >
+          {collapsed ? (
+            <button
+              type="button"
+              onClick={cancelCheck}
+              disabled={checkCancelling}
+              className="w-8 h-8 flex items-center justify-center"
+              title={`Verificando ${checkCurrent} de ${checkTotal} contratos — Item ${checkItemCurrent} — Clique para cancelar`}
+            >
+              {checkCancelling ? (
+                <span className="text-xs text-text-muted">...</span>
+              ) : (
+                <svg className="animate-spin h-4 w-4 text-warning" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+              )}
+            </button>
+          ) : (
+            <>
+              <div className="flex items-center gap-2 px-2.5">
+                <svg
+                  className="animate-spin h-3.5 w-3.5 shrink-0 text-warning"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                <span className="text-xs font-medium text-text-primary">Verificando...</span>
+              </div>
+
+              <div className="px-2.5 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-text-muted">Contratos</span>
+                  <span className="text-text-primary font-medium">
+                    {checkCurrent}/{checkTotal}
+                  </span>
+                </div>
+                <div className="w-full bg-info/20 rounded-full h-1.5">
+                  <div
+                    className="bg-warning h-1.5 rounded-full transition-all"
+                    style={{ width: `${checkPercent}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="px-2.5 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-text-muted">Itens</span>
+                  <span className="text-text-primary font-medium">{checkItemCurrent}</span>
+                </div>
+                <div className="w-full bg-info/20 rounded-full h-1.5">
+                  <div
+                    className="bg-warning/60 h-1.5 rounded-full transition-all"
+                    style={{ width: `${Math.min(checkItemCurrent, 100)}%` }}
+                  />
+                </div>
+              </div>
+
+              {checkRef && (
+                <div className="px-2.5">
+                  <p className="text-[10px] text-text-muted truncate" title={checkRef}>
+                    {checkRef}
+                  </p>
+                </div>
+              )}
+
+              <div className="px-2.5 pt-0.5">
+                <button
+                  type="button"
+                  onClick={cancelCheck}
+                  disabled={checkCancelling}
+                  className="w-full border border-danger/40 text-danger text-[11px] font-medium px-2 py-1 rounded-md hover:bg-danger/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                  {checkCancelling ? 'Cancelando...' : 'Cancelar'}
                 </button>
               </div>
             </>

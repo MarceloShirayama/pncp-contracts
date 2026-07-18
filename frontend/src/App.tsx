@@ -1,5 +1,6 @@
 import { List } from '@phosphor-icons/react';
 import { useState } from 'react';
+import { CheckProvider } from './CheckContext';
 import { ImportProvider } from './ImportContext';
 import { ThemeProvider, useTheme } from './ThemeContext';
 import Sidebar from './components/Sidebar';
@@ -56,9 +57,11 @@ function AppContent() {
 export default function App() {
   return (
     <ThemeProvider>
-      <ImportProvider>
-        <AppContent />
-      </ImportProvider>
+      <CheckProvider>
+        <ImportProvider>
+          <AppContent />
+        </ImportProvider>
+      </CheckProvider>
     </ThemeProvider>
   );
 }

@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import type { CheckProgress } from '../../application/use-cases/check-item-resultados';
 import type { FetchProgress } from '../../application/use-cases/fetch-contratacoes';
 import { Item, type StatusCompra } from '../../domain/entities/item';
 import { createDependencies } from '../composition-root';
@@ -111,9 +112,43 @@ export async function contratacoesRoutes(app: FastifyInstance) {
     return listContratos.execute(filters as never);
   });
 
-  app.post('/api/contratacoes/check-resultados', async () => {
-    const result = await checkResultados.execute();
-    return result;
+  app.post('/api/contratacoes/check-resultados', async (request, reply) => {
+    reply.hijack();
+    const raw = reply.raw;
+    raw.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+
+    const send = (event: string, data: unknown) => {
+      raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    };
+
+    request.raw.on('close', () => {
+      console.log('[Check] Client disconnected — cancelamento solicitado');
+    });
+
+    const shouldAbort = () => request.raw.socket?.destroyed ?? false;
+
+    try {
+      const progress: CheckProgress = {
+        onTotal: (total) => send('total', { total }),
+        onContractStart: (ref, current, total) => send('contractStart', { ref, current, total }),
+        onItemProgress: (current) => send('itemProgress', { current }),
+        onError: (msg) => send('error', { message: msg }),
+      };
+      const result = await checkResultados.execute(progress, shouldAbort);
+      send('complete', result);
+    } catch (err) {
+      if (err instanceof Error && err.message === 'Verificação cancelada pelo usuário') {
+        send('cancelled', {});
+      } else {
+        send('error', { message: err instanceof Error ? err.message : 'Erro desconhecido' });
+      }
+    }
+    raw.end();
   });
 
   app.get('/api/contratacoes/export', async (request, reply) => {
