@@ -6,6 +6,8 @@ import type {
   FetchContratacoesResult,
   ListContratosParams,
   ListContratosResult,
+  ListItensParams,
+  ListItensResult,
   UnidadeResult,
 } from './types';
 
@@ -114,6 +116,13 @@ export async function fetchContratacoes(
       }
     })();
   });
+}
+
+export async function listItens(params: ListItensParams = {}): Promise<ListItensResult> {
+  const qs = new URLSearchParams(
+    Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== '')),
+  ).toString();
+  return request(`/api/itens${qs ? `?${qs}` : ''}`);
 }
 
 export async function listContratos(params: ListContratosParams = {}): Promise<ListContratosResult> {

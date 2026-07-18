@@ -1,8 +1,8 @@
-import { Archive, Bell, Clipboard, FileArrowDown, List, MagnifyingGlass, Moon, Sun, X } from '@phosphor-icons/react';
+import { Archive, Bell, Clipboard, FileArrowDown, List, ListDashes, MagnifyingGlass, Moon, Sun, X } from '@phosphor-icons/react';
 import { useCheck } from '../CheckContext';
 import { useImport } from '../ImportContext';
 
-type Tab = 'importar' | 'contratos' | 'verificar' | 'exportar';
+type Tab = 'importar' | 'contratos' | 'verificar' | 'exportar' | 'itens';
 
 interface Props {
   activeTab: Tab;
@@ -18,6 +18,7 @@ interface Props {
 const NAV_ITEMS: { key: Tab; label: string; icon: typeof List }[] = [
   { key: 'importar', label: 'Importar', icon: Archive },
   { key: 'contratos', label: 'Contratos', icon: Clipboard },
+  { key: 'itens', label: 'Itens', icon: ListDashes },
   { key: 'verificar', label: 'Resultados', icon: MagnifyingGlass },
   { key: 'exportar', label: 'Exportar', icon: FileArrowDown },
 ];

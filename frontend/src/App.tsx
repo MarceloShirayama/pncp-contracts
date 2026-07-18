@@ -1,5 +1,5 @@
 import { List } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { CheckProvider } from './CheckContext';
 import { ImportProvider } from './ImportContext';
 import { ThemeProvider, useTheme } from './ThemeContext';
@@ -7,19 +7,48 @@ import Sidebar from './components/Sidebar';
 import ContratosPage from './pages/ContratosPage';
 import ExportPage from './pages/ExportPage';
 import ImportPage from './pages/ImportPage';
+import ItensPage from './pages/ItensPage';
 import ResultadosPage from './pages/ResultadosPage';
 
-type Tab = 'importar' | 'contratos' | 'verificar' | 'exportar';
+type Tab = 'importar' | 'contratos' | 'verificar' | 'exportar' | 'itens';
 
 function AppContent() {
   const [tab, setTab] = useState<Tab>('contratos');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pendingContratoId, setPendingContratoId] = useState<number | null>(null);
+  const detailSourceTab = useRef<Tab | null>(null);
   const { theme, toggleTheme } = useTheme();
 
   const handleTabChange = (newTab: Tab) => {
+    detailSourceTab.current = null;
+    setPendingContratoId(null);
     setTab(newTab);
   };
+
+  const handleViewContrato = useCallback((id: number) => {
+    detailSourceTab.current = 'itens';
+    setPendingContratoId(id);
+    setTab('contratos');
+  }, []);
+
+  const handleClearPendingContrato = useCallback(() => {
+    setPendingContratoId(null);
+  }, []);
+
+  const handleSelectContrato = useCallback(() => {
+    detailSourceTab.current = null;
+  }, []);
+
+  const handleBackFromDetail = useCallback(() => {
+    if (detailSourceTab.current === 'itens') {
+      setPendingContratoId(null);
+      setTab('itens');
+    }
+  }, []);
+
+  const pageClass = (pageTab: Tab) =>
+    pageTab !== tab ? 'hidden' : '';
 
   return (
     <div className="flex min-h-screen bg-surface-muted text-text-primary">
@@ -44,10 +73,18 @@ function AppContent() {
           >
             <List size={20} />
           </button>
-          {tab === 'importar' && <ImportPage />}
-          {tab === 'contratos' && <ContratosPage />}
-          {tab === 'verificar' && <ResultadosPage />}
-          {tab === 'exportar' && <ExportPage />}
+          <div className={pageClass('importar')}><ImportPage /></div>
+          <div className={pageClass('contratos')}>
+            <ContratosPage
+              pendingContratoId={pendingContratoId}
+              onClearPendingContrato={handleClearPendingContrato}
+              onBackFromDetail={handleBackFromDetail}
+              onSelectContrato={handleSelectContrato}
+            />
+          </div>
+          <div className={pageClass('verificar')}><ResultadosPage /></div>
+          <div className={pageClass('exportar')}><ExportPage /></div>
+          <div className={pageClass('itens')}><ItensPage onViewContrato={handleViewContrato} /></div>
         </main>
       </div>
     </div>

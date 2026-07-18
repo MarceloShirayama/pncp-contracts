@@ -59,6 +59,7 @@ src/application/use-cases/list-contratos.test.ts → src/application/use-cases/l
 src/application/use-cases/list-contratos.test.ts → node_modules/vitest/dist/index.d.ts
 src/application/use-cases/list-contratos.ts → src/domain/entities/contrato.ts
 src/application/use-cases/list-contratos.ts → src/domain/repositories/contrato-repository.ts
+src/application/use-cases/list-itens.ts → src/domain/repositories/item-repository.ts
 src/infrastructure/database/prisma.ts → node_modules/@prisma/client/default.d.ts
 src/infrastructure/database/repositories/prisma-contrato-repository.ts → src/domain/entities/contrato.ts
 src/infrastructure/database/repositories/prisma-contrato-repository.ts → src/domain/repositories/contrato-repository.ts
@@ -87,6 +88,7 @@ src/presentation/composition-root.ts → src/application/use-cases/check-item-re
 src/presentation/composition-root.ts → src/application/use-cases/export-to-xlsx.ts
 src/presentation/composition-root.ts → src/application/use-cases/fetch-contratacoes.ts
 src/presentation/composition-root.ts → src/application/use-cases/list-contratos.ts
+src/presentation/composition-root.ts → src/application/use-cases/list-itens.ts
 src/presentation/composition-root.ts → src/domain/repositories/contrato-repository.ts
 src/presentation/composition-root.ts → src/domain/repositories/fornecedor-repository.ts
 src/presentation/composition-root.ts → src/domain/repositories/item-repository.ts

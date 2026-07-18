@@ -49,12 +49,13 @@ afterEach(() => {
 });
 
 describe('Sidebar', () => {
-  it('renderiza todos os 4 itens de navegação', () => {
+  it('renderiza todos os itens de navegação', () => {
     mockUseImport.mockReturnValue(defaultImportState());
     mockUseCheck.mockReturnValue(defaultCheckState());
     render(<Sidebar {...defaultProps} />);
     expect(screen.getByText('Importar')).toBeInTheDocument();
     expect(screen.getByText('Contratos')).toBeInTheDocument();
+    expect(screen.getByText('Itens')).toBeInTheDocument();
     expect(screen.getByText('Resultados')).toBeInTheDocument();
     expect(screen.getByText('Exportar')).toBeInTheDocument();
   });

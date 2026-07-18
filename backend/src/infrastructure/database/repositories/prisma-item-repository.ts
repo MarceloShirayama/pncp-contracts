@@ -1,8 +1,109 @@
 import { Item, type StatusCompra } from '../../../domain/entities/item';
-import type { ItemRepository } from '../../../domain/repositories/item-repository';
+import type { ItemFilters, ItemRepository, ItemRow } from '../../../domain/repositories/item-repository';
 import prisma from '../prisma';
 
 export class PrismaItemRepository implements ItemRepository {
+  async findWithFilters(filters: ItemFilters): Promise<{ data: ItemRow[]; total: number }> {
+    const where: Record<string, unknown> = {};
+    const contratoWhere: Record<string, unknown> = {};
+
+    if (filters.descricao) {
+      where.descricao = { contains: filters.descricao };
+    }
+    if (filters.statusCompra) {
+      where.statusCompra = filters.statusCompra;
+    }
+    if (filters.dataPublicacaoInicio || filters.dataPublicacaoFim) {
+      contratoWhere.dataPublicacaoPncp = {};
+      if (filters.dataPublicacaoInicio) {
+        (contratoWhere.dataPublicacaoPncp as Record<string, string>).gte = filters.dataPublicacaoInicio;
+      }
+      if (filters.dataPublicacaoFim) {
+        (contratoWhere.dataPublicacaoPncp as Record<string, string>).lte = filters.dataPublicacaoFim;
+      }
+    }
+    if (filters.dataEncerramentoInicio || filters.dataEncerramentoFim) {
+      contratoWhere.dataEncerramentoProposta = {};
+      if (filters.dataEncerramentoInicio) {
+        (contratoWhere.dataEncerramentoProposta as Record<string, string>).gte = filters.dataEncerramentoInicio;
+      }
+      if (filters.dataEncerramentoFim) {
+        (contratoWhere.dataEncerramentoProposta as Record<string, string>).lte = filters.dataEncerramentoFim;
+      }
+    }
+    if (Object.keys(contratoWhere).length > 0) {
+      where.contrato = contratoWhere;
+    }
+
+    const pagina = filters.pagina ?? 1;
+    const limite = filters.limite ?? 20;
+    const skip = (pagina - 1) * limite;
+
+    const orderBy: Record<string, string>[] = [];
+    if (filters.sortBy) {
+      orderBy.push({ [filters.sortBy]: filters.sortOrder ?? 'asc' });
+    } else {
+      orderBy.push({ id: 'desc' });
+    }
+
+    const [records, total] = await Promise.all([
+      prisma.item.findMany({
+        where: where as never,
+        include: {
+          contrato: {
+            include: {
+              unidade: {
+                include: {
+                  orgao: true,
+                },
+              },
+            },
+          },
+        },
+        orderBy,
+        skip,
+        take: limite,
+      }),
+      prisma.item.count({ where: where as never }),
+    ]);
+
+    const data: ItemRow[] = records.map((r) => ({
+      id: r.id,
+      contratoId: r.contratoId,
+      item: r.item,
+      descricao: r.descricao,
+      quantidade: r.quantidade,
+      unidadeMedida: r.unidadeMedida,
+      valorUnitarioEstimado: r.valorUnitarioEstimado,
+      valorTotal: r.valorTotal,
+      valorContratado: r.valorContratado,
+      observacoes: r.observacoes,
+      dataEmpenho: r.dataEmpenho,
+      numeroEmpenho: r.numeroEmpenho,
+      dataEntrega: r.dataEntrega,
+      dataPagamento: r.dataPagamento,
+      dataPrevisaoPagamento: r.dataPrevisaoPagamento,
+      numeroNfVenda: r.numeroNfVenda,
+      valorUnitarioHomologado: r.valorUnitarioHomologado,
+      valorTotalHomologado: r.valorTotalHomologado,
+      statusCompra: r.statusCompra,
+      fornecedorId: r.fornecedorId,
+      contrato: {
+        numeroCompra: r.contrato.numeroCompra,
+        modalidadeNome: r.contrato.modalidadeNome,
+        dataPublicacaoPncp: r.contrato.dataPublicacaoPncp,
+        dataEncerramentoProposta: r.contrato.dataEncerramentoProposta,
+        unidade: {
+          codigoUnidade: r.contrato.unidade.codigoUnidade,
+          nomeUnidade: r.contrato.unidade.nomeUnidade,
+          orgao: { razaoSocial: r.contrato.unidade.orgao.razaoSocial },
+        },
+      },
+    }));
+
+    return { data, total };
+  }
+
   async findById(id: number): Promise<Item | null> {
     const record = await prisma.item.findUnique({ where: { id } });
     return record ? this.toDomain(record) : null;

@@ -2,6 +2,7 @@ import { CheckItemResultadosUseCase } from '../application/use-cases/check-item-
 import { ExportToXlsxUseCase } from '../application/use-cases/export-to-xlsx';
 import { FetchContratacoesUseCase } from '../application/use-cases/fetch-contratacoes';
 import { ListContratosUseCase } from '../application/use-cases/list-contratos';
+import { ListItensUseCase } from '../application/use-cases/list-itens';
 import { PrismaContratoRepository } from '../infrastructure/database/repositories/prisma-contrato-repository';
 import { PrismaFornecedorRepository } from '../infrastructure/database/repositories/prisma-fornecedor-repository';
 import { PrismaItemRepository } from '../infrastructure/database/repositories/prisma-item-repository';
@@ -19,6 +20,7 @@ interface Dependencies {
   fetchContratacoes: FetchContratacoesUseCase;
   checkResultados: CheckItemResultadosUseCase;
   listContratos: ListContratosUseCase;
+  listItens: ListItensUseCase;
   exportToXlsx: ExportToXlsxUseCase;
   contratoRepo: ContratoRepository;
   itemRepo: ItemRepository;
@@ -43,6 +45,7 @@ export function createDependencies(): Dependencies {
     fetchContratacoes: new FetchContratacoesUseCase(orgaoRepo, unidadeRepo, contratoRepo, itemRepo, apiClient),
     checkResultados: new CheckItemResultadosUseCase(contratoRepo, itemRepo, fornecedorRepo, apiClient),
     listContratos: new ListContratosUseCase(contratoRepo),
+    listItens: new ListItensUseCase(itemRepo),
     exportToXlsx: new ExportToXlsxUseCase(contratoRepo, itemRepo, fornecedorRepo, orgaoRepo, unidadeRepo, exporter),
     contratoRepo,
     itemRepo,

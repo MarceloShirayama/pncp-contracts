@@ -5,7 +5,7 @@ import { Item, type StatusCompra } from '../../domain/entities/item';
 import { createDependencies } from '../composition-root';
 
 export async function contratacoesRoutes(app: FastifyInstance) {
-  const { fetchContratacoes, checkResultados, listContratos, exportToXlsx, contratoRepo, itemRepo, unidadeRepo } =
+  const { fetchContratacoes, checkResultados, listContratos, listItens, exportToXlsx, contratoRepo, itemRepo, unidadeRepo } =
     createDependencies();
 
   app.get('/api/unidades', async (request) => {
@@ -176,6 +176,35 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       .header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
       .header('Content-Disposition', `attachment; filename="${filename}"`)
       .send(buffer);
+  });
+
+  app.get('/api/itens', async (request) => {
+    const query = request.query as {
+      descricao?: string;
+      statusCompra?: string;
+      dataPublicacaoInicio?: string;
+      dataPublicacaoFim?: string;
+      dataEncerramentoInicio?: string;
+      dataEncerramentoFim?: string;
+      sortBy?: string;
+      sortOrder?: string;
+      pagina?: string;
+      limite?: string;
+    };
+
+    const filters: Record<string, unknown> = {};
+    if (query.descricao) filters.descricao = query.descricao;
+    if (query.statusCompra) filters.statusCompra = query.statusCompra;
+    if (query.dataPublicacaoInicio) filters.dataPublicacaoInicio = query.dataPublicacaoInicio;
+    if (query.dataPublicacaoFim) filters.dataPublicacaoFim = query.dataPublicacaoFim;
+    if (query.dataEncerramentoInicio) filters.dataEncerramentoInicio = query.dataEncerramentoInicio;
+    if (query.dataEncerramentoFim) filters.dataEncerramentoFim = query.dataEncerramentoFim;
+    if (query.sortBy) filters.sortBy = query.sortBy;
+    if (query.sortOrder) filters.sortOrder = query.sortOrder;
+    if (query.pagina) filters.pagina = Number.parseInt(query.pagina, 10);
+    if (query.limite) filters.limite = Number.parseInt(query.limite, 10);
+
+    return listItens.execute(filters as never);
   });
 
   app.get('/api/contratacoes/:id', async (request) => {
