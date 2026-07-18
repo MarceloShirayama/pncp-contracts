@@ -92,6 +92,7 @@ export function ImportProvider({ children }: { children: ReactNode }) {
     setIsCancelling(true);
     abortRef.current?.abort();
     abortRef.current = null;
+    setIsImporting(false);
   }, []);
 
   return (

@@ -87,6 +87,7 @@ export function CheckProvider({ children }: { children: ReactNode }) {
     setIsCancelling(true);
     abortRef.current?.abort();
     abortRef.current = null;
+    setIsChecking(false);
   }, []);
 
   return (
