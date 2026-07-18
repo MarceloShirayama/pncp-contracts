@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { checkResultados } from '../api';
 import type { CheckResultadosResult } from '../types';
+import ResultBanner from './ui/ResultBanner';
+import SectionCard from './ui/SectionCard';
+import Spinner from './ui/Spinner';
+import StatRow from './ui/StatRow';
 
 export default function CheckResultadosSection() {
   const [loading, setLoading] = useState(false);
@@ -25,7 +29,7 @@ export default function CheckResultadosSection() {
     <div className="max-w-2xl">
       <h2 className="text-base font-semibold text-text-primary mb-4">Verificar Resultados</h2>
 
-      <div className="bg-surface border border-border rounded-lg p-4 sm:p-5">
+      <SectionCard>
         <p className="text-sm text-text-muted mb-4">
           Verifica atualizações de resultados para contratos com proposta encerrada.
         </p>
@@ -38,45 +42,29 @@ export default function CheckResultadosSection() {
         >
           {loading ? (
             <>
-              <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
+              <Spinner />
               Verificando...
             </>
           ) : (
             'Verificar Resultados'
           )}
         </button>
-      </div>
+      </SectionCard>
 
       {loading && (
         <div className="mt-4 flex items-center gap-2 text-sm text-text-muted">
-          <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
+          <Spinner />
           <span>Verificando resultados...</span>
         </div>
       )}
 
-      {error && (
-        <div className="mt-4 bg-danger-bg border border-danger/20 text-danger rounded-lg px-4 py-2.5 text-sm">
-          {error}
-        </div>
-      )}
+      {error && <ResultBanner variant="error">{error}</ResultBanner>}
 
       {result && (
-        <div className="mt-4 bg-success-bg border border-success/20 text-success rounded-lg px-4 py-3 text-sm space-y-1">
-          <p>
-            Contratos verificados: <strong>{result.totalContratosVerificados}</strong>
-          </p>
-          <p>
-            Itens verificados: <strong>{result.totalItensVerificados}</strong>
-          </p>
-          <p>
-            Itens atualizados: <strong>{result.totalItensAtualizados}</strong>
-          </p>
+        <ResultBanner variant="success" className="py-3 space-y-1">
+          <StatRow label="Contratos verificados" value={result.totalContratosVerificados} />
+          <StatRow label="Itens verificados" value={result.totalItensVerificados} />
+          <StatRow label="Itens atualizados" value={result.totalItensAtualizados} />
           {result.erros.length > 0 && (
             <div className="mt-2 pt-2 border-t border-success/20">
               <p className="font-medium">Erros:</p>
@@ -89,7 +77,7 @@ export default function CheckResultadosSection() {
               </ul>
             </div>
           )}
-        </div>
+        </ResultBanner>
       )}
     </div>
   );

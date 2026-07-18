@@ -2,6 +2,9 @@ import { useCallback, useRef, useState } from 'react';
 import { useImport } from '../ImportContext';
 import { fetchContratacoes } from '../api';
 import type { FetchContratacoesParams } from '../types';
+import ResultBanner from './ui/ResultBanner';
+import SectionCard from './ui/SectionCard';
+import StatRow from './ui/StatRow';
 
 export default function ImportSection() {
   const { isImporting, result, error, startImport, updateProgress, completeImport, failImport } = useImport();
@@ -48,7 +51,7 @@ export default function ImportSection() {
     <div className="max-w-2xl">
       <h2 className="text-base font-semibold text-text-primary mb-4">Importar Contratações do PNCP</h2>
 
-      <div className="bg-surface border border-border rounded-lg p-4 sm:p-5">
+      <SectionCard>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -160,25 +163,15 @@ export default function ImportSection() {
             {isImporting ? 'Importando...' : 'Importar'}
           </button>
         </form>
-      </div>
+      </SectionCard>
 
-      {error && (
-        <div className="mt-4 bg-danger-bg border border-danger/20 text-danger rounded-lg px-4 py-2.5 text-sm">
-          {error}
-        </div>
-      )}
+      {error && <ResultBanner variant="error">{error}</ResultBanner>}
 
       {result && (
-        <div className="mt-4 bg-success-bg border border-success/20 text-success rounded-lg px-4 py-3 text-sm space-y-1">
-          <p>
-            Total de contratos: <strong>{result.totalContratos}</strong>
-          </p>
-          <p>
-            Contratos ignorados: <strong>{result.totalIgnorados}</strong>
-          </p>
-          <p>
-            Páginas processadas: <strong>{result.paginasProcessadas}</strong>
-          </p>
+        <ResultBanner variant="success" className="py-3 space-y-1">
+          <StatRow label="Total de contratos" value={result.totalContratos} />
+          <StatRow label="Contratos ignorados" value={result.totalIgnorados} />
+          <StatRow label="Páginas processadas" value={result.paginasProcessadas} />
           {result.erros.length > 0 && (
             <div className="mt-2 pt-2 border-t border-success/20">
               <p className="font-medium">Erros:</p>
@@ -191,7 +184,7 @@ export default function ImportSection() {
               </ul>
             </div>
           )}
-        </div>
+        </ResultBanner>
       )}
     </div>
   );
