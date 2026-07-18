@@ -32,7 +32,7 @@ export default function ExportSection() {
           Baixa os contratos como planilha Excel. Use os filtros para refinar a exportação.
         </p>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           <div>
             <label htmlFor="export-modalidade" className="block text-xs font-medium text-text-secondary mb-1">
               Modalidade
@@ -47,6 +47,31 @@ export default function ExportSection() {
               <option value="Pregão">Pregão</option>
               <option value="Dispensa">Dispensa</option>
             </select>
+          </div>
+          <div>{}</div>
+          <div>
+            <label htmlFor="export-publicacao-inicio" className="block text-xs font-medium text-text-secondary mb-1">
+              Publicação Início
+            </label>
+            <input
+              id="export-publicacao-inicio"
+              type="date"
+              value={filters.dataPublicacaoInicio ?? ''}
+              onChange={(e) => setFilter('dataPublicacaoInicio', e.target.value)}
+              className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none [color-scheme:light] dark:[color-scheme:dark]"
+            />
+          </div>
+          <div>
+            <label htmlFor="export-publicacao-fim" className="block text-xs font-medium text-text-secondary mb-1">
+              Publicação Fim
+            </label>
+            <input
+              id="export-publicacao-fim"
+              type="date"
+              value={filters.dataPublicacaoFim ?? ''}
+              onChange={(e) => setFilter('dataPublicacaoFim', e.target.value)}
+              className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none [color-scheme:light] dark:[color-scheme:dark]"
+            />
           </div>
           <div>
             <label htmlFor="export-encerramento-inicio" className="block text-xs font-medium text-text-secondary mb-1">
@@ -69,30 +94,6 @@ export default function ExportSection() {
               type="date"
               value={filters.dataEncerramentoFim ?? ''}
               onChange={(e) => setFilter('dataEncerramentoFim', e.target.value)}
-              className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none [color-scheme:light] dark:[color-scheme:dark]"
-            />
-          </div>
-          <div>
-            <label htmlFor="export-publicacao-inicio" className="block text-xs font-medium text-text-secondary mb-1">
-              Publicação Início
-            </label>
-            <input
-              id="export-publicacao-inicio"
-              type="date"
-              value={filters.dataPublicacaoInicio ?? ''}
-              onChange={(e) => setFilter('dataPublicacaoInicio', e.target.value)}
-              className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none [color-scheme:light] dark:[color-scheme:dark]"
-            />
-          </div>
-          <div>
-            <label htmlFor="export-publicacao-fim" className="block text-xs font-medium text-text-secondary mb-1">
-              Publicação Fim
-            </label>
-            <input
-              id="export-publicacao-fim"
-              type="date"
-              value={filters.dataPublicacaoFim ?? ''}
-              onChange={(e) => setFilter('dataPublicacaoFim', e.target.value)}
               className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none [color-scheme:light] dark:[color-scheme:dark]"
             />
           </div>
