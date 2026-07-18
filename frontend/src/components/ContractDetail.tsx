@@ -1,5 +1,6 @@
-import { ArrowLeft, ArrowUpRight, NotePencil, Trash } from '@phosphor-icons/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, ArrowUpRight, Check, NotePencil, Trash } from '@phosphor-icons/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { getContrato, updateItemObservacao, updateItemStatus } from '../api';
 import type { Contrato, Item } from '../types';
 import { STATUS_COMPRA_OPTIONS } from '../types';
@@ -31,10 +32,10 @@ const STATUS_LEVEL: Record<string, StatusLevel> = {
 };
 
 const STATUS_COLORS: Record<StatusLevel, string> = {
-  success: 'bg-success-bg text-success border-success/20',
-  warning: 'bg-warning-bg text-warning border-warning/20',
-  danger: 'bg-danger-bg text-danger border-danger/20',
-  info: 'bg-info-bg text-info border-info/20',
+  success: 'bg-success text-white border-transparent',
+  warning: 'bg-warning text-white border-transparent',
+  danger: 'bg-danger text-white border-transparent',
+  info: 'bg-info text-white border-transparent',
   muted: 'bg-surface-muted text-text-muted border-border',
 };
 
@@ -75,7 +76,8 @@ export default function ContractDetail({ contrato, onBack }: Props) {
     return (localStorage.getItem(DENSITY_KEY) as Density) ?? 'normal';
   });
 
-  const [statusOpen, setStatusOpen] = useState<number | null>(null);
+  const [dropdownState, setDropdownState] = useState<{ id: number; rect: DOMRect } | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const toggleDensity = () => {
     const next: Density = density === 'normal' ? 'compact' : 'normal';
@@ -111,7 +113,7 @@ export default function ContractDetail({ contrato, onBack }: Props) {
   }, []);
 
   const handleStatusChange = useCallback(async (itemId: number, newStatus: string) => {
-    setStatusOpen(null);
+    setDropdownState(null);
     setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, statusCompra: newStatus } : i)));
     try {
       await updateItemStatus(itemId, newStatus);
@@ -120,6 +122,34 @@ export default function ContractDetail({ contrato, onBack }: Props) {
       setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, statusCompra: i.statusCompra } : i)));
     }
   }, []);
+
+  // Fecha dropdown ao scrollar tabela ou janela
+  useEffect(() => {
+    if (!dropdownState) return;
+    const close = () => setDropdownState(null);
+    window.addEventListener('scroll', close, { capture: true, passive: true });
+    scrollRef.current?.addEventListener('scroll', close, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', close, { capture: true });
+      scrollRef.current?.removeEventListener('scroll', close);
+    };
+  }, [dropdownState]);
+
+  // Fecha dropdown ao clicar fora
+  useEffect(() => {
+    if (!dropdownState) return;
+    const handleClick = (e: MouseEvent) => {
+      const el = e.target as HTMLElement;
+      if (!el.closest('[data-dd]') && !el.closest('[data-dd-btn]')) {
+        setDropdownState(null);
+      }
+    };
+    const id = setTimeout(() => document.addEventListener('click', handleClick), 0);
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener('click', handleClick);
+    };
+  }, [dropdownState]);
 
   useEffect(() => {
     setLoading(true);
@@ -288,7 +318,7 @@ export default function ContractDetail({ contrato, onBack }: Props) {
       {!loading && itensPagina.length > 0 && (
         <>
           <div className="bg-surface border border-border rounded-lg overflow-hidden flex flex-col">
-            <div className="overflow-auto">
+            <div className="overflow-auto" ref={scrollRef}>
               <table className="w-full text-[13px]">
                 <thead>
                   <tr className="bg-surface-muted border-b border-border text-text-muted text-xs uppercase tracking-wider">
@@ -348,39 +378,15 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                           <div className="relative">
                             <button
                               type="button"
-                              onClick={() => setStatusOpen(statusOpen === item.id ? null : item.id)}
+                              data-dd-btn
+                              onClick={(e) => {
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                setDropdownState(prev => prev?.id === item.id ? null : { id: item.id, rect });
+                              }}
                               className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${STATUS_COLORS[level]} transition-colors hover:opacity-80`}
                             >
                               {getStatusLabel(item.statusCompra)}
                             </button>
-                            {statusOpen === item.id && (
-                              <div className="absolute right-0 top-full mt-1 z-30 bg-surface border border-border rounded-lg shadow-lg py-1 min-w-[140px]">
-                                {STATUS_COMPRA_OPTIONS.map((opt) => {
-                                  const optLevel = getStatusLevel(opt.value);
-                                  return (
-                                    <button
-                                      key={opt.value}
-                                      type="button"
-                                      onClick={() => handleStatusChange(item.id, opt.value)}
-                                      className={`w-full text-left px-3 py-1.5 text-xs transition-colors hover:bg-surface-muted ${
-                                        item.statusCompra === opt.value
-                                          ? 'text-accent font-medium'
-                                          : 'text-text-primary'
-                                      }`}
-                                    >
-                                      <span
-                                        className={`inline-flex items-center gap-1.5 ${opt.value === item.statusCompra ? '' : ''}`}
-                                      >
-                                        <span
-                                          className={`w-1.5 h-1.5 rounded-full ${STATUS_COLORS[optLevel].split(' ')[0]}`}
-                                        />
-                                        {opt.label}
-                                      </span>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            )}
                           </div>
                         </td>
                         <td className={`px-3 ${py} text-text-secondary`}>
@@ -499,11 +505,19 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                 <div key={item.id} className="bg-surface border border-border rounded-lg p-3">
                   <div className="flex items-start justify-between mb-1.5">
                     <span className="text-sm font-medium text-text-primary">Item {item.item}</span>
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${STATUS_COLORS[level]}`}
-                    >
-                      {getStatusLabel(item.statusCompra)}
-                    </span>
+                    <div className="relative">
+                      <button
+                        type="button"
+                        data-dd-btn
+                        onClick={(e) => {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          setDropdownState(prev => prev?.id === item.id ? null : { id: item.id, rect });
+                        }}
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${STATUS_COLORS[level]} transition-colors hover:opacity-80`}
+                      >
+                        {getStatusLabel(item.statusCompra)}
+                      </button>
+                    </div>
                   </div>
                   <p className="text-xs text-text-secondary mb-2 line-clamp-2" title={item.descricao}>
                     {item.descricao}
@@ -596,6 +610,54 @@ export default function ContractDetail({ contrato, onBack }: Props) {
           </div>
         </>
       )}
+
+      {/* Dropdown portal */}
+      {dropdownState && (() => {
+        const item = itens.find(i => i.id === dropdownState.id);
+        if (!item) return null;
+        const r = dropdownState.rect;
+        const w = 220;
+        let left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+        let top = r.bottom + 4;
+        if (top + 300 > window.innerHeight) {
+          top = Math.max(8, r.top - 300);
+        }
+        return createPortal(
+          <div
+            data-dd
+            className="fixed z-[60] bg-surface border border-border rounded-lg shadow-lg py-1"
+            style={{ top, left, minWidth: w }}
+          >
+            <div className="px-3 py-1.5 text-[10px] font-semibold text-text-secondary uppercase tracking-wider">
+              Alterar status
+            </div>
+            <div>
+              {STATUS_COMPRA_OPTIONS.map((opt) => {
+                const optLevel = getStatusLevel(opt.value);
+                const isSelected = item.statusCompra === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => handleStatusChange(item.id, opt.value)}
+                    className={`w-full flex items-center gap-2 px-3 py-1.5 text-xs transition-colors hover:bg-surface-muted ${
+                      isSelected ? 'bg-accent/5' : ''
+                    }`}
+                  >
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${STATUS_COLORS[optLevel]}`}>
+                      {opt.label}
+                    </span>
+                    {isSelected && (
+                      <Check size={12} weight="bold" className="text-accent shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>,
+          document.body
+        );
+      })()}
     </div>
   );
 }
