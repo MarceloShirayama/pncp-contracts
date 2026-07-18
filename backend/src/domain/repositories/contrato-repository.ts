@@ -4,6 +4,8 @@ export interface ContratoFilters {
   ano?: number;
   modalidadeNome?: string;
   orgaoCnpj?: string;
+  numeroCompra?: string;
+  codigoUnidade?: string;
   dataEncerramentoInicio?: string;
   dataEncerramentoFim?: string;
   dataPublicacaoInicio?: string;

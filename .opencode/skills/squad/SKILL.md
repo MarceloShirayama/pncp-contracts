@@ -33,9 +33,10 @@ Com subagentes disponíveis no harness, **você delega a execução e consolida*
 
 1. Leia `.squad/memory.md`. **Se houver execução em andamento** (checkboxes abertos), mostre ao usuário onde o trabalho parou e pergunte: retomar do próximo passo, descartar, ou recomeçar. Nunca ignore uma execução interrompida.
 2. Leia `.squad/config.yaml` na raiz do projeto (o "contrato do squad").
-3. **Se existir** → Modo Evolução.
-4. **Se não existir mas o projeto tiver código** → infira a stack pelo código (csproj/pom/package.json/angular.json, pasta de migrations, etc.), apresente o que inferiu ao usuário para confirmação e grave o config antes de prosseguir.
-5. **Se o projeto estiver vazio** → Modo Setup.
+3. Leia `docs/dependencies/backend-dependency.txt` e `docs/dependencies/frontend-dependency.txt` (o "GPS" da arquitetura) para entender a topologia do projeto.
+4. **Se existir** → Modo Evolução.
+5. **Se não existir mas o projeto tiver código** → infira a stack pelo código (csproj/pom/package.json/angular.json, pasta de migrations, etc.), apresente o que inferiu ao usuário para confirmação e grave o config antes de prosseguir.
+6. **Se o projeto estiver vazio** → Modo Setup.
 
 ### Formato do `.squad/config.yaml`
 
@@ -189,6 +190,7 @@ A revisão devolve um veredito: **REPROVADO** = apontamentos bloqueantes voltam 
 
 - [ ] Build passa (backend e frontend)
 - [ ] Todos os testes passam — os novos e os existentes
+- [ ] **Mapeamento de Dependências Atualizado:** Executar `npm run backend-dependency` no backend e `npm run frontend-dependency` no frontend se houver criação, remoção ou alteração de arquivos/imports, garantindo que o "GPS" de arquitetura em `docs/dependencies/` esteja 100% sincronizado.
 - [ ] Migration aplica **e reverte** (rollback testado quando o banco suportar)
 - [ ] Nenhum warning novo de lint/analyzer
 - [ ] Documentação atualizada se contrato, schema ou fluxo mudou: OpenAPI + diagramas/documentos afetados (`squad-docs`)

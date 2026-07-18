@@ -18,15 +18,23 @@ export interface FetchContratacoesResult {
 }
 
 export interface ListContratosParams {
-  ano?: string;
-  modalidade?: string;
-  orgaoCnpj?: string;
+  numeroCompra?: string;
+  codigoUnidade?: string;
   dataEncerramentoInicio?: string;
   dataEncerramentoFim?: string;
+  dataPublicacaoInicio?: string;
+  dataPublicacaoFim?: string;
   sortBy?: string;
   sortOrder?: string;
   pagina?: string;
   limite?: string;
+}
+
+export interface UnidadeResult {
+  id: number;
+  codigoUnidade: string;
+  nomeUnidade: string;
+  orgaoRazaoSocial: string;
 }
 
 export interface ExportParams {

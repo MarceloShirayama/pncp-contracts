@@ -4,8 +4,20 @@ import { Item, type StatusCompra } from '../../domain/entities/item';
 import { createDependencies } from '../composition-root';
 
 export async function contratacoesRoutes(app: FastifyInstance) {
-  const { fetchContratacoes, checkResultados, listContratos, exportToXlsx, contratoRepo, itemRepo } =
+  const { fetchContratacoes, checkResultados, listContratos, exportToXlsx, contratoRepo, itemRepo, unidadeRepo } =
     createDependencies();
+
+  app.get('/api/unidades', async (request) => {
+    const { q } = request.query as { q?: string };
+    if (!q || q.trim().length < 2) return [];
+    const unidades = await unidadeRepo.search(q.trim());
+    return unidades.map((u) => ({
+      id: u.id,
+      codigoUnidade: u.codigoUnidade,
+      nomeUnidade: u.nomeUnidade,
+      orgaoRazaoSocial: (u as never as { orgaoRazaoSocial: string }).orgaoRazaoSocial,
+    }));
+  });
 
   app.post('/api/contratacoes/fetch', async (request, reply) => {
     const body = request.body as {
@@ -58,8 +70,12 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       ano?: string;
       modalidade?: string;
       orgaoCnpj?: string;
+      numeroCompra?: string;
+      codigoUnidade?: string;
       dataEncerramentoInicio?: string;
       dataEncerramentoFim?: string;
+      dataPublicacaoInicio?: string;
+      dataPublicacaoFim?: string;
       sortBy?: string;
       sortOrder?: string;
       pagina?: string;
@@ -70,8 +86,12 @@ export async function contratacoesRoutes(app: FastifyInstance) {
     if (query.ano) filters.ano = Number.parseInt(query.ano, 10);
     if (query.modalidade) filters.modalidadeNome = query.modalidade;
     if (query.orgaoCnpj) filters.orgaoCnpj = query.orgaoCnpj;
+    if (query.numeroCompra) filters.numeroCompra = query.numeroCompra;
+    if (query.codigoUnidade) filters.codigoUnidade = query.codigoUnidade;
     if (query.dataEncerramentoInicio) filters.dataEncerramentoInicio = query.dataEncerramentoInicio;
     if (query.dataEncerramentoFim) filters.dataEncerramentoFim = query.dataEncerramentoFim;
+    if (query.dataPublicacaoInicio) filters.dataPublicacaoInicio = query.dataPublicacaoInicio;
+    if (query.dataPublicacaoFim) filters.dataPublicacaoFim = query.dataPublicacaoFim;
     if (query.sortBy) filters.sortBy = query.sortBy;
     if (query.sortOrder) filters.sortOrder = query.sortOrder;
     if (query.pagina) filters.pagina = Number.parseInt(query.pagina, 10);

@@ -1,4 +1,4 @@
-import { List, X, Archive, Clipboard, FileArrowDown, MagnifyingGlass, Bell, Sun, Moon } from '@phosphor-icons/react';
+import { Archive, Bell, Clipboard, FileArrowDown, List, MagnifyingGlass, Moon, Sun, X } from '@phosphor-icons/react';
 
 type Tab = 'importar' | 'contratos' | 'verificar' | 'exportar';
 
@@ -20,10 +20,21 @@ const NAV_ITEMS: { key: Tab; label: string; icon: typeof List }[] = [
   { key: 'exportar', label: 'Exportar', icon: FileArrowDown },
 ];
 
-export default function Sidebar({ activeTab, collapsed, onToggleCollapse, onTabChange, mobileOpen, onMobileClose, theme, onToggleTheme }: Props) {
+export default function Sidebar({
+  activeTab,
+  collapsed,
+  onToggleCollapse,
+  onTabChange,
+  mobileOpen,
+  onMobileClose,
+  theme,
+  onToggleTheme,
+}: Props) {
   const sidebarContent = (
     <div className={`flex flex-col h-full ${collapsed ? 'w-14' : 'w-56'} transition-all duration-200`}>
-      <div className={`flex items-center h-20 border-b border-border px-3 ${collapsed ? 'justify-center' : 'justify-between'}`}>
+      <div
+        className={`flex items-center h-20 border-b border-border px-3 ${collapsed ? 'justify-center' : 'justify-between'}`}
+      >
         {!collapsed && (
           <div className="dark:bg-white dark:rounded-lg dark:p-1 dark:flex dark:items-center">
             <img src="/logo-empresa.svg" alt="Logo" className="h-14 w-auto" />
@@ -65,7 +76,9 @@ export default function Sidebar({ activeTab, collapsed, onToggleCollapse, onTabC
       </nav>
 
       {/* Bottom actions */}
-      <div className={`border-t border-border py-2 px-2 ${collapsed ? 'flex flex-col items-center gap-1' : 'space-y-0.5'}`}>
+      <div
+        className={`border-t border-border py-2 px-2 ${collapsed ? 'flex flex-col items-center gap-1' : 'space-y-0.5'}`}
+      >
         <button
           type="button"
           onClick={onToggleTheme}

@@ -3,6 +3,17 @@ import type { UnidadeOrgaoRepository } from '../../../domain/repositories/unidad
 import prisma from '../prisma';
 
 export class PrismaUnidadeOrgaoRepository implements UnidadeOrgaoRepository {
+  async search(query: string): Promise<UnidadeOrgao[]> {
+    const records = await prisma.unidadeOrgao.findMany({
+      where: {
+        OR: [{ codigoUnidade: { contains: query } }, { nomeUnidade: { contains: query } }],
+      },
+      include: { orgao: true },
+      take: 20,
+    });
+    return records.map((r) => Object.assign(this.toDomain(r), { orgaoRazaoSocial: r.orgao.razaoSocial }));
+  }
+
   async findById(id: number): Promise<UnidadeOrgao | null> {
     const record = await prisma.unidadeOrgao.findUnique({ where: { id } });
     return record ? this.toDomain(record) : null;

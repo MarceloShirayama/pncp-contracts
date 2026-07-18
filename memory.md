@@ -360,4 +360,65 @@ npm run test:integration -- tests/integration/pncp-fetch-itens.spec.ts
 
 ---
 
+---
+
+## Filtros ContractsList — Correção busca + Unidade autocomplete + Nº Compra (2026-07-17)
+
+### Problema
+Input único "Buscar por órgão, Nº compra..." ligava a `filters.modalidade` — usuário digitava nome de órgão mas filtro ia pra modalidade (Pregão, Dispensa...). Zero resultados.
+
+### Solução
+Substituído input único por 3 controles dedicados:
+1. **Unidade autocomplete** — busca `GET /api/unidades?q=...`, dropdown com `codigoUnidade - nomeUnidade (orgaoRazaoSocial)`, debounce 300ms, Enter seleciona primeiro
+2. **Nº Compra** — input texto, envia `numeroCompra` ao backend (Prisma `contains`)
+3. **Labels nos date inputs** — "Encerramento Início" / "Encerramento Fim"
+
+### Backend — arquivos alterados
+
+| Arquivo | Mudança |
+|---|---|
+| `src/domain/repositories/unidade-orgao-repository.ts` | Add `search(query: string)` à interface |
+| `src/infrastructure/database/repositories/prisma-unidade-orgao-repository.ts` | Implementa `search` — Prisma `contains` em `codigoUnidade` + `nomeUnidade`, `take: 20`, inclui `orgao` |
+| `src/domain/repositories/contrato-repository.ts` | Add `numeroCompra?: string`, `codigoUnidade?: string` ao `ContratoFilters` |
+| `src/infrastructure/database/repositories/prisma-contrato-repository.ts` | `findWithFilters`: `numeroCompra` → `contains`, `codigoUnidade` → `unidade.codigoUnidade` |
+| `src/presentation/routes/contratacoes.ts` | Add `GET /api/unidades?q=...` + extrai `numeroCompra`/`codigoUnidade` no `GET /api/contratacoes` |
+| `src/presentation/composition-root.ts` | Expõe `unidadeRepo` no `Dependencies` |
+
+### Frontend — arquivos alterados
+
+| Arquivo | Mudança |
+|---|---|
+| `src/types.ts` | Add `numeroCompra`, `codigoUnidade` ao `ListContratosParams` + `UnidadeResult` (depois removeu `ano`, `modalidade`, `orgaoCnpj`) |
+| `src/api.ts` | Add `searchUnidades(q)` chamando `GET /api/unidades?q=...` |
+| `src/components/ContractsList.tsx` | Substitui input busca único por: autocomplete Unidade + Nº Compra + labels data |
+
+### Verificação
+- ✅ TS backend + frontend limpo
+- ✅ 28 testes backend passando
+- ✅ 8 testes frontend passando
+- ✅ Biome lint limpo (só pré-existentes: exhaustive-deps, array-index-key, td click event)
+
+### Correção posterior — Filtro data encerramento mesmo dia (2026-07-17)
+
+**Problema:** `dataEncerramentoProposta` armazenada como ISO timestamp (`"2026-07-22T08:30:00"`). Prisma `lte: "2026-07-22"` compara lexicograficamente — `"2026-07-22" < "2026-07-22T08:30:00"`, então todos os registros do dia eram excluídos.
+
+**Fix:** `PrismaContratoRepository.findWithFilters` — se `dataEncerramentoFim` (e `dataPublicacaoFim`) for data pura (`YYYY-MM-DD`), append `T23:59:59` pro `lte` incluir o dia inteiro.
+
+### Mudança posterior — Filtros Ano/CNPJ removidos, Publicação adicionado (2026-07-17)
+
+- Removido inputs Ano e CNPJ Órgão do `ContractsList.tsx`
+- Adicionado `dataPublicacaoInicio` e `dataPublicacaoFim` ao `ListContratosParams`
+- Adicionado inputs date "Publicação Início" / "Publicação Fim" na filter bar
+- Unidade: `flex-1 min-w-[200px]` → `w-48`
+- Rota backend: extrai `dataPublicacaoInicio`/`dataPublicacaoFim` do query
+
+---
+
+### Correção de revisão — Race condition + erros silenciosos (2026-07-17)
+
+- **Autocomplete:** Adicionado `AbortController` no useEffect de busca de unidades — evita race condition onde requisição anterior sobrescrevia resultado da atual
+- **ContractDetail:** `catch` de `handleSave`/`handleDelete`/`handleStatusChange` agora loga `console.error` em vez de silenciar
+- **Dependency-cruiser:** Scripts `backend-dependency` e `frontend-dependency` executados; `docs/dependencies/` atualizado
+- **Commit:** `64ec143` — feat: adiciona autocomplete de unidade, filtros Nº Compra e Publicação, botões primeira/última página
+
 ## CLI / Dev

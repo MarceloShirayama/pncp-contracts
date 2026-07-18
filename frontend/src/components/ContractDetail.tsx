@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, NotePencil, Trash } from '@phosphor-icons/react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getContrato, updateItemObservacao, updateItemStatus } from '../api';
 import type { Contrato, Item } from '../types';
 import { STATUS_COMPRA_OPTIONS } from '../types';
@@ -83,15 +83,26 @@ export default function ContractDetail({ contrato, onBack }: Props) {
     localStorage.setItem(DENSITY_KEY, next);
   };
 
-  const handleSave = useCallback(async (itemId: number) => {
-    setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, observacoes: editValue } : i)));
-    setEditingId(null);
-    try { await updateItemObservacao(itemId, editValue); } catch { /* silent */ }
-  }, [editValue]);
+  const handleSave = useCallback(
+    async (itemId: number) => {
+      setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, observacoes: editValue } : i)));
+      setEditingId(null);
+      try {
+        await updateItemObservacao(itemId, editValue);
+      } catch (err) {
+        console.error('Erro ao salvar observação:', err);
+      }
+    },
+    [editValue],
+  );
 
   const handleDelete = useCallback(async (itemId: number) => {
     setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, observacoes: '' } : i)));
-    try { await updateItemObservacao(itemId, ''); } catch { /* silent */ }
+    try {
+      await updateItemObservacao(itemId, '');
+    } catch (err) {
+      console.error('Erro ao deletar observação:', err);
+    }
   }, []);
 
   const startEditing = useCallback((item: Item) => {
@@ -102,7 +113,10 @@ export default function ContractDetail({ contrato, onBack }: Props) {
   const handleStatusChange = useCallback(async (itemId: number, newStatus: string) => {
     setStatusOpen(null);
     setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, statusCompra: newStatus } : i)));
-    try { await updateItemStatus(itemId, newStatus); } catch {
+    try {
+      await updateItemStatus(itemId, newStatus);
+    } catch (err) {
+      console.error('Erro ao atualizar status:', err);
       setItens((prev) => prev.map((i) => (i.id === itemId ? { ...i, statusCompra: i.statusCompra } : i)));
     }
   }, []);
@@ -171,7 +185,9 @@ export default function ContractDetail({ contrato, onBack }: Props) {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-2">
           <div>
             <span className="text-text-muted">Órgão</span>
-            <p className="text-text-primary font-medium truncate" title={contrato.orgaoRazaoSocial}>{contrato.orgaoRazaoSocial}</p>
+            <p className="text-text-primary font-medium truncate" title={contrato.orgaoRazaoSocial}>
+              {contrato.orgaoRazaoSocial}
+            </p>
           </div>
           <div>
             <span className="text-text-muted">Nº Compra</span>
@@ -179,11 +195,16 @@ export default function ContractDetail({ contrato, onBack }: Props) {
           </div>
           <div>
             <span className="text-text-muted">Ano / Modalidade</span>
-            <p className="text-text-primary font-medium">{contrato.anoCompra} &middot; {contrato.modalidadeNome}</p>
+            <p className="text-text-primary font-medium">
+              {contrato.anoCompra} &middot; {contrato.modalidadeNome}
+            </p>
           </div>
           <div>
             <span className="text-text-muted">Unidade</span>
-            <p className="text-text-primary font-medium text-xs truncate" title={`${contrato.codigoUnidade} - ${contrato.nomeUnidade}`}>
+            <p
+              className="text-text-primary font-medium text-xs truncate"
+              title={`${contrato.codigoUnidade} - ${contrato.nomeUnidade}`}
+            >
               {contrato.codigoUnidade} - {contrato.nomeUnidade}
             </p>
           </div>
@@ -204,7 +225,9 @@ export default function ContractDetail({ contrato, onBack }: Props) {
             <p className="text-text-primary font-medium flex items-center gap-1.5">
               {formatDate(contrato.dataEncerramentoProposta)}
               {contrato.registroDePreco === 'Sim' && (
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-success-bg text-success">SRP</span>
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-success-bg text-success">
+                  SRP
+                </span>
               )}
             </p>
           </div>
@@ -214,7 +237,9 @@ export default function ContractDetail({ contrato, onBack }: Props) {
           </div>
           <div>
             <span className="text-text-muted">Total Itens</span>
-            <p className="text-text-primary font-medium">{itens.length} {loading ? '' : `item${itens.length !== 1 ? 's' : ''}`}</p>
+            <p className="text-text-primary font-medium">
+              {itens.length} {loading ? '' : `item${itens.length !== 1 ? 's' : ''}`}
+            </p>
           </div>
         </div>
       </div>
@@ -289,9 +314,14 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                     const level = getStatusLevel(item.statusCompra);
                     const fornecedor = item.fornecedor;
                     return (
-                      <tr key={item.id} className={`${idx % 2 === 0 ? 'bg-surface' : 'bg-surface-muted/40'} hover:bg-info-bg/50 transition-colors`}>
+                      <tr
+                        key={item.id}
+                        className={`${idx % 2 === 0 ? 'bg-surface' : 'bg-surface-muted/40'} hover:bg-info-bg/50 transition-colors`}
+                      >
                         {/* Item - sticky left */}
-                        <td className={`sticky left-0 z-10 ${idx % 2 === 0 ? 'bg-surface' : 'bg-surface-muted/40'} px-3 ${py} text-text-primary font-medium whitespace-nowrap after:absolute after:right-0 after:top-0 after:h-full after:w-px after:bg-border`}>
+                        <td
+                          className={`sticky left-0 z-10 ${idx % 2 === 0 ? 'bg-surface' : 'bg-surface-muted/40'} px-3 ${py} text-text-primary font-medium whitespace-nowrap after:absolute after:right-0 after:top-0 after:h-full after:w-px after:bg-border`}
+                        >
                           {item.item}
                         </td>
                         <td className={`px-3 ${py} text-text-secondary truncate max-w-[200px]`} title={item.descricao}>
@@ -299,8 +329,12 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                         </td>
                         <td className={`px-3 ${py} text-text-primary whitespace-nowrap`}>{item.quantidade}</td>
                         <td className={`px-3 ${py} text-text-secondary whitespace-nowrap`}>{item.unidadeMedida}</td>
-                        <td className={`px-3 ${py} text-text-primary whitespace-nowrap ${textSize}`}>{formatMoney(item.valorUnitarioEstimado)}</td>
-                        <td className={`px-3 ${py} text-text-primary whitespace-nowrap ${textSize}`}>{formatMoney(item.valorTotal)}</td>
+                        <td className={`px-3 ${py} text-text-primary whitespace-nowrap ${textSize}`}>
+                          {formatMoney(item.valorUnitarioEstimado)}
+                        </td>
+                        <td className={`px-3 ${py} text-text-primary whitespace-nowrap ${textSize}`}>
+                          {formatMoney(item.valorTotal)}
+                        </td>
                         <td className={`px-3 ${py} text-text-primary whitespace-nowrap ${textSize}`}>
                           {item.valorUnitarioHomologado ? formatMoney(item.valorUnitarioHomologado) : '-'}
                         </td>
@@ -308,7 +342,9 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                           {item.valorTotalHomologado ? formatMoney(item.valorTotalHomologado) : '-'}
                         </td>
                         {/* Status - sticky right */}
-                        <td className={`sticky right-0 z-10 ${idx % 2 === 0 ? 'bg-surface' : 'bg-surface-muted/40'} px-3 ${py} before:absolute before:left-0 before:top-0 before:h-full before:w-px before:bg-border relative`}>
+                        <td
+                          className={`sticky right-0 z-10 ${idx % 2 === 0 ? 'bg-surface' : 'bg-surface-muted/40'} px-3 ${py} before:absolute before:left-0 before:top-0 before:h-full before:w-px before:bg-border relative`}
+                        >
                           <div className="relative">
                             <button
                               type="button"
@@ -327,11 +363,17 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                                       type="button"
                                       onClick={() => handleStatusChange(item.id, opt.value)}
                                       className={`w-full text-left px-3 py-1.5 text-xs transition-colors hover:bg-surface-muted ${
-                                        item.statusCompra === opt.value ? 'text-accent font-medium' : 'text-text-primary'
+                                        item.statusCompra === opt.value
+                                          ? 'text-accent font-medium'
+                                          : 'text-text-primary'
                                       }`}
                                     >
-                                      <span className={`inline-flex items-center gap-1.5 ${opt.value === item.statusCompra ? '' : ''}`}>
-                                        <span className={`w-1.5 h-1.5 rounded-full ${STATUS_COLORS[optLevel].split(' ')[0]}`} />
+                                      <span
+                                        className={`inline-flex items-center gap-1.5 ${opt.value === item.statusCompra ? '' : ''}`}
+                                      >
+                                        <span
+                                          className={`w-1.5 h-1.5 rounded-full ${STATUS_COLORS[optLevel].split(' ')[0]}`}
+                                        />
                                         {opt.label}
                                       </span>
                                     </button>
@@ -343,13 +385,18 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                         </td>
                         <td className={`px-3 ${py} text-text-secondary`}>
                           {fornecedor ? (
-                            <div className="flex items-center gap-1.5" title={`${fornecedor.razaoSocial} (${fornecedor.ni})`}>
+                            <div
+                              className="flex items-center gap-1.5"
+                              title={`${fornecedor.razaoSocial} (${fornecedor.ni})`}
+                            >
                               <div className="w-5 h-5 rounded-full bg-accent/20 flex items-center justify-center text-[10px] font-semibold text-accent shrink-0">
                                 {getInitials(fornecedor.razaoSocial)}
                               </div>
                               <span className="truncate max-w-[80px]">{fornecedor.razaoSocial}</span>
                             </div>
-                          ) : '-'}
+                          ) : (
+                            '-'
+                          )}
                         </td>
                         <td className={`px-3 ${py}`}>
                           {editingId === item.id ? (
@@ -362,24 +409,45 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                                 placeholder="Adicionar observação..."
                               />
                               <div className="flex gap-1">
-                                <button type="button" onClick={() => handleSave(item.id)}
-                                  className="text-[10px] bg-accent text-white px-2 py-0.5 rounded hover:bg-accent-hover transition-colors">Salvar</button>
-                                <button type="button" onClick={() => setEditingId(null)}
-                                  className="text-[10px] border border-border text-text-muted px-2 py-0.5 rounded hover:bg-surface-muted transition-colors">Cancelar</button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSave(item.id)}
+                                  className="text-[10px] bg-accent text-white px-2 py-0.5 rounded hover:bg-accent-hover transition-colors"
+                                >
+                                  Salvar
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingId(null)}
+                                  className="text-[10px] border border-border text-text-muted px-2 py-0.5 rounded hover:bg-surface-muted transition-colors"
+                                >
+                                  Cancelar
+                                </button>
                               </div>
                             </div>
                           ) : (
                             <div className="flex items-center gap-1">
-                              <span className={`${textSize} text-text-muted truncate max-w-[60px]`} title={item.observacoes ?? ''}>
+                              <span
+                                className={`${textSize} text-text-muted truncate max-w-[60px]`}
+                                title={item.observacoes ?? ''}
+                              >
                                 {item.observacoes || '-'}
                               </span>
                               <div className="flex shrink-0">
-                                <button type="button" onClick={() => startEditing(item)}
-                                  className="p-0.5 text-text-muted hover:text-accent transition-colors" title="Editar observação">
+                                <button
+                                  type="button"
+                                  onClick={() => startEditing(item)}
+                                  className="p-0.5 text-text-muted hover:text-accent transition-colors"
+                                  title="Editar observação"
+                                >
                                   <NotePencil size={12} />
                                 </button>
-                                <button type="button" onClick={() => handleDelete(item.id)}
-                                  className="p-0.5 text-text-muted hover:text-danger transition-colors" title="Deletar observação">
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(item.id)}
+                                  className="p-0.5 text-text-muted hover:text-danger transition-colors"
+                                  title="Deletar observação"
+                                >
                                   <Trash size={12} />
                                 </button>
                               </div>
@@ -398,14 +466,24 @@ export default function ContractDetail({ contrato, onBack }: Props) {
               <span className="hidden sm:inline">
                 Mostrando {startRecord} a {endRecord} de {itens.length} itens
               </span>
-              <span className="sm:hidden">{pagina}/{totalPaginas}</span>
+              <span className="sm:hidden">
+                {pagina}/{totalPaginas}
+              </span>
               <div className="flex gap-1">
-                <button type="button" disabled={pagina <= 1} onClick={() => setPagina((p) => p - 1)}
-                  className="px-2 py-1 border border-border rounded-md hover:bg-surface hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                <button
+                  type="button"
+                  disabled={pagina <= 1}
+                  onClick={() => setPagina((p) => p - 1)}
+                  className="px-2 py-1 border border-border rounded-md hover:bg-surface hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
                   Anterior
                 </button>
-                <button type="button" disabled={pagina >= totalPaginas} onClick={() => setPagina((p) => p + 1)}
-                  className="px-2 py-1 border border-border rounded-md hover:bg-surface hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                <button
+                  type="button"
+                  disabled={pagina >= totalPaginas}
+                  onClick={() => setPagina((p) => p + 1)}
+                  className="px-2 py-1 border border-border rounded-md hover:bg-surface hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
                   Próximo
                 </button>
               </div>
@@ -421,18 +499,40 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                 <div key={item.id} className="bg-surface border border-border rounded-lg p-3">
                   <div className="flex items-start justify-between mb-1.5">
                     <span className="text-sm font-medium text-text-primary">Item {item.item}</span>
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${STATUS_COLORS[level]}`}>
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${STATUS_COLORS[level]}`}
+                    >
                       {getStatusLabel(item.statusCompra)}
                     </span>
                   </div>
-                  <p className="text-xs text-text-secondary mb-2 line-clamp-2" title={item.descricao}>{item.descricao}</p>
+                  <p className="text-xs text-text-secondary mb-2 line-clamp-2" title={item.descricao}>
+                    {item.descricao}
+                  </p>
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-text-muted">
-                    <span>Qtd: <strong className="text-text-primary">{item.quantidade}</strong></span>
-                    <span>Unid.: <strong className="text-text-primary">{item.unidadeMedida}</strong></span>
-                    <span>V.U.Est.: <strong className="text-text-primary">{formatMoney(item.valorUnitarioEstimado)}</strong></span>
-                    <span>V.Total: <strong className="text-text-primary">{formatMoney(item.valorTotal)}</strong></span>
-                    <span>V.U.Hom.: <strong className="text-text-primary">{item.valorUnitarioHomologado ? formatMoney(item.valorUnitarioHomologado) : '-'}</strong></span>
-                    <span>V.T.Hom.: <strong className="text-text-primary">{item.valorTotalHomologado ? formatMoney(item.valorTotalHomologado) : '-'}</strong></span>
+                    <span>
+                      Qtd: <strong className="text-text-primary">{item.quantidade}</strong>
+                    </span>
+                    <span>
+                      Unid.: <strong className="text-text-primary">{item.unidadeMedida}</strong>
+                    </span>
+                    <span>
+                      V.U.Est.: <strong className="text-text-primary">{formatMoney(item.valorUnitarioEstimado)}</strong>
+                    </span>
+                    <span>
+                      V.Total: <strong className="text-text-primary">{formatMoney(item.valorTotal)}</strong>
+                    </span>
+                    <span>
+                      V.U.Hom.:{' '}
+                      <strong className="text-text-primary">
+                        {item.valorUnitarioHomologado ? formatMoney(item.valorUnitarioHomologado) : '-'}
+                      </strong>
+                    </span>
+                    <span>
+                      V.T.Hom.:{' '}
+                      <strong className="text-text-primary">
+                        {item.valorTotalHomologado ? formatMoney(item.valorTotalHomologado) : '-'}
+                      </strong>
+                    </span>
                     <span className="col-span-2 truncate">
                       Fornecedor: <strong className="text-text-primary">{fornecedor?.razaoSocial ?? '-'}</strong>
                     </span>
@@ -440,13 +540,28 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                   <div className="mt-2 pt-2 border-t border-border">
                     {editingId === item.id ? (
                       <div className="flex flex-col gap-1">
-                        <textarea className="border border-border rounded-md px-2 py-1 text-xs resize-none bg-surface text-text-primary focus:ring-1 focus:ring-accent outline-none" rows={2}
-                          value={editValue} onChange={(e) => setEditValue(e.target.value)} placeholder="Adicionar observação..." />
+                        <textarea
+                          className="border border-border rounded-md px-2 py-1 text-xs resize-none bg-surface text-text-primary focus:ring-1 focus:ring-accent outline-none"
+                          rows={2}
+                          value={editValue}
+                          onChange={(e) => setEditValue(e.target.value)}
+                          placeholder="Adicionar observação..."
+                        />
                         <div className="flex gap-1">
-                          <button type="button" onClick={() => handleSave(item.id)}
-                            className="text-xs bg-accent text-white px-3 py-1 rounded hover:bg-accent-hover transition-colors">Salvar</button>
-                          <button type="button" onClick={() => setEditingId(null)}
-                            className="text-xs border border-border text-text-muted px-3 py-1 rounded hover:bg-surface-muted transition-colors">Cancelar</button>
+                          <button
+                            type="button"
+                            onClick={() => handleSave(item.id)}
+                            className="text-xs bg-accent text-white px-3 py-1 rounded hover:bg-accent-hover transition-colors"
+                          >
+                            Salvar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingId(null)}
+                            className="text-xs border border-border text-text-muted px-3 py-1 rounded hover:bg-surface-muted transition-colors"
+                          >
+                            Cancelar
+                          </button>
                         </div>
                       </div>
                     ) : (
@@ -455,12 +570,20 @@ export default function ContractDetail({ contrato, onBack }: Props) {
                           Obs: <strong className="text-text-primary">{item.observacoes || '-'}</strong>
                         </span>
                         <div className="flex gap-1">
-                          <button type="button" onClick={() => startEditing(item)}
-                            className="p-1 text-text-muted hover:text-accent transition-colors" title="Editar observação">
+                          <button
+                            type="button"
+                            onClick={() => startEditing(item)}
+                            className="p-1 text-text-muted hover:text-accent transition-colors"
+                            title="Editar observação"
+                          >
                             <NotePencil size={14} />
                           </button>
-                          <button type="button" onClick={() => handleDelete(item.id)}
-                            className="p-1 text-text-muted hover:text-danger transition-colors" title="Deletar observação">
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item.id)}
+                            className="p-1 text-text-muted hover:text-danger transition-colors"
+                            title="Deletar observação"
+                          >
                             <Trash size={14} />
                           </button>
                         </div>

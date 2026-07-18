@@ -1,7 +1,7 @@
+import { CaretDoubleLeft, CaretDoubleRight, X } from '@phosphor-icons/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CaretDoubleLeft, CaretDoubleRight } from '@phosphor-icons/react';
-import { listContratos } from '../api';
-import type { Contrato, ListContratosParams } from '../types';
+import { listContratos, searchUnidades } from '../api';
+import type { Contrato, ListContratosParams, UnidadeResult } from '../types';
 
 interface Props {
   onSelect: (c: Contrato) => void;
@@ -27,14 +27,30 @@ function formatDate(date: string | null): string {
 function SkeletonRow() {
   return (
     <tr className="animate-pulse">
-      <td className="px-4 py-2"><div className="w-4 h-4 bg-border rounded" /></td>
-      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-16" /></td>
-      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-40" /></td>
-      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-10" /></td>
-      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-20" /></td>
-      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-24" /></td>
-      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-24" /></td>
-      <td className="px-4 py-2"><div className="h-3 bg-border rounded w-32" /></td>
+      <td className="px-4 py-2">
+        <div className="w-4 h-4 bg-border rounded" />
+      </td>
+      <td className="px-4 py-2">
+        <div className="h-3 bg-border rounded w-16" />
+      </td>
+      <td className="px-4 py-2">
+        <div className="h-3 bg-border rounded w-40" />
+      </td>
+      <td className="px-4 py-2">
+        <div className="h-3 bg-border rounded w-10" />
+      </td>
+      <td className="px-4 py-2">
+        <div className="h-3 bg-border rounded w-20" />
+      </td>
+      <td className="px-4 py-2">
+        <div className="h-3 bg-border rounded w-24" />
+      </td>
+      <td className="px-4 py-2">
+        <div className="h-3 bg-border rounded w-24" />
+      </td>
+      <td className="px-4 py-2">
+        <div className="h-3 bg-border rounded w-32" />
+      </td>
     </tr>
   );
 }
@@ -51,6 +67,40 @@ export default function ContractsList({ onSelect }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const mountedRef = useRef(true);
+  const unidadeRef = useRef<HTMLDivElement>(null);
+  const [unidadeSearch, setUnidadeSearch] = useState('');
+  const [unidadeResults, setUnidadeResults] = useState<UnidadeResult[]>([]);
+  const [showUnidadeDropdown, setShowUnidadeDropdown] = useState(false);
+
+  useEffect(() => {
+    if (!unidadeSearch || filters.codigoUnidade) {
+      if (!filters.codigoUnidade) setUnidadeResults([]);
+      return;
+    }
+    const abortController = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const results = await searchUnidades(unidadeSearch, abortController.signal);
+        if (mountedRef.current) setUnidadeResults(results);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+      }
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      abortController.abort();
+    };
+  }, [unidadeSearch, filters.codigoUnidade]);
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (unidadeRef.current && !unidadeRef.current.contains(e.target as Node)) {
+        setShowUnidadeDropdown(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, []);
 
   const fetchData = useCallback(async (p: number, f: ListContratosParams, l: number) => {
     setLoading(true);
@@ -74,7 +124,9 @@ export default function ContractsList({ onSelect }: Props) {
   useEffect(() => {
     mountedRef.current = true;
     fetchData(1, filters, limite);
-    return () => { mountedRef.current = false; };
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
 
   const handleSort = (field: SortField) => {
@@ -107,7 +159,30 @@ export default function ContractsList({ onSelect }: Props) {
     setSortField('dataPublicacaoPncp');
     setSortOrder('desc');
     setPagina(1);
+    setUnidadeSearch('');
+    setUnidadeResults([]);
+    setShowUnidadeDropdown(false);
     fetchData(1, cleared, limite);
+  };
+
+  const selectUnidade = (u: UnidadeResult) => {
+    setUnidadeSearch(`${u.codigoUnidade} - ${u.nomeUnidade}`);
+    setShowUnidadeDropdown(false);
+    setUnidadeResults([]);
+    setFilters((p) => ({ ...p, codigoUnidade: u.codigoUnidade }));
+  };
+
+  const handleUnidadeInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = e.target.value;
+    setUnidadeSearch(v);
+    if (filters.codigoUnidade) {
+      setFilters((p) => {
+        const next = { ...p };
+        next.codigoUnidade = undefined;
+        return next;
+      });
+    }
+    setShowUnidadeDropdown(true);
   };
 
   const handlePageSizeChange = (size: number) => {
@@ -152,36 +227,118 @@ export default function ContractsList({ onSelect }: Props) {
 
         <div className="bg-surface border border-border rounded-lg p-3">
           <div className="flex flex-wrap items-end gap-2">
-            <div className="flex-1 min-w-[160px]">
+            <div ref={unidadeRef} className="relative w-152">
+              <label htmlFor="filter-unidade" className="block text-[11px] font-medium text-text-secondary mb-0.5">
+                Unidade
+              </label>
               <input
+                id="filter-unidade"
                 type="text"
-                placeholder="Buscar por órgão, Nº compra..."
-                value={filters.modalidade ?? ''}
-                onChange={(e) => setFilters((p) => ({ ...p, modalidade: e.target.value }))}
+                placeholder="Buscar por código ou nome..."
+                value={unidadeSearch}
+                onChange={handleUnidadeInputChange}
+                onFocus={() => setShowUnidadeDropdown(true)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    if (showUnidadeDropdown && unidadeResults.length > 0) {
+                      selectUnidade(unidadeResults[0]);
+                    } else {
+                      handleFilter();
+                    }
+                  }
+                }}
+                className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:ring-1 focus:ring-accent focus:border-accent outline-none"
+              />
+              {filters.codigoUnidade && unidadeSearch && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUnidadeSearch('');
+                    setFilters((p) => {
+                      const next = { ...p };
+                      next.codigoUnidade = undefined;
+                      return next;
+                    });
+                  }}
+                  className="absolute right-1.5 top-[22px] text-text-muted hover:text-text-primary"
+                >
+                  <X size={14} />
+                </button>
+              )}
+              {showUnidadeDropdown && unidadeResults.length > 0 && (
+                <div className="absolute z-20 top-full mt-0.5 left-0 right-0 bg-surface border border-border rounded-md shadow-lg max-h-48 overflow-y-auto text-xs">
+                  {unidadeResults.map((u) => (
+                    <button
+                      key={u.id}
+                      type="button"
+                      onClick={() => selectUnidade(u)}
+                      className="w-full text-left px-2.5 py-1.5 hover:bg-info-bg/50 cursor-pointer text-text-primary border-b border-border-light last:border-b-0"
+                    >
+                      <span className="font-medium">{u.codigoUnidade}</span>
+                      {' - '}
+                      <span>{u.nomeUnidade}</span>
+                      <span className="text-text-muted ml-1">({u.orgaoRazaoSocial})</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="w-[130px]">
+              <label
+                htmlFor="filter-numero-compra"
+                className="block text-[11px] font-medium text-text-secondary mb-0.5"
+              >
+                Nº Compra
+              </label>
+              <input
+                id="filter-numero-compra"
+                type="text"
+                placeholder="Número"
+                value={filters.numeroCompra ?? ''}
+                onChange={(e) => setFilters((p) => ({ ...p, numeroCompra: e.target.value }))}
                 onKeyDown={(e) => e.key === 'Enter' && handleFilter()}
                 className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:ring-1 focus:ring-accent focus:border-accent outline-none"
               />
             </div>
-            <div className="w-20">
+            <div className="w-36">
+              <label
+                htmlFor="filter-publicacao-inicio"
+                className="block text-[11px] font-medium text-text-secondary mb-0.5"
+              >
+                Publicação Início
+              </label>
               <input
-                type="text"
-                placeholder="Ano"
-                value={filters.ano ?? ''}
-                onChange={(e) => setFilters((p) => ({ ...p, ano: e.target.value }))}
-                className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:ring-1 focus:ring-accent focus:border-accent outline-none"
+                id="filter-publicacao-inicio"
+                type="date"
+                value={filters.dataPublicacaoInicio ?? ''}
+                onChange={(e) => setFilters((p) => ({ ...p, dataPublicacaoInicio: e.target.value }))}
+                className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none [color-scheme:light] dark:[color-scheme:dark]"
               />
             </div>
             <div className="w-36">
+              <label
+                htmlFor="filter-publicacao-fim"
+                className="block text-[11px] font-medium text-text-secondary mb-0.5"
+              >
+                Publicação Fim
+              </label>
               <input
-                type="text"
-                placeholder="CNPJ Órgão"
-                value={filters.orgaoCnpj ?? ''}
-                onChange={(e) => setFilters((p) => ({ ...p, orgaoCnpj: e.target.value }))}
-                className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface placeholder:text-text-muted focus:ring-1 focus:ring-accent focus:border-accent outline-none"
+                id="filter-publicacao-fim"
+                type="date"
+                value={filters.dataPublicacaoFim ?? ''}
+                onChange={(e) => setFilters((p) => ({ ...p, dataPublicacaoFim: e.target.value }))}
+                className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none [color-scheme:light] dark:[color-scheme:dark]"
               />
             </div>
             <div className="w-36">
+              <label
+                htmlFor="filter-encerramento-inicio"
+                className="block text-[11px] font-medium text-text-secondary mb-0.5"
+              >
+                Encerramento Início
+              </label>
               <input
+                id="filter-encerramento-inicio"
                 type="date"
                 value={filters.dataEncerramentoInicio ?? ''}
                 onChange={(e) => setFilters((p) => ({ ...p, dataEncerramentoInicio: e.target.value }))}
@@ -189,7 +346,14 @@ export default function ContractsList({ onSelect }: Props) {
               />
             </div>
             <div className="w-36">
+              <label
+                htmlFor="filter-encerramento-fim"
+                className="block text-[11px] font-medium text-text-secondary mb-0.5"
+              >
+                Encerramento Fim
+              </label>
               <input
+                id="filter-encerramento-fim"
                 type="date"
                 value={filters.dataEncerramentoFim ?? ''}
                 onChange={(e) => setFilters((p) => ({ ...p, dataEncerramentoFim: e.target.value }))}
@@ -259,9 +423,7 @@ export default function ContractsList({ onSelect }: Props) {
                         }`}
                       >
                         {col.label}
-                        <span className="text-text-muted text-[10px]">
-                          {sortIndicator(col.key) || '\u2195'}
-                        </span>
+                        <span className="text-text-muted text-[10px]">{sortIndicator(col.key) || '\u2195'}</span>
                       </button>
                     </th>
                   ))}
@@ -269,50 +431,56 @@ export default function ContractsList({ onSelect }: Props) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-light">
-                {loading ? (
-                  Array.from({ length: 8 }).map((_, i) => <SkeletonRow key={i} />)
-                ) : (
-                  data.map((c, idx) => (
-                    <tr
-                      key={c.id}
-                      onClick={() => onSelect(c)}
-                      onKeyDown={(e) => e.key === 'Enter' && onSelect(c)}
-                      tabIndex={0}
-                      className={`cursor-pointer transition-colors ${
-                        idx % 2 === 0 ? 'bg-surface' : 'bg-surface-muted/40'
-                      } hover:bg-info-bg/50`}
-                    >
-                      <td className="px-3 py-1.5" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="checkbox"
-                          checked={selectedIds.has(c.id)}
-                          onChange={(e) => handleSelectOne(c.id, e.target.checked)}
-                          className="rounded border-border text-accent focus:ring-accent/30"
-                        />
-                      </td>
-                      <td className="px-3 py-1.5 text-text-primary font-medium">{c.numeroCompra ?? '-'}</td>
-                      <td className="px-3 py-1.5 text-text-secondary truncate max-w-[200px]" title={c.orgaoRazaoSocial}>
-                        {c.orgaoRazaoSocial}
-                      </td>
-                      <td className="px-3 py-1.5 text-text-primary">{c.anoCompra}</td>
-                      <td className="px-3 py-1.5 text-text-secondary">{c.modalidadeNome}</td>
-                      <td className="px-3 py-1.5 text-text-secondary whitespace-nowrap">{formatDate(c.dataPublicacaoPncp)}</td>
-                      <td className="px-3 py-1.5 text-text-secondary whitespace-nowrap">
-                        <span className="flex items-center gap-1.5">
-                          {formatDate(c.dataEncerramentoProposta)}
-                          {c.registroDePreco === 'Sim' && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-success-bg text-success">
-                              SRP
-                            </span>
-                          )}
-                        </span>
-                      </td>
-                      <td className="px-3 py-1.5 text-text-secondary text-xs truncate max-w-[140px]" title={`${c.codigoUnidade} - ${c.nomeUnidade}`}>
-                        {c.codigoUnidade} - {c.nomeUnidade}
-                      </td>
-                    </tr>
-                  ))
-                )}
+                {loading
+                  ? Array.from({ length: 8 }).map((_, i) => <SkeletonRow key={i} />)
+                  : data.map((c, idx) => (
+                      <tr
+                        key={c.id}
+                        onClick={() => onSelect(c)}
+                        onKeyDown={(e) => e.key === 'Enter' && onSelect(c)}
+                        tabIndex={0}
+                        className={`cursor-pointer transition-colors ${
+                          idx % 2 === 0 ? 'bg-surface' : 'bg-surface-muted/40'
+                        } hover:bg-info-bg/50`}
+                      >
+                        <td className="px-3 py-1.5" onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.has(c.id)}
+                            onChange={(e) => handleSelectOne(c.id, e.target.checked)}
+                            className="rounded border-border text-accent focus:ring-accent/30"
+                          />
+                        </td>
+                        <td className="px-3 py-1.5 text-text-primary font-medium">{c.numeroCompra ?? '-'}</td>
+                        <td
+                          className="px-3 py-1.5 text-text-secondary truncate max-w-[200px]"
+                          title={c.orgaoRazaoSocial}
+                        >
+                          {c.orgaoRazaoSocial}
+                        </td>
+                        <td className="px-3 py-1.5 text-text-primary">{c.anoCompra}</td>
+                        <td className="px-3 py-1.5 text-text-secondary">{c.modalidadeNome}</td>
+                        <td className="px-3 py-1.5 text-text-secondary whitespace-nowrap">
+                          {formatDate(c.dataPublicacaoPncp)}
+                        </td>
+                        <td className="px-3 py-1.5 text-text-secondary whitespace-nowrap">
+                          <span className="flex items-center gap-1.5">
+                            {formatDate(c.dataEncerramentoProposta)}
+                            {c.registroDePreco === 'Sim' && (
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-success-bg text-success">
+                                SRP
+                              </span>
+                            )}
+                          </span>
+                        </td>
+                        <td
+                          className="px-3 py-1.5 text-text-secondary text-xs truncate max-w-[140px]"
+                          title={`${c.codigoUnidade} - ${c.nomeUnidade}`}
+                        >
+                          {c.codigoUnidade} - {c.nomeUnidade}
+                        </td>
+                      </tr>
+                    ))}
               </tbody>
             </table>
           </div>
@@ -327,7 +495,9 @@ export default function ContractsList({ onSelect }: Props) {
                 className="border border-border rounded-md px-2 py-1 text-xs bg-surface text-text-primary focus:ring-1 focus:ring-accent outline-none"
               >
                 {PAGE_SIZE_OPTIONS.map((size) => (
-                  <option key={size} value={size}>{size}</option>
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
                 ))}
               </select>
             </div>
@@ -396,9 +566,15 @@ export default function ContractsList({ onSelect }: Props) {
                 </div>
               </div>
               <div className="text-xs text-text-muted space-y-0.5">
-                <p><span className="text-text-secondary">Órgão:</span> {c.orgaoRazaoSocial}</p>
-                <p><span className="text-text-secondary">Modalidade:</span> {c.modalidadeNome}</p>
-                <p><span className="text-text-secondary">Publicação:</span> {formatDate(c.dataPublicacaoPncp)}</p>
+                <p>
+                  <span className="text-text-secondary">Órgão:</span> {c.orgaoRazaoSocial}
+                </p>
+                <p>
+                  <span className="text-text-secondary">Modalidade:</span> {c.modalidadeNome}
+                </p>
+                <p>
+                  <span className="text-text-secondary">Publicação:</span> {formatDate(c.dataPublicacaoPncp)}
+                </p>
                 <p>
                   <span className="text-text-secondary">Encerramento:</span>{' '}
                   <span className="flex items-center gap-1">
@@ -410,7 +586,9 @@ export default function ContractsList({ onSelect }: Props) {
                     )}
                   </span>
                 </p>
-                <p className="truncate"><span className="text-text-secondary">Unidade:</span> {c.codigoUnidade} - {c.nomeUnidade}</p>
+                <p className="truncate">
+                  <span className="text-text-secondary">Unidade:</span> {c.codigoUnidade} - {c.nomeUnidade}
+                </p>
               </div>
             </div>
           ))}

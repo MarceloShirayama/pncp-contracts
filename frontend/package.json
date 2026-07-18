@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "frontend-dependency": "dependency-cruiser --output-type text src > ../docs/dependencies/frontend-dependency.txt",
     "build": "tsc -b && vite build",
     "lint": "biome check src/",
     "test": "vitest run",
@@ -25,6 +26,7 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
+    "dependency-cruiser": "^18.1.0",
     "jsdom": "^29.1.1",
     "msw": "^2.15.0",
     "oxlint": "^1.71.0",

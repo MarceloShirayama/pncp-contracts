@@ -13,6 +13,7 @@ import { PncpApiClient } from '../infrastructure/http/pncp-api-client';
 import type { ContratoRepository } from '../domain/repositories/contrato-repository';
 import type { FornecedorRepository } from '../domain/repositories/fornecedor-repository';
 import type { ItemRepository } from '../domain/repositories/item-repository';
+import type { UnidadeOrgaoRepository } from '../domain/repositories/unidade-orgao-repository';
 
 interface Dependencies {
   fetchContratacoes: FetchContratacoesUseCase;
@@ -22,6 +23,7 @@ interface Dependencies {
   contratoRepo: ContratoRepository;
   itemRepo: ItemRepository;
   fornecedorRepo: FornecedorRepository;
+  unidadeRepo: UnidadeOrgaoRepository;
 }
 
 let deps: Dependencies | null = null;
@@ -45,6 +47,7 @@ export function createDependencies(): Dependencies {
     contratoRepo,
     itemRepo,
     fornecedorRepo,
+    unidadeRepo,
   };
 
   return deps;

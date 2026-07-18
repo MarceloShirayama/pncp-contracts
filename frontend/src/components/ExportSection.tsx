@@ -120,7 +120,9 @@ export default function ExportSection() {
       )}
 
       {error && (
-        <div className="mt-4 bg-danger-bg border border-danger/20 text-danger rounded-lg px-4 py-2.5 text-sm">{error}</div>
+        <div className="mt-4 bg-danger-bg border border-danger/20 text-danger rounded-lg px-4 py-2.5 text-sm">
+          {error}
+        </div>
       )}
     </div>
   );

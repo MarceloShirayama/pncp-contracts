@@ -61,20 +61,30 @@ export default function CheckResultadosSection() {
       )}
 
       {error && (
-        <div className="mt-4 bg-danger-bg border border-danger/20 text-danger rounded-lg px-4 py-2.5 text-sm">{error}</div>
+        <div className="mt-4 bg-danger-bg border border-danger/20 text-danger rounded-lg px-4 py-2.5 text-sm">
+          {error}
+        </div>
       )}
 
       {result && (
         <div className="mt-4 bg-success-bg border border-success/20 text-success rounded-lg px-4 py-3 text-sm space-y-1">
-          <p>Contratos verificados: <strong>{result.totalContratosVerificados}</strong></p>
-          <p>Itens verificados: <strong>{result.totalItensVerificados}</strong></p>
-          <p>Itens atualizados: <strong>{result.totalItensAtualizados}</strong></p>
+          <p>
+            Contratos verificados: <strong>{result.totalContratosVerificados}</strong>
+          </p>
+          <p>
+            Itens verificados: <strong>{result.totalItensVerificados}</strong>
+          </p>
+          <p>
+            Itens atualizados: <strong>{result.totalItensAtualizados}</strong>
+          </p>
           {result.erros.length > 0 && (
             <div className="mt-2 pt-2 border-t border-success/20">
               <p className="font-medium">Erros:</p>
               <ul className="list-disc list-inside">
                 {result.erros.map((e) => (
-                  <li key={e} className="text-text-secondary">{e}</li>
+                  <li key={e} className="text-text-secondary">
+                    {e}
+                  </li>
                 ))}
               </ul>
             </div>

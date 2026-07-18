@@ -1,12 +1,12 @@
-import { useState } from 'react';
 import { List } from '@phosphor-icons/react';
+import { useState } from 'react';
+import { ThemeProvider, useTheme } from './ThemeContext';
 import CheckResultadosSection from './components/CheckResultadosSection';
 import ContractDetail from './components/ContractDetail';
 import ContractsList from './components/ContractsList';
 import ExportSection from './components/ExportSection';
 import ImportSection from './components/ImportSection';
 import Sidebar from './components/Sidebar';
-import { ThemeProvider, useTheme } from './ThemeContext';
 import type { Contrato } from './types';
 
 type Tab = 'importar' | 'contratos' | 'verificar' | 'exportar';

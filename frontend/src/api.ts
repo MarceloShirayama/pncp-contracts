@@ -6,6 +6,7 @@ import type {
   FetchContratacoesResult,
   ListContratosParams,
   ListContratosResult,
+  UnidadeResult,
 } from './types';
 
 const BASE = '/api/contratacoes';
@@ -94,6 +95,12 @@ export async function listContratos(params: ListContratosParams = {}): Promise<L
     Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== '')),
   ).toString();
   return request(BASE + (qs ? `?${qs}` : ''));
+}
+
+export async function searchUnidades(q: string, signal?: AbortSignal): Promise<UnidadeResult[]> {
+  const res = await fetch(`/api/unidades?q=${encodeURIComponent(q)}`, { signal });
+  if (!res.ok) return [];
+  return res.json();
 }
 
 export async function getContrato(id: number): Promise<ContratoDetail> {

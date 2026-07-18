@@ -45,10 +45,7 @@ describe('ContractDetail', () => {
     render(<ContractDetail contrato={contratoBase} onBack={vi.fn()} />);
     const link = screen.getByRole('link', { name: /Ver no PNCP/i });
     expect(link).toBeInTheDocument();
-    expect(link).toHaveAttribute(
-      'href',
-      'https://pncp.gov.br/app/editais/12345678000199/2024/1'
-    );
+    expect(link).toHaveAttribute('href', 'https://pncp.gov.br/app/editais/12345678000199/2024/1');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });

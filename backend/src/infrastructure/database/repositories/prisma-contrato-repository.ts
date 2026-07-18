@@ -79,18 +79,33 @@ export class PrismaContratoRepository implements ContratoRepository {
     if (filters.ano) where.anoCompra = filters.ano;
     if (filters.modalidadeNome) where.modalidadeNome = filters.modalidadeNome;
     if (filters.orgaoCnpj) {
-      where.unidade = { orgao: { cnpj: filters.orgaoCnpj } };
+      where.unidade = { ...((where.unidade as Record<string, unknown>) || {}), orgao: { cnpj: filters.orgaoCnpj } };
+    }
+    if (filters.numeroCompra) {
+      where.numeroCompra = { contains: filters.numeroCompra };
+    }
+    if (filters.codigoUnidade) {
+      const currentUnidade = (where.unidade as Record<string, unknown>) || {};
+      where.unidade = { ...currentUnidade, codigoUnidade: filters.codigoUnidade };
     }
     if (filters.dataEncerramentoInicio || filters.dataEncerramentoFim) {
       const dataEncerramento: Record<string, string> = {};
       if (filters.dataEncerramentoInicio) dataEncerramento.gte = filters.dataEncerramentoInicio;
-      if (filters.dataEncerramentoFim) dataEncerramento.lte = filters.dataEncerramentoFim;
+      if (filters.dataEncerramentoFim) {
+        dataEncerramento.lte = /^\d{4}-\d{2}-\d{2}$/.test(filters.dataEncerramentoFim)
+          ? `${filters.dataEncerramentoFim}T23:59:59`
+          : filters.dataEncerramentoFim;
+      }
       where.dataEncerramentoProposta = dataEncerramento;
     }
     if (filters.dataPublicacaoInicio || filters.dataPublicacaoFim) {
       const dataPublicacao: Record<string, string> = {};
       if (filters.dataPublicacaoInicio) dataPublicacao.gte = filters.dataPublicacaoInicio;
-      if (filters.dataPublicacaoFim) dataPublicacao.lte = filters.dataPublicacaoFim;
+      if (filters.dataPublicacaoFim) {
+        dataPublicacao.lte = /^\d{4}-\d{2}-\d{2}$/.test(filters.dataPublicacaoFim)
+          ? `${filters.dataPublicacaoFim}T23:59:59`
+          : filters.dataPublicacaoFim;
+      }
       where.dataPublicacaoPncp = dataPublicacao;
     }
 

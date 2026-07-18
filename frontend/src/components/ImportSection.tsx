@@ -187,20 +187,30 @@ export default function ImportSection() {
       )}
 
       {error && (
-        <div className="mt-4 bg-danger-bg border border-danger/20 text-danger rounded-lg px-4 py-2.5 text-sm">{error}</div>
+        <div className="mt-4 bg-danger-bg border border-danger/20 text-danger rounded-lg px-4 py-2.5 text-sm">
+          {error}
+        </div>
       )}
 
       {result && (
         <div className="mt-4 bg-success-bg border border-success/20 text-success rounded-lg px-4 py-3 text-sm space-y-1">
-          <p>Total de contratos: <strong>{result.totalContratos}</strong></p>
-          <p>Contratos ignorados: <strong>{result.totalIgnorados}</strong></p>
-          <p>Páginas processadas: <strong>{result.paginasProcessadas}</strong></p>
+          <p>
+            Total de contratos: <strong>{result.totalContratos}</strong>
+          </p>
+          <p>
+            Contratos ignorados: <strong>{result.totalIgnorados}</strong>
+          </p>
+          <p>
+            Páginas processadas: <strong>{result.paginasProcessadas}</strong>
+          </p>
           {result.erros.length > 0 && (
             <div className="mt-2 pt-2 border-t border-success/20">
               <p className="font-medium">Erros:</p>
               <ul className="list-disc list-inside">
                 {result.erros.map((e) => (
-                  <li key={e} className="text-text-secondary">{e}</li>
+                  <li key={e} className="text-text-secondary">
+                    {e}
+                  </li>
                 ))}
               </ul>
             </div>
