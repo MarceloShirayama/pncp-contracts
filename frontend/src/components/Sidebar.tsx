@@ -31,8 +31,16 @@ export default function Sidebar({
   theme,
   onToggleTheme,
 }: Props) {
-  const { isImporting, progressCurrent, progressTotal } = useImport();
-  const importPercent = progressTotal > 0 ? Math.round((progressCurrent / progressTotal) * 100) : 0;
+  const {
+    isImporting,
+    isCancelling,
+    contractRef,
+    contractCurrent,
+    contractTotal,
+    itemCurrent,
+    cancelImport,
+  } = useImport();
+  const contractPercent = contractTotal > 0 ? Math.round((contractCurrent / contractTotal) * 100) : 0;
 
   const sidebarContent = (
     <div className={`flex flex-col h-full ${collapsed ? 'w-14' : 'w-56'} transition-all duration-200`}>
@@ -82,20 +90,25 @@ export default function Sidebar({
       {/* Import progress */}
       {isImporting && (
         <div
-          className={`border-t border-border py-2 px-2 ${
-            collapsed ? 'flex flex-col items-center gap-1' : 'space-y-1.5'
-          }`}
+          className={`border-t border-border py-2 px-2 ${collapsed ? 'flex flex-col items-center gap-2' : 'space-y-2'}`}
         >
           {collapsed ? (
-            <div
+            <button
+              type="button"
+              onClick={cancelImport}
+              disabled={isCancelling}
               className="w-8 h-8 flex items-center justify-center"
-              title={`Importando ${progressCurrent} de ${progressTotal}`}
+              title={`Importando ${contractCurrent} de ${contractTotal} contratos — Item ${itemCurrent} — Clique para cancelar`}
             >
-              <svg className="animate-spin h-4 w-4 text-accent" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-            </div>
+              {isCancelling ? (
+                <span className="text-xs text-text-muted">...</span>
+              ) : (
+                <svg className="animate-spin h-4 w-4 text-danger" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+              )}
+            </button>
           ) : (
             <>
               <div className="flex items-center gap-2 px-2.5">
@@ -108,12 +121,54 @@ export default function Sidebar({
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                <span className="text-xs text-text-muted truncate">
-                  {progressCurrent} de {progressTotal}
-                </span>
+                <span className="text-xs font-medium text-text-primary">Importando...</span>
               </div>
-              <div className="w-full bg-info/20 rounded-full h-1.5 mx-2.5">
-                <div className="bg-accent h-1.5 rounded-full transition-all" style={{ width: `${importPercent}%` }} />
+
+              <div className="px-2.5 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-text-muted">Contratos</span>
+                  <span className="text-text-primary font-medium">
+                    {contractCurrent}/{contractTotal}
+                  </span>
+                </div>
+                <div className="w-full bg-info/20 rounded-full h-1.5">
+                  <div
+                    className="bg-accent h-1.5 rounded-full transition-all"
+                    style={{ width: `${contractPercent}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="px-2.5 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-text-muted">Itens</span>
+                  <span className="text-text-primary font-medium">{itemCurrent}</span>
+                </div>
+                <div className="w-full bg-info/20 rounded-full h-1.5">
+                  <div
+                    className="bg-accent/60 h-1.5 rounded-full transition-all"
+                    style={{ width: `${Math.min(itemCurrent, 100)}%` }}
+                  />
+                </div>
+              </div>
+
+              {contractRef && (
+                <div className="px-2.5">
+                  <p className="text-[10px] text-text-muted truncate" title={contractRef}>
+                    {contractRef}
+                  </p>
+                </div>
+              )}
+
+              <div className="px-2.5 pt-0.5">
+                <button
+                  type="button"
+                  onClick={cancelImport}
+                  disabled={isCancelling}
+                  className="w-full border border-danger/40 text-danger text-[11px] font-medium px-2 py-1 rounded-md hover:bg-danger/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                  {isCancelling ? 'Cancelando...' : 'Cancelar'}
+                </button>
               </div>
             </>
           )}

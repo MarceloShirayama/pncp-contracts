@@ -429,6 +429,20 @@ Substituído input único por 3 controles dedicados:
 - **Sidebar.tsx:** Exibe barra de progresso entre nav e botões inferiores (acima do toggle tema) quando `isImporting`; collapsed mostra spinner
 - **Texto:** "Importando X de Y contratações" (correto — cada progresso = 1 contrato + seus itens)
 - **Testes:** `ImportSection.test.tsx` atualizado com wrapper `ImportProvider`
+- **Commit:** `5c2137f` — feat: adiciona ImportContext para progresso global de importação na sidebar
+
+### Item progress + Cancel button (2026-07-17)
+
+- **Backend:** `FetchProgress.onContractStart(ref, current, total)` — dispara antes de cada contrato
+- **Backend:** `FetchProgress.onItemProgress(itemCurrent)` — dispara a cada item do contrato
+- **Backend:** `fetchItensContratacao` aceita `onItemProgress` callback
+- **Backend:** Rota SSE marca `aborted = true` via `request.raw.on('close')` — detecta desconexão
+- **Backend:** `FetchContratacoesUseCase.execute()` verifica `shouldAbort()` entre iterações
+- **Frontend `api.ts`:** Eventos SSE: `contractStart`, `itemProgress`, `cancelled`. Aceita `AbortSignal`
+- **Frontend `ImportContext.tsx`:** Adiciona `contractRef`, `contractCurrent`, `contractTotal`, `itemCurrent`, `cancelImport()`
+- **Frontend `ImportSection.tsx`:** Remove barra de progresso (vai pra sidebar). Usa `AbortController` + `signal`
+- **Frontend `Sidebar.tsx`:** Bloco completo: contratos bar, itens bar, ref, botão Cancelar (vermelho outline)
+- **Testes:** 28 backend + 8 frontend passando
 - **Commit:** (pendente)
 
 ## CLI / Dev

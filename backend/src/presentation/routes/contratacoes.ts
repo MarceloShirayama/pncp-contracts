@@ -49,17 +49,28 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
 
+    let aborted = false;
+    request.raw.on('close', () => {
+      aborted = true;
+    });
+
     try {
       const progress: FetchProgress = {
         onTotal: (total) => send('total', { total }),
+        onContractStart: (ref, current, total) => send('contractStart', { ref, current, total }),
         onContractProgress: (current) => send('progress', { current }),
+        onItemProgress: (itemCurrent) => send('itemProgress', { current: itemCurrent }),
         onError: (msg) => send('error', { message: msg }),
       };
 
-      const result = await fetchContratacoes.execute(body, progress);
+      const result = await fetchContratacoes.execute(body, progress, () => aborted);
       send('complete', result);
     } catch (err) {
-      send('error', { message: err instanceof Error ? err.message : String(err) });
+      if (err instanceof Error && err.message === 'Importação cancelada pelo usuário') {
+        send('cancelled', {});
+      } else {
+        send('error', { message: err instanceof Error ? err.message : String(err) });
+      }
     } finally {
       raw.end();
     }

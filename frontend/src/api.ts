@@ -9,6 +9,13 @@ import type {
   UnidadeResult,
 } from './types';
 
+export type ImportEvent =
+  | { type: 'total'; total: number }
+  | { type: 'progress'; current: number }
+  | { type: 'contractStart'; ref: string; current: number; total: number }
+  | { type: 'itemProgress'; current: number }
+  | { type: 'cancelled' };
+
 const BASE = '/api/contratacoes';
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
@@ -22,12 +29,14 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 
 export async function fetchContratacoes(
   params: FetchContratacoesParams,
-  onProgress?: (current: number, total: number) => void,
+  onEvent?: (event: ImportEvent) => void,
+  signal?: AbortSignal,
 ): Promise<FetchContratacoesResult> {
   const res = await fetch(`${BASE}/fetch`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
+    signal,
   });
 
   if (!res.ok) {
@@ -35,7 +44,7 @@ export async function fetchContratacoes(
     throw new Error(body.error ?? `HTTP ${res.status}`);
   }
 
-  if (!onProgress) {
+  if (!onEvent) {
     return res.json();
   }
 
@@ -66,11 +75,18 @@ export async function fetchContratacoes(
               eventData = line.slice(6);
             } else if (line === '') {
               if (eventType === 'total') {
-                const d = JSON.parse(eventData);
-                onProgress(0, d.total);
+                onEvent({ type: 'total', total: JSON.parse(eventData).total });
               } else if (eventType === 'progress') {
+                onEvent({ type: 'progress', current: JSON.parse(eventData).current });
+              } else if (eventType === 'contractStart') {
                 const d = JSON.parse(eventData);
-                onProgress(d.current, 0);
+                onEvent({ type: 'contractStart', ref: d.ref, current: d.current, total: d.total });
+              } else if (eventType === 'itemProgress') {
+                onEvent({ type: 'itemProgress', current: JSON.parse(eventData).current });
+              } else if (eventType === 'cancelled') {
+                onEvent({ type: 'cancelled' });
+                reject(new Error('Importação cancelada'));
+                return;
               } else if (eventType === 'complete') {
                 resolve(JSON.parse(eventData));
                 return;
@@ -84,7 +100,11 @@ export async function fetchContratacoes(
           }
         }
       } catch (err) {
-        reject(err);
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          reject(new Error('Importação cancelada'));
+        } else {
+          reject(err);
+        }
       }
     })();
   });

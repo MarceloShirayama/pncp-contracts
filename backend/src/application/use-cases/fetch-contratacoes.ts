@@ -16,7 +16,9 @@ import type {
 
 export interface FetchProgress {
   onTotal(totalRegistros: number): void;
+  onContractStart(ref: string, contractCurrent: number, contractTotal: number): void;
   onContractProgress(current: number): void;
+  onItemProgress(itemCurrent: number): void;
   onError(error: string): void;
 }
 
@@ -48,7 +50,7 @@ export class FetchContratacoesUseCase {
     private readonly apiClient: PncpApiClient,
   ) {}
 
-  async execute(input: FetchInput, progress?: FetchProgress): Promise<FetchResult> {
+  async execute(input: FetchInput, progress?: FetchProgress, shouldAbort?: () => boolean): Promise<FetchResult> {
     const erros: string[] = [];
     let totalContratos = 0;
     let totalIgnorados = 0;
@@ -57,6 +59,8 @@ export class FetchContratacoesUseCase {
     let totalPaginas = 1;
 
     while (paginaAtual <= totalPaginas) {
+      if (shouldAbort?.()) throw new Error('Importação cancelada pelo usuário');
+
       const params: FetchParams = {
         dataInicial: input.dataInicial,
         dataFinal: input.dataFinal,
@@ -86,8 +90,14 @@ export class FetchContratacoesUseCase {
       }
 
       for (const item of pageResult.data) {
+        if (shouldAbort?.()) throw new Error('Importação cancelada pelo usuário');
+
         try {
-          const imported = await this.processItem(item);
+          const total = pageResult.totalRegistros;
+          const ref = `${item.orgaoEntidade.cnpj}/${item.anoCompra}/${item.sequencialCompra}`;
+          progress?.onContractStart(ref, totalContratos + 1, total);
+
+          const imported = await this.processItem(item, progress?.onItemProgress);
           if (imported) {
             totalContratos++;
           } else {
@@ -108,7 +118,10 @@ export class FetchContratacoesUseCase {
     return { totalContratos, totalIgnorados, paginasProcessadas: paginaAtual - 1, erros };
   }
 
-  private async processItem(item: PncpContratacaoItem): Promise<boolean> {
+  private async processItem(
+    item: PncpContratacaoItem,
+    onItemProgress?: (itemCurrent: number) => void,
+  ): Promise<boolean> {
     if (item.dataEncerramentoProposta === null || item.dataEncerramentoProposta === undefined) {
       return false;
     }
@@ -162,6 +175,7 @@ export class FetchContratacoesUseCase {
         item.orgaoEntidade.cnpj,
         item.anoCompra,
         item.sequencialCompra,
+        onItemProgress,
       );
     } catch (err) {
       // 404 significa que a contratacao nao possui itens no endpoint — prossegue sem itens

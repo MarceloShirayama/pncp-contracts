@@ -1,20 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useImport } from '../ImportContext';
 import { fetchContratacoes } from '../api';
 import type { FetchContratacoesParams } from '../types';
 
 export default function ImportSection() {
-  const {
-    isImporting,
-    progressCurrent,
-    progressTotal,
-    result,
-    error,
-    startImport,
-    updateProgress,
-    completeImport,
-    failImport,
-  } = useImport();
+  const { isImporting, result, error, startImport, updateProgress, completeImport, failImport } = useImport();
+  const abortRef = useRef<AbortController | null>(null);
   const [form, setForm] = useState<FetchContratacoesParams>({
     dataInicial: '',
     dataFinal: '',
@@ -28,25 +19,30 @@ export default function ImportSection() {
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    startImport();
-    try {
-      const res = await fetchContratacoes(form, (current: number, total: number) => {
-        updateProgress(current, total);
-      });
-      completeImport(res);
-    } catch (err) {
-      failImport(err instanceof Error ? err.message : 'Erro desconhecido');
-    }
-  };
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      const ac = new AbortController();
+      abortRef.current = ac;
+      startImport(ac);
 
-  const progressText =
-    progressTotal > 0
-      ? `Importando ${progressCurrent} de ${progressTotal} contratações`
-      : progressCurrent > 0
-        ? `Importando ${progressCurrent} contratação...`
-        : 'Iniciando importação...';
+      try {
+        const res = await fetchContratacoes(
+          form,
+          (event) => {
+            if (event.type === 'cancelled') return;
+            updateProgress(event);
+          },
+          ac.signal,
+        );
+        completeImport(res);
+      } catch (err) {
+        if (err instanceof Error && err.message === 'Importação cancelada') return;
+        failImport(err instanceof Error ? err.message : 'Erro desconhecido');
+      }
+    },
+    [form, startImport, updateProgress, completeImport, failImport],
+  );
 
   return (
     <div className="max-w-2xl">
@@ -165,26 +161,6 @@ export default function ImportSection() {
           </button>
         </form>
       </div>
-
-      {isImporting && (
-        <div className="mt-4 bg-info-bg border border-info/20 text-info rounded-lg px-4 py-3 text-sm">
-          <div className="flex items-center gap-2">
-            <svg className="animate-spin h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-            </svg>
-            <span>{progressText}</span>
-          </div>
-          {progressTotal > 0 && (
-            <div className="mt-2 w-full bg-info/20 rounded-full h-1.5">
-              <div
-                className="bg-info h-1.5 rounded-full transition-all"
-                style={{ width: `${Math.round((progressCurrent / progressTotal) * 100)}%` }}
-              />
-            </div>
-          )}
-        </div>
-      )}
 
       {error && (
         <div className="mt-4 bg-danger-bg border border-danger/20 text-danger rounded-lg px-4 py-2.5 text-sm">

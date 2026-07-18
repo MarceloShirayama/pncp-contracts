@@ -139,7 +139,12 @@ export class PncpApiClient {
     return response.json() as Promise<PncpPageResponse>;
   }
 
-  async fetchItensContratacao(cnpj: string, ano: number, sequencial: number): Promise<PncpItemDto[]> {
+  async fetchItensContratacao(
+    cnpj: string,
+    ano: number,
+    sequencial: number,
+    onItemProgress?: (itemCurrent: number) => void,
+  ): Promise<PncpItemDto[]> {
     const itens: PncpItemDto[] = [];
     const MAX_ITEMS = 2000;
 
@@ -163,6 +168,7 @@ export class PncpApiClient {
 
       const item = JSON.parse(text) as PncpItemDto;
       itens.push(item);
+      onItemProgress?.(numeroItem);
     }
 
     if (itens.length === MAX_ITEMS) {
