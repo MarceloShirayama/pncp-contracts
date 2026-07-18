@@ -24,6 +24,10 @@
   --color-surface-elevated: #ffffff;
   --color-accent: #2563eb;
   --color-accent-hover: #1d4ed8;
+  --color-accent-secondary: #0d9488;
+  --color-accent-secondary-hover: #0f766e;
+  --color-accent-secondary: #0d9488;
+  --color-accent-secondary-hover: #0f766e;
   --color-sidebar-active: #0e7490;
   --color-sidebar-active-bg: #ecfeff;
   --color-text-primary: #1f2937;
@@ -47,6 +51,8 @@
   --color-surface-elevated: #1e293b;
   --color-accent: #3b82f6;
   --color-accent-hover: #60a5fa;
+  --color-accent-secondary: #14b8a6;
+  --color-accent-secondary-hover: #2dd4bf;
   --color-sidebar-active: #22d3ee;
   --color-sidebar-active-bg: #0f172a;
   --color-text-primary: #f1f5f9;

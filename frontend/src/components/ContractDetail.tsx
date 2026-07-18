@@ -171,7 +171,7 @@ export default function ContractDetail({ contrato, onBack }: Props) {
             href={buildPncpUrl(contrato)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-accent hover:bg-info-bg transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-accent-secondary hover:bg-accent-secondary/10 transition-colors"
             title="Abrir contrato no PNCP"
           >
             Ver no PNCP
