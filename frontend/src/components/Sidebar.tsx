@@ -1,4 +1,5 @@
 import { Archive, Bell, Clipboard, FileArrowDown, List, MagnifyingGlass, Moon, Sun, X } from '@phosphor-icons/react';
+import { useImport } from '../ImportContext';
 
 type Tab = 'importar' | 'contratos' | 'verificar' | 'exportar';
 
@@ -30,6 +31,9 @@ export default function Sidebar({
   theme,
   onToggleTheme,
 }: Props) {
+  const { isImporting, progressCurrent, progressTotal } = useImport();
+  const importPercent = progressTotal > 0 ? Math.round((progressCurrent / progressTotal) * 100) : 0;
+
   const sidebarContent = (
     <div className={`flex flex-col h-full ${collapsed ? 'w-14' : 'w-56'} transition-all duration-200`}>
       <div
@@ -74,6 +78,47 @@ export default function Sidebar({
           );
         })}
       </nav>
+
+      {/* Import progress */}
+      {isImporting && (
+        <div
+          className={`border-t border-border py-2 px-2 ${
+            collapsed ? 'flex flex-col items-center gap-1' : 'space-y-1.5'
+          }`}
+        >
+          {collapsed ? (
+            <div
+              className="w-8 h-8 flex items-center justify-center"
+              title={`Importando ${progressCurrent} de ${progressTotal}`}
+            >
+              <svg className="animate-spin h-4 w-4 text-accent" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              </svg>
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center gap-2 px-2.5">
+                <svg
+                  className="animate-spin h-3.5 w-3.5 shrink-0 text-accent"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                <span className="text-xs text-text-muted truncate">
+                  {progressCurrent} de {progressTotal}
+                </span>
+              </div>
+              <div className="w-full bg-info/20 rounded-full h-1.5 mx-2.5">
+                <div className="bg-accent h-1.5 rounded-full transition-all" style={{ width: `${importPercent}%` }} />
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Bottom actions */}
       <div

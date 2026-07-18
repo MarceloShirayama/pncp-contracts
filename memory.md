@@ -421,4 +421,14 @@ Substituído input único por 3 controles dedicados:
 - **Dependency-cruiser:** Scripts `backend-dependency` e `frontend-dependency` executados; `docs/dependencies/` atualizado
 - **Commit:** `64ec143` — feat: adiciona autocomplete de unidade, filtros Nº Compra e Publicação, botões primeira/última página
 
+### ImportContext — progresso global de importação (2026-07-17)
+
+- **ImportContext.tsx:** Novo provider global — `isImporting`, `progressCurrent`, `progressTotal`, `result`, `error`
+- **App.tsx:** Envolto com `<ImportProvider>` dentro de `<ThemeProvider>`
+- **ImportSection.tsx:** Substitui estado local pelo hook `useImport()` — progresso sobrevive à troca de abas
+- **Sidebar.tsx:** Exibe barra de progresso entre nav e botões inferiores (acima do toggle tema) quando `isImporting`; collapsed mostra spinner
+- **Texto:** "Importando X de Y contratações" (correto — cada progresso = 1 contrato + seus itens)
+- **Testes:** `ImportSection.test.tsx` atualizado com wrapper `ImportProvider`
+- **Commit:** (pendente)
+
 ## CLI / Dev

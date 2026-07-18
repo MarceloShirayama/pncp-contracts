@@ -1,18 +1,25 @@
 import { useState } from 'react';
+import { useImport } from '../ImportContext';
 import { fetchContratacoes } from '../api';
-import type { FetchContratacoesParams, FetchContratacoesResult } from '../types';
+import type { FetchContratacoesParams } from '../types';
 
 export default function ImportSection() {
+  const {
+    isImporting,
+    progressCurrent,
+    progressTotal,
+    result,
+    error,
+    startImport,
+    updateProgress,
+    completeImport,
+    failImport,
+  } = useImport();
   const [form, setForm] = useState<FetchContratacoesParams>({
     dataInicial: '',
     dataFinal: '',
     codigoModalidadeContratacao: 6,
   });
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<FetchContratacoesResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [progressCurrent, setProgressCurrent] = useState(0);
-  const [progressTotal, setProgressTotal] = useState(0);
 
   const handleChange = (field: keyof FetchContratacoesParams, value: string) => {
     setForm((prev) => ({
@@ -23,29 +30,22 @@ export default function ImportSection() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setError(null);
-    setResult(null);
-    setProgressCurrent(0);
-    setProgressTotal(0);
+    startImport();
     try {
       const res = await fetchContratacoes(form, (current: number, total: number) => {
-        if (total > 0) setProgressTotal(total);
-        if (current > 0) setProgressCurrent(current);
+        updateProgress(current, total);
       });
-      setResult(res);
+      completeImport(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro desconhecido');
-    } finally {
-      setLoading(false);
+      failImport(err instanceof Error ? err.message : 'Erro desconhecido');
     }
   };
 
   const progressText =
     progressTotal > 0
-      ? `Importando contratação ${progressCurrent} de ${progressTotal}`
+      ? `Importando ${progressCurrent} de ${progressTotal} contratações`
       : progressCurrent > 0
-        ? `Importando contratação ${progressCurrent}...`
+        ? `Importando ${progressCurrent} contratação...`
         : 'Iniciando importação...';
 
   return (
@@ -158,15 +158,15 @@ export default function ImportSection() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={isImporting}
             className="bg-accent text-white px-5 py-2 rounded-md text-sm font-medium hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            {loading ? 'Importando...' : 'Importar'}
+            {isImporting ? 'Importando...' : 'Importar'}
           </button>
         </form>
       </div>
 
-      {loading && (
+      {isImporting && (
         <div className="mt-4 bg-info-bg border border-info/20 text-info rounded-lg px-4 py-3 text-sm">
           <div className="flex items-center gap-2">
             <svg className="animate-spin h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">

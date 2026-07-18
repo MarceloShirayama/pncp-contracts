@@ -4,6 +4,7 @@ src/App.tsx → src/components/ContractsList.tsx
 src/App.tsx → src/components/ExportSection.tsx
 src/App.tsx → src/components/ImportSection.tsx
 src/App.tsx → src/components/Sidebar.tsx
+src/App.tsx → src/ImportContext.tsx
 src/App.tsx → src/ThemeContext.tsx
 src/App.tsx → src/types.ts
 src/App.tsx → node_modules/@phosphor-icons/react/dist/index.es.js
@@ -25,8 +26,12 @@ src/components/ExportSection.tsx → src/api.ts
 src/components/ExportSection.tsx → src/types.ts
 src/components/ExportSection.tsx → node_modules/react/index.js
 src/components/ImportSection.tsx → src/api.ts
+src/components/ImportSection.tsx → src/ImportContext.tsx
 src/components/ImportSection.tsx → src/types.ts
 src/components/ImportSection.tsx → node_modules/react/index.js
+src/ImportContext.tsx → src/types.ts
+src/ImportContext.tsx → node_modules/react/index.js
+src/components/Sidebar.tsx → src/ImportContext.tsx
 src/components/Sidebar.tsx → node_modules/@phosphor-icons/react/dist/index.es.js
 src/ThemeContext.tsx → node_modules/react/index.js
 src/components/ContractDetail.test.tsx → src/types.ts
@@ -39,6 +44,7 @@ src/components/ExportSection.test.tsx → node_modules/@testing-library/user-eve
 src/components/ExportSection.test.tsx → node_modules/msw/lib/core/index.d.mts
 src/components/ExportSection.test.tsx → node_modules/msw/lib/node/index.js
 src/components/ExportSection.test.tsx → node_modules/vitest/dist/index.d.ts
+src/components/ImportSection.test.tsx → src/ImportContext.tsx
 src/components/ImportSection.test.tsx → src/components/ImportSection.tsx
 src/components/ImportSection.test.tsx → node_modules/@testing-library/react/dist/@testing-library/react.esm.js
 src/components/ImportSection.test.tsx → node_modules/@testing-library/user-event/dist/types/index.d.ts

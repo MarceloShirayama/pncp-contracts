@@ -3,7 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { ImportProvider } from '../ImportContext';
 import ImportSection from './ImportSection';
+
+function renderWithProvider(ui: React.ReactElement) {
+  return render(<ImportProvider>{ui}</ImportProvider>);
+}
 
 const server = setupServer(
   http.post(/\/api\/contratacoes\/fetch$/, () => {
@@ -49,7 +54,7 @@ describe('ImportSection', () => {
     );
 
     const user = userEvent.setup();
-    const { container } = render(<ImportSection />);
+    const { container } = renderWithProvider(<ImportSection />);
     fillDateInputs(container);
 
     await user.click(screen.getByRole('button', { name: /importar/i }));
@@ -76,7 +81,7 @@ describe('ImportSection', () => {
 
   it('exibe resultado com totalContratos e totalIgnorados', async () => {
     const user = userEvent.setup();
-    const { container } = render(<ImportSection />);
+    const { container } = renderWithProvider(<ImportSection />);
     fillDateInputs(container);
 
     await user.click(screen.getByRole('button', { name: /importar/i }));

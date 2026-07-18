@@ -1,5 +1,6 @@
 import { List } from '@phosphor-icons/react';
 import { useState } from 'react';
+import { ImportProvider } from './ImportContext';
 import { ThemeProvider, useTheme } from './ThemeContext';
 import CheckResultadosSection from './components/CheckResultadosSection';
 import ContractDetail from './components/ContractDetail';
@@ -68,7 +69,9 @@ function AppContent() {
 export default function App() {
   return (
     <ThemeProvider>
-      <AppContent />
+      <ImportProvider>
+        <AppContent />
+      </ImportProvider>
     </ThemeProvider>
   );
 }
