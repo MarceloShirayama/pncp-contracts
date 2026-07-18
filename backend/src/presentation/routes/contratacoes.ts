@@ -49,9 +49,7 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
 
-    let aborted = false;
     request.raw.on('close', () => {
-      aborted = true;
       console.log('[Import] Client disconnected — cancelamento solicitado');
     });
 
@@ -64,7 +62,8 @@ export async function contratacoesRoutes(app: FastifyInstance) {
         onError: (msg) => send('error', { message: msg }),
       };
 
-      const result = await fetchContratacoes.execute(body, progress, () => aborted);
+      const shouldAbort = () => request.raw.socket?.destroyed ?? false;
+      const result = await fetchContratacoes.execute(body, progress, shouldAbort);
       send('complete', result);
     } catch (err) {
       if (err instanceof Error && err.message === 'Importação cancelada pelo usuário') {
