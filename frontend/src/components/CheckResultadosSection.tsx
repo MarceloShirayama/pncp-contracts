@@ -100,9 +100,6 @@ export default function CheckResultadosSection() {
           </div>
         )}
 
-        {isCancelling && (
-          <p className="mt-2 text-xs text-text-muted">Cancelando verificação...</p>
-        )}
       </SectionCard>
 
       {error && <ResultBanner variant="error">{error}</ResultBanner>}
