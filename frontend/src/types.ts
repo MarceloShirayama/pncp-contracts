@@ -71,6 +71,60 @@ export interface ListContratosResult {
   limite: number;
 }
 
+export interface ListItensParams {
+  descricao?: string;
+  statusCompra?: string;
+  dataPublicacaoInicio?: string;
+  dataPublicacaoFim?: string;
+  dataEncerramentoInicio?: string;
+  dataEncerramentoFim?: string;
+  sortBy?: string;
+  sortOrder?: string;
+  pagina?: string;
+  limite?: string;
+}
+
+export interface ItemRow {
+  id: number;
+  contratoId: number;
+  item: number;
+  descricao: string;
+  quantidade: number;
+  unidadeMedida: string;
+  valorUnitarioEstimado: number;
+  valorTotal: number;
+  valorContratado: number | null;
+  observacoes: string | null;
+  dataEmpenho: string | null;
+  numeroEmpenho: string | null;
+  dataEntrega: string | null;
+  dataPagamento: string | null;
+  dataPrevisaoPagamento: string | null;
+  numeroNfVenda: string | null;
+  valorUnitarioHomologado: number;
+  valorTotalHomologado: number;
+  statusCompra: string;
+  fornecedorId: number | null;
+  contrato: {
+    numeroCompra: string | null;
+    modalidadeNome: string;
+    dataPublicacaoPncp: string | null;
+    dataEncerramentoProposta: string | null;
+    unidade: {
+      codigoUnidade: string;
+      nomeUnidade: string;
+      orgao: { razaoSocial: string };
+    };
+  };
+}
+
+export interface ListItensResult {
+  data: ItemRow[];
+  total: number;
+  pagina: number;
+  limite: number;
+}
+
 export interface Fornecedor {
   id: number;
   ni: string;

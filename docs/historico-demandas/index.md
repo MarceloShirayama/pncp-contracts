@@ -1,0 +1,29 @@
+# Índice de Demandas
+
+| Data | Título | Hash |
+|---|---|---|
+| 2026-07-18 | Nova aba Itens com filtros e navegação bidirecional | ebbca87 |
+| 2026-07-18 | Smoke test Playwright (1 teste, portão quality) | 0375779 |
+| 2026-07-18 | ContractsList — testes unitários (Phase 5) | 179f06a |
+| 2026-07-18 | Sidebar — testes unitários (Phase 4) | eef80ef |
+| 2026-07-18 | CheckResultadosSection — testes unitários (Phase 3) | d3590b1 |
+| 2026-07-18 | UI components — testes unitários (Phase 2) | 20b0549 |
+| 2026-07-18 | ThemeContext — testes unitários (Phase 1) | 97127e7 |
+| 2026-07-18 | Testes unitários list-contratos e export-to-xlsx | 64afee4 |
+| 2026-07-18 | Remove texto "Cancelando verificação..." preso | c7045b9 |
+| 2026-07-18 | Alinha catch de cancelamento com ImportSection | 7597796 |
+| 2026-07-18 | Spinner importação/verificação não parava ao cancelar | 8d007b3 |
+| 2026-07-18 | Progresso global verificação resultados (SSE + sidebar) | 6d4bed0 |
+| 2026-07-18 | Melhora legibilidade seletor de status | bb6a3f0 |
+| 2026-07-17 | Refatoração componentes UI compartilhados | — |
+| 2026-07-17 | Filtros ContractsList + autocomplete unidade + Nº Compra | 64ec143 |
+| 2026-07-17 | ImportContext progresso global importação sidebar | 5c2137f |
+| 2026-07-17 | Frontend redesign fases 1-5 (logo, tema, layout, tabela) | — |
+| 2026-07-17 | Replace logo "primo" texto para SVG + TopBar simplificada | — |
+| 2026-07-15 | Extração Fornecedor como entidade separada | 2792c2b + deb2ad9 |
+| 2026-07-15 | PNCP link no ContractDetail | 0d6c3a9 |
+| 2026-07-15 | Badge Registro de Preços | 963146b |
+| 2026-07-15 | Correção fetchItensContratacao (loop 1..N até 404) | — |
+| 2026-07-15 | Configuração de rede para acesso local (0.0.0.0 + CORS) | — |
+| 2026-07-15 | Separação testes unit vs integração + CI | — |
+| 2026-07-14 | ADR-0001: Clean Architecture (4 camadas backend + React) | — |
