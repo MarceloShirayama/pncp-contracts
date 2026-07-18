@@ -38,11 +38,8 @@ export default function CheckResultadosSection() {
       );
       completeCheck(result);
     } catch (err) {
-      if (err instanceof Error && err.message === 'Verificação cancelada') {
-        failCheck('Verificação cancelada pelo usuário');
-      } else {
-        failCheck(err instanceof Error ? err.message : 'Erro desconhecido');
-      }
+      if (err instanceof Error && err.message === 'Verificação cancelada') return;
+      failCheck(err instanceof Error ? err.message : 'Erro desconhecido');
     }
   }, [startCheck, updateProgress, completeCheck, failCheck]);
 
