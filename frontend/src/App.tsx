@@ -2,26 +2,22 @@ import { List } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { ImportProvider } from './ImportContext';
 import { ThemeProvider, useTheme } from './ThemeContext';
-import CheckResultadosSection from './components/CheckResultadosSection';
-import ContractDetail from './components/ContractDetail';
-import ContractsList from './components/ContractsList';
-import ExportSection from './components/ExportSection';
-import ImportSection from './components/ImportSection';
 import Sidebar from './components/Sidebar';
-import type { Contrato } from './types';
+import ContratosPage from './pages/ContratosPage';
+import ExportPage from './pages/ExportPage';
+import ImportPage from './pages/ImportPage';
+import ResultadosPage from './pages/ResultadosPage';
 
 type Tab = 'importar' | 'contratos' | 'verificar' | 'exportar';
 
 function AppContent() {
   const [tab, setTab] = useState<Tab>('contratos');
-  const [selectedContrato, setSelectedContrato] = useState<Contrato | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
 
   const handleTabChange = (newTab: Tab) => {
     setTab(newTab);
-    setSelectedContrato(null);
   };
 
   return (
@@ -47,19 +43,10 @@ function AppContent() {
           >
             <List size={20} />
           </button>
-          {tab === 'importar' && <ImportSection />}
-          {tab === 'contratos' && (
-            <>
-              <div className={selectedContrato ? 'hidden' : ''}>
-                <ContractsList onSelect={setSelectedContrato} />
-              </div>
-              {selectedContrato && (
-                <ContractDetail contrato={selectedContrato} onBack={() => setSelectedContrato(null)} />
-              )}
-            </>
-          )}
-          {tab === 'verificar' && <CheckResultadosSection />}
-          {tab === 'exportar' && <ExportSection />}
+          {tab === 'importar' && <ImportPage />}
+          {tab === 'contratos' && <ContratosPage />}
+          {tab === 'verificar' && <ResultadosPage />}
+          {tab === 'exportar' && <ExportPage />}
         </main>
       </div>
     </div>
