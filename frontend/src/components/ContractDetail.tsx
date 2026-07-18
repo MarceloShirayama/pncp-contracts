@@ -144,7 +144,7 @@ export default function ContractDetail({ contrato, onBack }: Props) {
   const endRecord = Math.min(pagina * ITENS_POR_PAGINA, itens.length);
 
   return (
-    <div className="flex flex-col h-full max-w-6xl mx-auto w-full">
+    <div className="flex flex-col h-full">
       {/* Back + title + actions */}
       <div className="flex items-center justify-between mb-4 shrink-0">
         <div className="flex items-center gap-3">
