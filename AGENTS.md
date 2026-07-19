@@ -40,7 +40,9 @@ Branch: <nome>
 
 ### Antes do commit — docs + dependências
 
-Antes de commitar, execute na ordem:
+**OBRIGATÓRIO:** código + docs + dependências tudo no mesmo commit. Use `[—]` como hash — é definitivo, não troque depois.
+
+Execute na ordem:
 1. `.opencode/scripts/deps.sh` — atualiza `docs/dependencies/<modulo>-dependency.txt` se `*/src/` foi alterado
 2. Atualize `docs/historico-demandas/index.md` (append 1 linha, use `[—]` como hash)
 3. Crie/append `docs/historico-demandas/YYYY-MM-DD.md` (detalhes)

@@ -35,3 +35,4 @@
 | 2026-07-19 | Corrige instrucao docs/deps no AGENTS.md — antes do commit, nao apos | [—](2026-07-19.md) |
 | 2026-07-14 | ADR-0001: Clean Architecture (4 camadas backend + React) | [—](2026-07-14.md) |
 | 2026-07-19 | Cria skill squad-novo-modulo + docs/DEV.md + corrige hook pre-commit | [e0659e5](2026-07-19.md) |
+| 2026-07-19 | Reforça regra no AGENTS.md: tudo no mesmo commit, [—] é definitivo | [—](2026-07-19.md) |
