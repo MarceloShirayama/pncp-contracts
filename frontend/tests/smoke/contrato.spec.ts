@@ -17,7 +17,7 @@ test('página carrega sem erros JS e exibe contratos do banco', async ({ page })
   expect(text).toContain('Contratos');
 
   // Verifica que o select de page size existe (componente carregou)
-  await expect(page.locator('select')).toBeVisible();
+  await expect(page.getByRole('combobox').first()).toBeVisible();
 
   // Nenhum erro de JavaScript
   expect(errors).toEqual([]);

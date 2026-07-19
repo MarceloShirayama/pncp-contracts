@@ -26,4 +26,5 @@
 | 2026-07-15 | Correção fetchItensContratacao (loop 1..N até 404) | [—](2026-07-15.md) |
 | 2026-07-15 | Configuração de rede para acesso local (0.0.0.0 + CORS) | [—](2026-07-15.md) |
 | 2026-07-15 | Separação testes unit vs integração + CI | [—](2026-07-15.md) |
+| 2026-07-19 | Frontend: remove oxlint, atualiza README, corrige smoke test | [a89cec9](2026-07-19.md) |
 | 2026-07-14 | ADR-0001: Clean Architecture (4 camadas backend + React) | [—](2026-07-14.md) |
