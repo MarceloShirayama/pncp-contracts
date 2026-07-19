@@ -1,4 +1,4 @@
-src/App.tsx → src/CheckContext.tsx 
+src/App.tsx → src/CheckContext.tsx
 src/App.tsx → src/components/Sidebar.tsx
 src/App.tsx → src/ImportContext.tsx
 src/App.tsx → src/pages/ContratosPage.tsx
