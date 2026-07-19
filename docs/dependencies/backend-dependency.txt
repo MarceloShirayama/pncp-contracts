@@ -1,4 +1,4 @@
-src/application/use-cases/check-item-resultados.test.ts → src/domain/entities/item.ts 
+src/application/use-cases/check-item-resultados.test.ts → src/domain/entities/item.ts
 src/application/use-cases/check-item-resultados.test.ts → src/domain/repositories/contrato-repository.ts
 src/application/use-cases/check-item-resultados.test.ts → src/domain/repositories/fornecedor-repository.ts
 src/application/use-cases/check-item-resultados.test.ts → src/domain/repositories/item-repository.ts

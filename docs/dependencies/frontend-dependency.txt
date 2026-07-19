@@ -122,4 +122,3 @@ src/main.tsx → src/index.css
 src/main.tsx → node_modules/react/index.js
 src/main.tsx → node_modules/react-dom/client.js
 src/setup-tests.ts → node_modules/@testing-library/jest-dom/types/vitest.d.ts
-

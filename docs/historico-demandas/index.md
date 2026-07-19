@@ -31,5 +31,5 @@
 | 2026-07-19 | Filtros importacao: remove CNPJ/Unidade/ModoDisputa, adiciona Registro Precos, default UF=SP SRP=Nao | [a9d71f5](2026-07-19.md) |
 | 2026-07-19 | Labels import: Data Inicial/Final -> Data Inicial/Final de Publicacao | [133853c](2026-07-19.md) |
 | 2026-07-19 | Testes filtros import: SRP, UF e confirmacao skip sem fetch itens | [47e295d](2026-07-19.md) |
-| 2026-07-19 | Fix logica SRP: 'Nao' exclui srp=true, 'Sim' importa todos; label 'Incluir Registro de Precos' | [—](2026-07-19.md) |
+| 2026-07-19 | Fix logica SRP: 'Nao' exclui srp=true, 'Sim' importa todos; label 'Incluir Registro de Precos' | [55028ea](2026-07-19.md) |
 | 2026-07-14 | ADR-0001: Clean Architecture (4 camadas backend + React) | [—](2026-07-14.md) |
