@@ -180,7 +180,7 @@ describe('FetchContratacoesUseCase', () => {
     expect(mockApiClient.fetchItensContratacao).toHaveBeenCalledTimes(1);
   });
 
-  it('should filter by srp=Sim — skip contracts with srp=false', async () => {
+  it('should filter by srp=Sim — import all contracts regardless of srp value', async () => {
     mockApiClient.fetchContratacoes.mockResolvedValue({
       data: [
         { ...validItem, srp: true },
@@ -200,8 +200,8 @@ describe('FetchContratacoesUseCase', () => {
       srp: 'Sim',
     });
 
-    expect(result.totalContratos).toBe(1);
-    expect(result.totalIgnorados).toBe(1);
+    expect(result.totalContratos).toBe(2);
+    expect(result.totalIgnorados).toBe(0);
   });
 
   it('should import all when srp filter is not set', async () => {

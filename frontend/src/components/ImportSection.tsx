@@ -117,7 +117,7 @@ export default function ImportSection() {
             </div>
             <div>
               <label htmlFor="import-srp" className="block text-xs font-medium text-text-secondary mb-1">
-                Registro de Preços
+                Incluir Registro de Preços
               </label>
               <select
                 id="import-srp"

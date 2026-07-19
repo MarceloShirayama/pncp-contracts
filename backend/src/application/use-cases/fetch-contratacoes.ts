@@ -97,13 +97,10 @@ export class FetchContratacoesUseCase {
           continue;
         }
 
-        // Filtro Registro de Preços (aplicado localmente — API PNCP não filtra por srp)
-        if (input.srp) {
-          const srpValor = String(item.srp) === 'true' ? 'Sim' : 'Nao';
-          if (srpValor !== input.srp) {
-            totalIgnorados++;
-            continue;
-          }
+        // Filtro Registro de Preços: "Nao" exclui contratos com srp=true, "Sim" inclui todos
+        if (input.srp === 'Nao' && String(item.srp) === 'true') {
+          totalIgnorados++;
+          continue;
         }
 
         try {
