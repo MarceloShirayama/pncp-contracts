@@ -25,10 +25,8 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       dataInicial: string;
       dataFinal: string;
       codigoModalidadeContratacao: number;
-      cnpj?: string;
-      codigoUnidade?: string;
       uf?: string;
-      codigoModoDisputa?: number;
+      srp?: string;
       paginaInicial?: number;
       tamanhoPagina?: number;
     };

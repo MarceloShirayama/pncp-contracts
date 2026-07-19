@@ -108,4 +108,3 @@ src/presentation/routes/contratacoes.ts → node_modules/fastify/fastify.js
 src/presentation/server.ts → src/presentation/routes/contratacoes.ts
 src/presentation/server.ts → node_modules/@fastify/cors/index.js
 src/presentation/server.ts → node_modules/fastify/fastify.js
-

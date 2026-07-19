@@ -26,10 +26,8 @@ interface FetchInput {
   dataInicial: string;
   dataFinal: string;
   codigoModalidadeContratacao: number;
-  cnpj?: string;
-  codigoUnidade?: string;
   uf?: string;
-  codigoModoDisputa?: number;
+  srp?: string;
   paginaInicial?: number;
   tamanhoPagina?: number;
 }
@@ -68,10 +66,7 @@ export class FetchContratacoesUseCase {
         pagina: paginaAtual,
         tamanhoPagina,
       };
-      if (input.cnpj) params.cnpj = input.cnpj;
-      if (input.codigoUnidade) params.codigoUnidadeAdministrativa = input.codigoUnidade;
       if (input.uf) params.uf = input.uf;
-      if (input.codigoModoDisputa) params.codigoModoDisputa = input.codigoModoDisputa;
 
       let pageResult: PncpPageResponse;
       try {
@@ -100,6 +95,15 @@ export class FetchContratacoesUseCase {
         if (item.dataPublicacaoPncp !== null && item.dataEncerramentoProposta < item.dataPublicacaoPncp) {
           totalIgnorados++;
           continue;
+        }
+
+        // Filtro Registro de Preços (aplicado localmente — API PNCP não filtra por srp)
+        if (input.srp) {
+          const srpValor = String(item.srp) === 'true' ? 'Sim' : 'Nao';
+          if (srpValor !== input.srp) {
+            totalIgnorados++;
+            continue;
+          }
         }
 
         try {

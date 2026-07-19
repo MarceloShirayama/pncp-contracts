@@ -13,6 +13,8 @@ export default function ImportSection() {
     dataInicial: '',
     dataFinal: '',
     codigoModalidadeContratacao: 6,
+    uf: 'SP',
+    srp: 'Nao',
   });
 
   const handleChange = (field: keyof FetchContratacoesParams, value: string) => {
@@ -100,34 +102,6 @@ export default function ImportSection() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="import-cnpj" className="block text-xs font-medium text-text-secondary mb-1">
-                CNPJ do Órgão <span className="text-text-muted">(opcional)</span>
-              </label>
-              <input
-                id="import-cnpj"
-                type="text"
-                value={form.cnpj ?? ''}
-                onChange={(e) => handleChange('cnpj', e.target.value)}
-                className="w-full border border-border rounded-md px-3 py-1.5 text-sm text-text-primary bg-surface placeholder:text-text-muted focus:ring-1 focus:ring-accent focus:border-accent outline-none"
-                placeholder="Apenas números"
-              />
-            </div>
-            <div>
-              <label htmlFor="import-unidade" className="block text-xs font-medium text-text-secondary mb-1">
-                Código da Unidade <span className="text-text-muted">(opcional)</span>
-              </label>
-              <input
-                id="import-unidade"
-                type="text"
-                value={form.codigoUnidade ?? ''}
-                onChange={(e) => handleChange('codigoUnidade', e.target.value)}
-                className="w-full border border-border rounded-md px-3 py-1.5 text-sm text-text-primary bg-surface placeholder:text-text-muted focus:ring-1 focus:ring-accent focus:border-accent outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
               <label htmlFor="import-uf" className="block text-xs font-medium text-text-secondary mb-1">
                 UF <span className="text-text-muted">(opcional)</span>
               </label>
@@ -142,16 +116,18 @@ export default function ImportSection() {
               />
             </div>
             <div>
-              <label htmlFor="import-modo-disputa" className="block text-xs font-medium text-text-secondary mb-1">
-                Modo de Disputa <span className="text-text-muted">(opcional)</span>
+              <label htmlFor="import-srp" className="block text-xs font-medium text-text-secondary mb-1">
+                Registro de Preços
               </label>
-              <input
-                id="import-modo-disputa"
-                type="number"
-                value={form.codigoModoDisputa ?? ''}
-                onChange={(e) => handleChange('codigoModoDisputa', e.target.value)}
-                className="w-full border border-border rounded-md px-3 py-1.5 text-sm text-text-primary bg-surface placeholder:text-text-muted focus:ring-1 focus:ring-accent focus:border-accent outline-none"
-              />
+              <select
+                id="import-srp"
+                value={form.srp ?? 'Nao'}
+                onChange={(e) => handleChange('srp', e.target.value)}
+                className="w-full border border-border rounded-md px-3 py-1.5 text-sm text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none"
+              >
+                <option value="Nao">Não</option>
+                <option value="Sim">Sim</option>
+              </select>
             </div>
           </div>
 

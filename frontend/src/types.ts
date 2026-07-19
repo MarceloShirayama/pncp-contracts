@@ -2,10 +2,8 @@ export interface FetchContratacoesParams {
   dataInicial: string;
   dataFinal: string;
   codigoModalidadeContratacao: number;
-  cnpj?: string;
-  codigoUnidade?: string;
   uf?: string;
-  codigoModoDisputa?: number;
+  srp?: 'Sim' | 'Nao';
   paginaInicial?: number;
   tamanhoPagina?: number;
 }
