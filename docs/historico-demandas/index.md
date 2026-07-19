@@ -32,4 +32,5 @@
 | 2026-07-19 | Labels import: Data Inicial/Final -> Data Inicial/Final de Publicacao | [133853c](2026-07-19.md) |
 | 2026-07-19 | Testes filtros import: SRP, UF e confirmacao skip sem fetch itens | [47e295d](2026-07-19.md) |
 | 2026-07-19 | Fix logica SRP: 'Nao' exclui srp=true, 'Sim' importa todos; label 'Incluir Registro de Precos' | [55028ea](2026-07-19.md) |
+| 2026-07-19 | Corrige instrucao docs/deps no AGENTS.md — antes do commit, nao apos | [—](2026-07-19.md) |
 | 2026-07-14 | ADR-0001: Clean Architecture (4 camadas backend + React) | [—](2026-07-14.md) |

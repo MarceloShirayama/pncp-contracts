@@ -38,9 +38,15 @@ Branch: <nome>
 - comandos, portas, pegadinhas, caminhos-chave
 ```
 
-### Histórico permanente — `docs/historico-demandas/`
+### Antes do commit — docs + dependências
 
-Após o commit: atualize `docs/historico-demandas/index.md` (append 1 linha) + crie/append `docs/historico-demandas/YYYY-MM-DD.md` (detalhes).
+Antes de commitar, execute na ordem:
+1. `.opencode/scripts/deps.sh` — atualiza `docs/dependencies/<modulo>-dependency.txt` se `*/src/` foi alterado
+2. Atualize `docs/historico-demandas/index.md` (append 1 linha, use `[—]` como hash)
+3. Crie/append `docs/historico-demandas/YYYY-MM-DD.md` (detalhes)
+4. Inclua tudo no `git add` junto com o código
+
+O pre-commit hook rejeita se docs ou deps não estiverem staged no mesmo commit.
 
 ## Fluxo de execução (features/alterações)
 
