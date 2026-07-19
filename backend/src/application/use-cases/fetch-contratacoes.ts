@@ -92,17 +92,23 @@ export class FetchContratacoesUseCase {
       for (const item of pageResult.data) {
         if (shouldAbort?.()) throw new Error('Importação cancelada pelo usuário');
 
+        // Valida antes de processar — evita fetch de itens e progress tracking desnecessários
+        if (item.dataEncerramentoProposta === null || item.dataEncerramentoProposta === undefined) {
+          totalIgnorados++;
+          continue;
+        }
+        if (item.dataPublicacaoPncp !== null && item.dataEncerramentoProposta < item.dataPublicacaoPncp) {
+          totalIgnorados++;
+          continue;
+        }
+
         try {
           const total = pageResult.totalRegistros;
           const ref = `${item.orgaoEntidade.cnpj}/${item.anoCompra}/${item.sequencialCompra}`;
           progress?.onContractStart(ref, totalContratos + 1, total);
 
-          const imported = await this.processItem(item, progress?.onItemProgress, shouldAbort);
-          if (imported) {
-            totalContratos++;
-          } else {
-            totalIgnorados++;
-          }
+          await this.processItem(item, progress?.onItemProgress, shouldAbort);
+          totalContratos++;
           progress?.onContractProgress(totalContratos);
         } catch (err) {
           const ref = `${item.orgaoEntidade.cnpj}/${item.anoCompra}/${item.sequencialCompra}`;
@@ -122,14 +128,7 @@ export class FetchContratacoesUseCase {
     item: PncpContratacaoItem,
     onItemProgress?: (itemCurrent: number) => void,
     shouldAbort?: () => boolean,
-  ): Promise<boolean> {
-    if (item.dataEncerramentoProposta === null || item.dataEncerramentoProposta === undefined) {
-      return false;
-    }
-    if (item.dataPublicacaoPncp !== null && item.dataEncerramentoProposta < item.dataPublicacaoPncp) {
-      return false;
-    }
-
+  ): Promise<void> {
     const orgao = await this.orgaoRepo.save(
       new Orgao(
         0,
@@ -214,7 +213,5 @@ export class FetchContratacoesUseCase {
         ),
       );
     }
-
-    return true;
   }
 }
