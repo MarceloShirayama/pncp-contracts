@@ -154,4 +154,117 @@ describe('FetchContratacoesUseCase', () => {
     expect(result.totalContratos).toBe(2);
     expect(result.totalIgnorados).toBe(0);
   });
+
+  it('should filter by srp=Nao — skip contracts with srp=true', async () => {
+    mockApiClient.fetchContratacoes.mockResolvedValue({
+      data: [
+        { ...validItem, srp: true },
+        { ...validItem, srp: false },
+      ],
+      totalRegistros: 2,
+      totalPaginas: 1,
+      numeroPagina: 1,
+      paginasRestantes: 0,
+      empty: false,
+    });
+
+    const result = await makeUseCase().execute({
+      dataInicial: '2024-01-01',
+      dataFinal: '2024-01-31',
+      codigoModalidadeContratacao: 1,
+      srp: 'Nao',
+    });
+
+    expect(result.totalContratos).toBe(1);
+    expect(result.totalIgnorados).toBe(1);
+    expect(mockApiClient.fetchItensContratacao).toHaveBeenCalledTimes(1);
+  });
+
+  it('should filter by srp=Sim — skip contracts with srp=false', async () => {
+    mockApiClient.fetchContratacoes.mockResolvedValue({
+      data: [
+        { ...validItem, srp: true },
+        { ...validItem, srp: false },
+      ],
+      totalRegistros: 2,
+      totalPaginas: 1,
+      numeroPagina: 1,
+      paginasRestantes: 0,
+      empty: false,
+    });
+
+    const result = await makeUseCase().execute({
+      dataInicial: '2024-01-01',
+      dataFinal: '2024-01-31',
+      codigoModalidadeContratacao: 1,
+      srp: 'Sim',
+    });
+
+    expect(result.totalContratos).toBe(1);
+    expect(result.totalIgnorados).toBe(1);
+  });
+
+  it('should import all when srp filter is not set', async () => {
+    mockApiClient.fetchContratacoes.mockResolvedValue({
+      data: [
+        { ...validItem, srp: true },
+        { ...validItem, srp: false },
+      ],
+      totalRegistros: 2,
+      totalPaginas: 1,
+      numeroPagina: 1,
+      paginasRestantes: 0,
+      empty: false,
+    });
+
+    const result = await makeUseCase().execute({
+      dataInicial: '2024-01-01',
+      dataFinal: '2024-01-31',
+      codigoModalidadeContratacao: 1,
+    });
+
+    expect(result.totalContratos).toBe(2);
+    expect(result.totalIgnorados).toBe(0);
+  });
+
+  it('should pass uf param to PNCP API when uf filter is set', async () => {
+    mockApiClient.fetchContratacoes.mockResolvedValue({
+      data: [validItem],
+      totalRegistros: 1,
+      totalPaginas: 1,
+      numeroPagina: 1,
+      paginasRestantes: 0,
+      empty: false,
+    });
+
+    await makeUseCase().execute({
+      dataInicial: '2024-01-01',
+      dataFinal: '2024-01-31',
+      codigoModalidadeContratacao: 1,
+      uf: 'SP',
+    });
+
+    const params = mockApiClient.fetchContratacoes.mock.calls[0][0] as Record<string, unknown>;
+    expect(params.uf).toBe('SP');
+  });
+
+  it('should NOT pass uf param when uf filter is not set', async () => {
+    mockApiClient.fetchContratacoes.mockResolvedValue({
+      data: [validItem],
+      totalRegistros: 1,
+      totalPaginas: 1,
+      numeroPagina: 1,
+      paginasRestantes: 0,
+      empty: false,
+    });
+
+    await makeUseCase().execute({
+      dataInicial: '2024-01-01',
+      dataFinal: '2024-01-31',
+      codigoModalidadeContratacao: 1,
+    });
+
+    const params = mockApiClient.fetchContratacoes.mock.calls[0][0] as Record<string, unknown>;
+    expect(params.uf).toBeUndefined();
+  });
 });

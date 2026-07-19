@@ -30,4 +30,5 @@
 | 2026-07-19 | Refactor: move validacao datas para o loop, evita fetch itens em contratos ignorados | [a9b5133](2026-07-19.md) |
 | 2026-07-19 | Filtros importacao: remove CNPJ/Unidade/ModoDisputa, adiciona Registro Precos, default UF=SP SRP=Nao | [a9d71f5](2026-07-19.md) |
 | 2026-07-19 | Labels import: Data Inicial/Final -> Data Inicial/Final de Publicacao | [133853c](2026-07-19.md) |
+| 2026-07-19 | Testes filtros import: SRP, UF e confirmacao skip sem fetch itens | [—](2026-07-19.md) |
 | 2026-07-14 | ADR-0001: Clean Architecture (4 camadas backend + React) | [—](2026-07-14.md) |
