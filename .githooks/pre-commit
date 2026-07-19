@@ -1,0 +1,57 @@
+#!/bin/bash
+
+# Captura os arquivos que estão prontos para o commit (staged)
+STAGED_FILES=$(git diff --cached --name-only)
+
+# ==============================================================================
+# 1. VALIDAÇÃO DO HISTÓRICO DE DEMANDAS
+# ==============================================================================
+if ! echo "$STAGED_FILES" | grep -q "^docs/historico-demandas/index.md$"; then
+    echo "❌ [ERRO DE DILIGÊNCIA]: O arquivo 'docs/historico-demandas/index.md' não foi atualizado."
+    echo "   👉 Ação necessária: Você deve atualizar o índice principal para refletir as alterações deste commit."
+    exit 1
+fi
+
+LOG_UPDATES=$(echo "$STAGED_FILES" | grep "^docs/historico-demandas/" | grep -v "index.md")
+if [ -z "$LOG_UPDATES" ]; then
+    echo "❌ [ERRO DE DILIGÊNCIA]: Nenhum arquivo de log diário foi encontrado no commit."
+    echo "   👉 Ação necessária: Além de atualizar o 'index.md', você deve criar ou modificar o arquivo diário de demandas dentro de 'docs/historico-demandas/'."
+    exit 1
+fi
+
+# ==============================================================================
+# 2. VALIDAÇÃO DE DEPENDÊNCIAS POR MÓDULO (via dependency-cruiser)
+# ==============================================================================
+
+ROOT=$(git rev-parse --show-toplevel)
+
+# Extrai os nomes dos módulos alterados
+MODULOS_ALTERADOS=$(echo "$STAGED_FILES" | cut -d'/' -f1 | sort -u)
+
+if [ ! -z "$MODULOS_ALTERADOS" ]; then
+    for MODULO in $MODULOS_ALTERADOS; do
+        if [ -d "$ROOT/$MODULO/src" ]; then
+            DEPS_FILE="$ROOT/docs/dependencies/$MODULO-dependency.txt"
+
+            # Gera o mapa de dependências atual via dependency-cruiser
+            MAPA=$(cd "$ROOT/$MODULO" && npx --no-install dependency-cruiser --output-type text src 2>/dev/null)
+
+            if [ $? -ne 0 ]; then
+                # fallback: tenta com instalação (pode ser mais lento)
+                MAPA=$(cd "$ROOT/$MODULO" && npx dependency-cruiser --output-type text src 2>/dev/null || true)
+            fi
+
+            # Lê o arquivo commitado (ou vazio se não existir)
+            MAPA_COMMIT=$(cat "$DEPS_FILE" 2>/dev/null || echo "")
+
+            if [ "$MAPA" != "$MAPA_COMMIT" ]; then
+                echo "❌ [ERRO DE DEPENDÊNCIA MODULAR]: O mapa de dependências do módulo '$MODULO' está desatualizado."
+                echo "   👉 Ação necessária: Execute o script './.opencode/scripts/deps.sh' para atualizar os mapas automaticamente antes de commitar."
+                exit 1
+            fi
+        fi
+    done
+fi
+
+# Se passou por todas as regras, o commit é liberado!
+exit 0
