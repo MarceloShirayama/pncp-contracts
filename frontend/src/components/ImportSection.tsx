@@ -58,7 +58,7 @@ export default function ImportSection() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="import-data-inicial" className="block text-xs font-medium text-text-secondary mb-1">
-                Data Inicial
+                Data Inicial de Publicação
               </label>
               <input
                 id="import-data-inicial"
@@ -71,7 +71,7 @@ export default function ImportSection() {
             </div>
             <div>
               <label htmlFor="import-data-final" className="block text-xs font-medium text-text-secondary mb-1">
-                Data Final
+                Data Final de Publicação
               </label>
               <input
                 id="import-data-final"
