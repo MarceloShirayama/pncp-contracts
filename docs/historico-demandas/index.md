@@ -34,4 +34,4 @@
 | 2026-07-19 | Fix logica SRP: 'Nao' exclui srp=true, 'Sim' importa todos; label 'Incluir Registro de Precos' | [55028ea](2026-07-19.md) |
 | 2026-07-19 | Corrige instrucao docs/deps no AGENTS.md — antes do commit, nao apos | [—](2026-07-19.md) |
 | 2026-07-14 | ADR-0001: Clean Architecture (4 camadas backend + React) | [—](2026-07-14.md) |
-| 2026-07-19 | Cria skill squad-novo-modulo + docs/DEV.md + corrige hook pre-commit | [fe2e1a6](2026-07-19.md) |
+| 2026-07-19 | Cria skill squad-novo-modulo + docs/DEV.md + corrige hook pre-commit | [e0659e5](2026-07-19.md) |
