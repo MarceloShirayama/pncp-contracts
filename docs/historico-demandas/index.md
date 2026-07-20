@@ -39,3 +39,4 @@
 | 2026-07-20 | Skill swap: remove design-taste-frontend, adiciona internal-ux | [—](2026-07-20.md) |
 | 2026-07-20 | Indicador visual resultado + filtro Vinculado na tabela Itens | [—](2026-07-20.md) |
 | 2026-07-20 | Detalhe do Item — drawer com dados completos ao clicar no # | [—](2026-07-20.md) |
+| 2026-07-20 | Global: cursor pointer em todos os buttons | [—](2026-07-20.md) |
