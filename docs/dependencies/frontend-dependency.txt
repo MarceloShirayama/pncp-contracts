@@ -50,7 +50,13 @@ src/components/ImportSection.tsx → src/components/ui/SectionCard.tsx
 src/components/ImportSection.tsx → src/components/ui/StatRow.tsx
 src/components/ImportSection.tsx → node_modules/react/index.js
 src/components/ui/StatRow.tsx → node_modules/react/index.js
+src/pages/ItensPage.tsx → src/components/ItemDetail.tsx
 src/pages/ItensPage.tsx → src/components/ItensList.tsx
+src/pages/ItensPage.tsx → src/types.ts
+src/pages/ItensPage.tsx → node_modules/react/index.js
+src/components/ItemDetail.tsx → src/types.ts
+src/components/ItemDetail.tsx → src/types.ts
+src/components/ItemDetail.tsx → node_modules/@phosphor-icons/react/dist/index.es.js
 src/components/ItensList.tsx → src/api.ts
 src/components/ItensList.tsx → src/types.ts
 src/components/ItensList.tsx → src/types.ts

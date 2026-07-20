@@ -38,3 +38,4 @@
 | 2026-07-19 | Reforça regra no AGENTS.md: tudo no mesmo commit, [—] é definitivo | [—](2026-07-19.md) |
 | 2026-07-20 | Skill swap: remove design-taste-frontend, adiciona internal-ux | [—](2026-07-20.md) |
 | 2026-07-20 | Indicador visual resultado + filtro Vinculado na tabela Itens | [—](2026-07-20.md) |
+| 2026-07-20 | Detalhe do Item — drawer com dados completos ao clicar no # | [—](2026-07-20.md) |

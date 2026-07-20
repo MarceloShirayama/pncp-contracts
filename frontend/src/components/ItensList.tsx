@@ -52,7 +52,10 @@ function SkeletonRow() {
   );
 }
 
-export default function ItensList({ onViewContrato }: { onViewContrato?: (contratoId: number) => void }) {
+export default function ItensList({ onViewContrato, onSelectItem }: {
+  onViewContrato?: (contratoId: number) => void;
+  onSelectItem?: (item: ItemRow) => void;
+}) {
   const [data, setData] = useState<ItemRow[]>([]);
   const [total, setTotal] = useState(0);
   const [pagina, setPagina] = useState(1);
@@ -277,9 +280,17 @@ export default function ItensList({ onViewContrato }: { onViewContrato?: (contra
                           !item.fornecedorId ? 'bg-warning-bg/[0.04]' : ''
                         }`}
                       >
-                        <td className={`px-3 py-1.5 text-text-muted text-xs border-l-[3px] ${
+                        <td className={`px-3 py-1.5 text-xs border-l-[3px] ${
                           !item.fornecedorId ? 'border-warning' : 'border-transparent'
-                        }`}>{item.item}</td>
+                        }`}>
+                          <button
+                            type="button"
+                            onClick={() => onSelectItem?.(item)}
+                            className="text-accent hover:text-accent-hover hover:underline transition-colors text-left"
+                          >
+                            {item.item}
+                          </button>
+                        </td>
                         <td className="px-3 py-1.5 text-text-primary max-w-[200px] truncate" title={item.descricao}>
                           {item.descricao}
                         </td>

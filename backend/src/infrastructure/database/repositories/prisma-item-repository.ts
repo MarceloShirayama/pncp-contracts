@@ -53,6 +53,7 @@ export class PrismaItemRepository implements ItemRepository {
       prisma.item.findMany({
         where: where as never,
         include: {
+          fornecedor: true,
           contrato: {
             include: {
               unidade: {
@@ -91,6 +92,9 @@ export class PrismaItemRepository implements ItemRepository {
       valorTotalHomologado: r.valorTotalHomologado,
       statusCompra: r.statusCompra,
       fornecedorId: r.fornecedorId,
+      fornecedor: r.fornecedor
+        ? { razaoSocial: r.fornecedor.razaoSocial, ni: r.fornecedor.ni }
+        : null,
       contrato: {
         numeroCompra: r.contrato.numeroCompra,
         modalidadeNome: r.contrato.modalidadeNome,

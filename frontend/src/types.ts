@@ -104,6 +104,7 @@ export interface ItemRow {
   valorTotalHomologado: number;
   statusCompra: string;
   fornecedorId: number | null;
+  fornecedor: { razaoSocial: string; ni: string } | null;
   contrato: {
     numeroCompra: string | null;
     modalidadeNome: string;
