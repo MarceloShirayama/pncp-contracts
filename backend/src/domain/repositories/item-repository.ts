@@ -7,6 +7,7 @@ export interface ItemFilters {
   dataPublicacaoFim?: string;
   dataEncerramentoInicio?: string;
   dataEncerramentoFim?: string;
+  fornecedorVinculado?: boolean;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
   pagina?: number;

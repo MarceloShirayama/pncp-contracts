@@ -76,6 +76,7 @@ export interface ListItensParams {
   dataPublicacaoFim?: string;
   dataEncerramentoInicio?: string;
   dataEncerramentoFim?: string;
+  fornecedorVinculado?: string;
   sortBy?: string;
   sortOrder?: string;
   pagina?: string;

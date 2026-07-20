@@ -34,6 +34,9 @@ export class PrismaItemRepository implements ItemRepository {
     if (Object.keys(contratoWhere).length > 0) {
       where.contrato = contratoWhere;
     }
+    if (filters.fornecedorVinculado !== undefined) {
+      where.fornecedorId = filters.fornecedorVinculado ? { not: null } : null;
+    }
 
     const pagina = filters.pagina ?? 1;
     const limite = filters.limite ?? 20;

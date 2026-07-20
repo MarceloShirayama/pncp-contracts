@@ -184,6 +184,7 @@ export async function contratacoesRoutes(app: FastifyInstance) {
       dataPublicacaoFim?: string;
       dataEncerramentoInicio?: string;
       dataEncerramentoFim?: string;
+      fornecedorVinculado?: string;
       sortBy?: string;
       sortOrder?: string;
       pagina?: string;
@@ -197,6 +198,7 @@ export async function contratacoesRoutes(app: FastifyInstance) {
     if (query.dataPublicacaoFim) filters.dataPublicacaoFim = query.dataPublicacaoFim;
     if (query.dataEncerramentoInicio) filters.dataEncerramentoInicio = query.dataEncerramentoInicio;
     if (query.dataEncerramentoFim) filters.dataEncerramentoFim = query.dataEncerramentoFim;
+    if (query.fornecedorVinculado !== undefined) filters.fornecedorVinculado = query.fornecedorVinculado === 'true';
     if (query.sortBy) filters.sortBy = query.sortBy;
     if (query.sortOrder) filters.sortOrder = query.sortOrder;
     if (query.pagina) filters.pagina = Number.parseInt(query.pagina, 10);

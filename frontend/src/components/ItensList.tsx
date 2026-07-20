@@ -149,6 +149,21 @@ export default function ItensList({ onViewContrato }: { onViewContrato?: (contra
                 ))}
               </select>
             </div>
+            <div className="w-32">
+              <label htmlFor="filter-fornecedor" className="block text-[11px] font-medium text-text-secondary mb-0.5">
+                Resultado
+              </label>
+              <select
+                id="filter-fornecedor"
+                value={filters.fornecedorVinculado ?? ''}
+                onChange={(e) => setFilters((p) => ({ ...p, fornecedorVinculado: e.target.value }))}
+                className="w-full border border-border rounded-md px-2.5 py-1.5 text-xs text-text-primary bg-surface focus:ring-1 focus:ring-accent focus:border-accent outline-none"
+              >
+                <option value="">Todos</option>
+                <option value="true">Tem</option>
+                <option value="false">Nao tem</option>
+              </select>
+            </div>
             <div className="w-36">
               <label htmlFor="filter-pub-inicio" className="block text-[11px] font-medium text-text-secondary mb-0.5">
                 Publicacao Inicio
@@ -258,9 +273,13 @@ export default function ItensList({ onViewContrato }: { onViewContrato?: (contra
                         key={item.id}
                         className={`transition-colors ${
                           idx % 2 === 0 ? 'bg-surface' : 'bg-surface-muted/40'
+                        } ${
+                          !item.fornecedorId ? 'bg-warning-bg/[0.04]' : ''
                         }`}
                       >
-                        <td className="px-3 py-1.5 text-text-muted text-xs">{item.item}</td>
+                        <td className={`px-3 py-1.5 text-text-muted text-xs border-l-[3px] ${
+                          !item.fornecedorId ? 'border-warning' : 'border-transparent'
+                        }`}>{item.item}</td>
                         <td className="px-3 py-1.5 text-text-primary max-w-[200px] truncate" title={item.descricao}>
                           {item.descricao}
                         </td>
